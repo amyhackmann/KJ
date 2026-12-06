@@ -280,9 +280,8 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
         <p class="mute">Exports follow the song list view above: the tab, sort and "My hearts only" you picked.</p>
         <label for="listName">List name</label>
         <input id="listName" maxlength="60" placeholder="e.g. Amy’s 80s night">
-        <label for="mailTo">Email to (optional)</label>
-        <div class="row"><input id="mailTo" type="email" autocomplete="email" placeholder="name@example.com"><a class="btn" id="mailBtn" href="#">Email list</a></div>
-        <p class="mute">Opens your email app with the list ready to send. Every export starts with the list name, the date and time, and who exported it.</p>
+        <div class="row hide" id="shareRow" style="margin-top:12px"><button type="button" id="shareList">Share list (email, text, apps)</button></div>
+        <p class="mute">Every export starts with the list name, the date and time, and who exported it. To email from a computer, use "Copy with song names" and paste into your email.</p>
         <div class="row">
           <button type="button" id="copyLinks">Copy links</button>
           <button type="button" class="ghost" id="copyList">Copy with song names</button>
@@ -316,9 +315,7 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
   <input id="invLink" readonly aria-label="Invite link">
   <div class="row" style="margin-top:12px">
     <button type="button" id="invCopy">Copy link</button>
-    <button type="button" class="ghost hide" id="invShare">Share…</button>
-    <a class="btn ghost" id="invText" href="#">Text it</a>
-    <a class="btn ghost" id="invMail" href="#">Email it</a>
+    <button type="button" class="ghost hide" id="invShare">Share (text, email, apps)</button>
   </div>
 </dialog>
 <div class="toast hide" id="toast"></div>
@@ -559,6 +556,7 @@ function render(){
   $('#settings').classList.toggle('hide',!isHost);
   const mayAdd=can(state,myId,'add'),mayMove=can(state,myId,'move');
   $('#noAdd').classList.toggle('hide',mayAdd);$('#url').disabled=!mayAdd;$('#addForm button').disabled=!mayAdd;
+  $('#shareRow').classList.toggle('hide',!navigator.share);
   $('#importBox').classList.toggle('hide',!mayAdd);$('#exportBox').classList.toggle('hide',!mayAdd);$('#noExport').classList.toggle('hide',mayAdd);
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',view.tab===b.dataset.v));
   $('#listTitle').textContent={next:'Up next',sung:'Sung tonight',all:'All songs'}[view.tab];
@@ -604,9 +602,7 @@ const h=location.hash.match(/^#room-([A-Z0-9]+)$/);if(h){$('#joinCode').value=h[
 $('#hostForm').onsubmit=e=>{e.preventDefault();const n=$('#hostName').value.trim();store.set('encore.name',n);hostStart(n,cleanCode($('#hostCode').value)||randCode())};
 $('#joinForm').onsubmit=e=>{e.preventDefault();const c=cleanCode($('#joinCode').value);if(c.length<3)return toast('Enter the room code');guestStart($('#joinName').value.trim(),c)};
 $('#leave').onclick=$('#endedHome').onclick=()=>{location.hash='';location.reload()};
-const invMsg=()=>'Join my KJ Party karaoke room! Code '+code+': '+joinUrl();
 $('#copyLink').onclick=()=>{const u=joinUrl();$('#invCode').textContent=code;$('#invLink').value=u;makeQR($('#qrInvite'));
-  $('#invText').href='sms:?&body='+encodeURIComponent(invMsg());$('#invMail').href='mailto:?subject='+encodeURIComponent('Join my KJ Party karaoke room')+'&body='+encodeURIComponent(invMsg());
   $('#invShare').classList.toggle('hide',!navigator.share);
   try{$('#invite').showModal()}catch{$('#invite').setAttribute('open','')}};
 $('#invCopy').onclick=async()=>{const u=joinUrl();try{await navigator.clipboard.writeText(u);toast('Invite link copied')}catch{$('#invLink').select();toast('Select the link and copy it')}};
@@ -660,12 +656,10 @@ const stamp=()=>new Date().toLocaleString([], {weekday:'short',month:'short',day
 const listName=()=>$('#listName').value.trim()||'KJ Party room '+code;
 const header=()=>`${listName()}\nExported ${stamp()} by ${nameOf(myId)}\n\n`;
 const fileSafe=t=>t.replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').slice(0,40)||'kjparty';
-$('#mailBtn').onclick=async e=>{
-  e.preventDefault();if(!can(state,myId,'add'))return toast('The host hasn’t allowed you to export');
+$('#shareList').onclick=async()=>{
+  if(!can(state,myId,'add'))return toast('The host hasn’t allowed you to export');
   const body=listText();if(!body)return toast('The list is empty');
-  const full=header()+body,to=$('#mailTo').value.trim(),subj=listName()+' ('+stamp()+')';
-  let b=full;if(full.length>1800){try{await navigator.clipboard.writeText(full)}catch{}b='The list is long, so it was copied to your clipboard. Paste it here.\n\n';toast('Long list copied. Paste it into the email.')}
-  location.href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(b);
+  try{await navigator.share({title:listName(),text:header()+body})}catch{}
 };
 const copyOut=async t=>{if(!t)return toast('The list is empty');t=header()+t;try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into an email, a note or another room.')}catch{$('#importTxt').value=t;$('#importTxt').select();toast('Copy the text from the box below')}};
 $('#copyLinks').onclick=()=>copyOut(allSongs().map(([,q])=>short(q.vid)+(q.start?'?t='+q.start:'')).join('\n'));
