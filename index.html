@@ -67,15 +67,16 @@ summary::after{content:"+";font-size:26px}details[open] summary::after{content:"
 .nowcard .now{margin:0}
 .ctl{margin-top:12px}
 .list{list-style:none;margin:0;padding:0;counter-reset:n}
-.song{display:grid;grid-template-columns:auto 72px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:2px dashed var(--line)}
+.song{display:grid;grid-template-columns:auto 72px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-top:2px dashed var(--line)}
 .song:first-child{border-top:0}
 .song::before{counter-increment:n;content:counter(n);font-family:"Archivo Black",sans-serif;font-size:22px;width:1.6em;text-align:right}
 .song img{width:72px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#000}
 .who{font-weight:700;color:var(--acc)}.tvbar .who,#tvNext .who{color:#ffd23f}
 .song .t{font-weight:500;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.song .acts{display:flex;flex-wrap:wrap;justify-content:flex-end}
+.song .acts{display:flex;flex-wrap:wrap;margin-left:auto}
+.bar{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}.bar .rx{margin:0}
 .song.drag{opacity:.4}
-@media(max-width:520px){.song{grid-template-columns:auto minmax(0,1fr);gap:4px 10px}.song img{display:none}.song .acts{grid-column:2}.nowcard{grid-template-columns:88px minmax(0,1fr)}.nowcard img{width:88px}}
+@media(max-width:520px){.song{grid-template-columns:auto minmax(0,1fr);gap:4px 10px}.song img{display:none}.nowcard{grid-template-columns:88px minmax(0,1fr)}.nowcard img{width:88px}}
 .members li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .chk{display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:14px;margin:0;min-height:44px}
 .chk input{width:22px;height:22px;min-height:0}
@@ -96,6 +97,23 @@ summary::after{content:"+";font-size:26px}details[open] summary::after{content:"
 .upnext{position:sticky;top:0;z-index:6;background:var(--acc);color:#fff;font-weight:700;font-size:18px;text-align:center;padding:14px 16px;border-radius:12px;margin-bottom:16px;box-shadow:4px 4px 0 var(--line)}
 .upnext.now{background:#141110;color:#ffd23f}
 body.tv .upnext{display:none}
+.rx{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:2px}
+.rxb{min-height:40px;min-width:40px;padding:4px 10px;font-size:14px;font-weight:600;background:transparent;color:var(--ink);border:2px solid transparent;border-radius:20px;gap:5px}
+.rxb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.rxb.on{border-color:var(--line);background:var(--hi);color:var(--hiink)}.rxb.on svg{fill:currentColor}
+.rxb.heart.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.stars{display:inline-flex}.star{min-height:40px;min-width:34px;padding:0;background:transparent;border:0;color:var(--mute);font-size:22px}
+.star.on{color:#e0a100}.rate{font-size:13px;color:var(--mute);margin-left:2px;white-space:nowrap}
+#nowRx .rx{margin-top:10px}
+.tag2{font-size:12px;font-weight:700;border:1.5px solid var(--line);border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:1px}
+.trim{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding:6px 0}
+.tlab{margin:0;font-size:13px}.tlab input,.tlab select{margin-top:4px}.trim .tlab input{width:110px}
+.trimadd{margin-top:10px}.trimadd .tlab{flex:1 1 120px}
+summary.small{font-family:Inter,sans-serif;font-size:14px;font-weight:600;min-height:40px}summary.small::after{font-size:20px}
+.dup{margin-top:12px;padding:12px;border:2px solid var(--acc);border-radius:10px}.dup p{margin:0 0 8px;font-weight:600}
+.tabs{margin:12px 0 4px}.sortrow{margin-bottom:6px;align-items:end}
+#tallyList li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px dashed var(--line)}#tallyList li:first-child{border-top:0}
+#tallyList .n{white-space:nowrap;font-weight:600;font-size:14px}
 .tvbar,.tvqr{display:none}
 body.tv{background:#000;color:#f6efe4;overflow:hidden}
 body.tv .wrap{max-width:none;padding:0;height:100vh}
@@ -188,11 +206,18 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
         <div id="nowInfo">
           <div class="nowcard hide" id="nowCard"><img id="nowImg" alt=""><div><div class="mute">Now playing</div><div class="now" id="nowTitle2"></div><div class="mute" id="nowBy2"></div></div></div>
           <div id="nowPlain"><div class="now" id="nowTitle">Nothing playing</div><div class="mute" id="nowBy"></div></div>
+          <div id="nowRx"></div>
         </div>
         <div class="row ctl" id="ctl">
           <button id="playBtn">Start the show</button>
-          <button class="ghost" id="skipBtn">Skip to next</button>
+          <button class="ghost" id="skipBtn">Next singer</button>
         </div>
+      </div>
+
+      <div class="panel hide" id="tally">
+        <h2>Crowd favorites</h2>
+        <p class="mute" id="tallyTot"></p>
+        <ol class="list" id="tallyList"></ol>
       </div>
 
       <div class="panel hide" id="settings">
@@ -203,7 +228,9 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
         <div class="seg" data-key="edit"><button data-v="all">Everyone</button><button data-v="chosen">People I pick</button><button data-v="host">Only me</button></div>
         <label>Who can play, pause and skip from their phone</label>
         <div class="seg" data-key="ctl"><button data-v="all">Everyone</button><button data-v="chosen">People I pick</button><button data-v="host">Only me</button></div>
-        <p class="mute">Guests can always remove their own songs. <span id="expiresTxt"></span></p>
+        <label>Skip the start of every song</label>
+        <div class="seg" data-key="skip"><button data-v="0">Off</button><button data-v="10">10 sec</button><button data-v="20">20 sec</button><button data-v="30">30 sec</button></div>
+        <p class="mute">Applies when a song has no start time of its own. Guests can always remove their own songs and set start and end times on them. <span id="expiresTxt"></span></p>
         <h3 style="margin-top:18px">TV mode layout</h3>
         <label>QR code corner</label>
         <div class="seg" data-tv="qr"><button data-v="tl">Top left</button><button data-v="tr">Top right</button><button data-v="bl">Bottom left</button><button data-v="br">Bottom right</button><button data-v="off">Hide</button></div>
@@ -225,21 +252,40 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
           <button type="submit">Add</button>
         </div>
         <p class="mute">Need one? <a id="searchLink" href="https://www.youtube.com/results?search_query=karaoke" target="_blank" rel="noopener">Search YouTube for karaoke versions</a>, then tap Share, Copy link.</p>
+        <details class="trimadd"><summary class="small">Skip intro or outro (optional)</summary>
+          <div class="row"><label class="tlab">Start at<input id="addStart" placeholder="0:15" inputmode="numeric"></label><label class="tlab">End at<input id="addEnd" placeholder="3:40" inputmode="numeric"></label></div>
+          <p class="mute">Use minutes:seconds. A link with ?t= in it sets the start for you.</p>
+        </details>
+        <div class="dup hide" id="dup"><p id="dupTxt"></p><div class="row"><button type="button" id="dupYes">Add anyway</button><button type="button" class="ghost" id="dupNo">Cancel</button></div></div>
         <p class="mute hide" id="noAdd">The host hasn't given you permission to add songs yet.</p>
       </form>
       <div class="panel">
-        <div class="row" style="justify-content:space-between"><h2>Up next</h2><span class="mute" id="count"></span></div>
+        <div class="row" style="justify-content:space-between"><h2 id="listTitle">Up next</h2><span class="mute" id="count"></span></div>
+        <div class="seg tabs" id="tabs" role="tablist"><button data-v="next">Up next</button><button data-v="sung">Sung</button><button data-v="all">All</button></div>
+        <div class="row sortrow">
+          <label class="tlab" style="flex:1 1 180px">Sort by<select id="sortSel"><option value="order">Play order</option><option value="combo">Crowd score</option><option value="f">Most hearts</option><option value="l">Most likes</option><option value="r">Top rated</option></select></label>
+          <label class="chk"><input type="checkbox" id="mineOnly">My hearts only</label>
+        </div>
         <ol class="list" id="queue"></ol>
+        <p class="mute">Crowd score: 2 per heart, 1 per like, minus 1 per dislike, plus or minus each star rating above or below 3.</p>
       </div>
       <details class="panel" id="io">
         <summary>Import or export the list</summary>
-        <p class="mute">Exports go in play order: songs already sung, the one playing, then the queue.</p>
+        <div id="exportBox">
+        <p class="mute">Exports follow the song list view above: the tab, sort and "My hearts only" you picked.</p>
+        <label for="listName">List name</label>
+        <input id="listName" maxlength="60" placeholder="e.g. Amy’s 80s night">
+        <label for="mailTo">Email to (optional)</label>
+        <div class="row"><input id="mailTo" type="email" autocomplete="email" placeholder="name@example.com"><a class="btn" id="mailBtn" href="#">Email list</a></div>
+        <p class="mute">Opens your email app with the list ready to send. Every export starts with the list name, the date and time, and who exported it.</p>
         <div class="row">
           <button type="button" id="copyLinks">Copy links</button>
           <button type="button" class="ghost" id="copyList">Copy with song names</button>
           <button type="button" class="ghost" id="dlCsv">Download CSV</button>
         </div>
         <p class="mute">"Copy links" gives one YouTube link per line. "With song names" puts the title before each link, which reads better in an email.</p>
+        </div>
+        <p class="mute hide" id="noExport">Ask the host for permission to add songs if you want to export or import lists.</p>
         <div id="importBox">
           <label for="importTxt">Import into this room</label>
           <textarea id="importTxt" placeholder="One YouTube link per line, for example:&#10;https://youtu.be/abc123&#10;Dancing Queen - https://youtu.be/xyz789"></textarea>
@@ -248,7 +294,6 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
             <label class="btn ghost" style="margin:0">Choose CSV file<input type="file" id="importFile" accept=".csv,.txt,text/csv,text/plain" class="hide"></label>
           </div>
         </div>
-        <p class="mute hide" id="noImport">You need permission to add songs before you can import.</p>
       </details>
     </div>
   </div>
@@ -278,6 +323,9 @@ let role=null,code='',peer=null,conns=new Map(),hostConn=null,state=null,ytPlaye
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add('hide'),2600)}
 function setStatus(txt,cls){$('#statusTxt').textContent=txt;$('#dot').className='dot '+(cls||'')}
+function toSec(v){v=String(v||'').trim();if(!v)return null;if(/^\d+$/.test(v))return +v;const m=v.match(/^(\d+):(\d{1,2})$/);if(m)return +m[1]*60+ +m[2];const h=v.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/);if(h&&(h[1]||h[2]||h[3]))return (+h[1]||0)*3600+(+h[2]||0)*60+(+h[3]||0);return NaN}
+const fmtSec=n=>n==null?'':Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+function ytStart(u){try{const x=new URL(String(u).trim());const t=x.searchParams.get('t')||x.searchParams.get('start');return t?toSec(t.replace(/s$/,'s')):null}catch{return null}}
 function ytId(u){u=String(u).trim();if(/^[\w-]{11}$/.test(u))return u;try{const x=new URL(u);if(x.hostname.endsWith('youtu.be'))return x.pathname.slice(1,12);if(x.searchParams.get('v'))return x.searchParams.get('v').slice(0,11);const m=x.pathname.match(/\/(embed|shorts|live)\/([\w-]{11})/);if(m)return m[2]}catch{}return null}
 const randCode=()=>Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');
 const cleanCode=c=>c.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
@@ -290,7 +338,7 @@ function can(s,who,act,item){
   const m=s.members[who];if(!m)return false;
   if(act==='add')return s.rules.add==='all'||m.canAdd;
   if(act==='ctl')return s.rules.ctl==='all'||(s.rules.ctl==='chosen'&&m.canCtl);
-  if(act==='remove'&&item&&item.by===who)return true;
+  if((act==='remove'||act==='trim')&&item&&item.by===who)return true;
   if(s.rules.edit==='host')return false;
   return s.rules.edit==='all'||m.canEdit;
 }
@@ -299,8 +347,8 @@ function can(s,who,act,item){
 function hostStart(name,c){
   role='host';code=c;
   state=store.get('encore.room.'+c,null);
-  if(!state||state.hostId!==myId||!state.created||Date.now()-state.created>TTL)state={hostId:myId,hostName:name,created:Date.now(),rules:{add:'all',edit:'host',ctl:'host'},members:{},queue:[],now:null,played:[],paused:false};
-  state.rules.ctl=state.rules.ctl||'host';state.played=state.played||[];
+  if(!state||state.hostId!==myId||!state.created||Date.now()-state.created>TTL)state={hostId:myId,hostName:name,created:Date.now(),rules:{add:'all',edit:'host',ctl:'host',skip:'0'},members:{},queue:[],now:null,played:[],paused:false};
+  state.rules.ctl=state.rules.ctl||'host';state.rules.skip=state.rules.skip||'0';state.played=state.played||[];
   state.hostName=name;state.paused=false;for(const k in state.members)state.members[k].online=false;
   enterRoom();openPeer(PREFIX+c);
   setInterval(()=>{if(Date.now()-state.created>TTL)closeRoom()},30e3);
@@ -315,11 +363,15 @@ function closeRoom(){
 }
 function save(){if(!closed)store.set('encore.room.'+code,state)}
 function broadcast(){state.started=started;save();const msg={t:'state',s:state};for(const c of conns.values())if(c.open)try{c.send(msg)}catch{};render()}
-function addItem(s,who,vid,title){const id=ytId(vid||'');if(!id||s.queue.length>=300)return false;s.queue.push({id:uid(),vid:id,title:String(title||'').slice(0,140)||'YouTube video '+id,by:who});return true}
+const okSec=v=>Number.isFinite(v)&&v>=0&&v<36000?Math.floor(v):null;
+function addItem(s,who,vid,title,start,end){const id=ytId(vid||'');if(!id||s.queue.length>=300)return false;const it={id:uid(),vid:id,title:String(title||'').slice(0,140)||'YouTube video '+id,by:who,votes:{}};const a=okSec(start),b=okSec(end);if(a!=null)it.start=a;if(b!=null&&(a==null||b>a))it.end=b;s.queue.push(it);return true}
+const findItem=id=>state.now&&state.now.id===id?state.now:(state.queue.find(q=>q.id===id)||(state.played||[]).find(q=>q.id===id));
 function apply(who,msg){
   const s=state;let ok=false;
-  if(msg.t==='add'&&can(s,who,'add'))ok=addItem(s,who,msg.vid,msg.title);
-  else if(msg.t==='addMany'&&can(s,who,'add')&&Array.isArray(msg.items)){for(const it of msg.items.slice(0,100))if(it&&addItem(s,who,it.vid,it.title))ok=true}
+  if(msg.t==='add'&&can(s,who,'add'))ok=addItem(s,who,msg.vid,msg.title,msg.start,msg.end);
+  else if(msg.t==='addMany'&&can(s,who,'add')&&Array.isArray(msg.items)){for(const it of msg.items.slice(0,100))if(it&&addItem(s,who,it.vid,it.title,it.start,it.end))ok=true}
+  else if(msg.t==='vote'){const it=findItem(msg.id);if(it&&(who===s.hostId||s.members[who])){it.votes=it.votes||{};const v=it.votes[who]||{};if(msg.k==='f')v.f=!v.f;else if(msg.k==='v')v.v=v.v===msg.val?0:(msg.val===1?1:-1);else if(msg.k==='r'){const r=msg.val|0;v.r=v.r===r?0:Math.max(0,Math.min(5,r))}it.votes[who]=v;ok=true}}
+  else if(msg.t==='trim'){const it=findItem(msg.id);if(it&&it!==s.now?.played&&can(s,who,'trim',it)){const a=okSec(msg.start),b=okSec(msg.end);if(a==null)delete it.start;else it.start=a;if(b==null||(a!=null&&b<=a))delete it.end;else it.end=b;ok=true}}
   else if(msg.t==='remove'){const it=s.queue.find(q=>q.id===msg.id);if(it&&can(s,who,'remove',it)){s.queue=s.queue.filter(q=>q!==it);ok=true}}
   else if(msg.t==='move'&&can(s,who,'move')){const i=s.queue.findIndex(q=>q.id===msg.id),to=Math.max(0,Math.min(s.queue.length-1,msg.to|0));if(i>-1){const [it]=s.queue.splice(i,1);s.queue.splice(to,0,it);ok=true}}
   else if(msg.t==='ctl'&&can(s,who,'ctl')){control(msg.a);return true}
@@ -381,7 +433,9 @@ function initYT(){ytPlayer=new YT.Player('player',{playerVars:{autoplay:1,rel:0,
     if(e.data===1&&state.now&&/^YouTube video /.test(state.now.title)){const t=ytPlayer.getVideoData().title;if(t){state.now.title=t;broadcast()}}
   },
   onError:()=>{toast('That video can’t be embedded. Skipping.');setTimeout(next,1500)}}})}
-function playNow(){if(ytReady&&state.now)ytPlayer.loadVideoById(state.now.vid)}
+function playNow(){if(!ytReady||!state.now)return;const n=state.now,o={videoId:n.vid,startSeconds:n.start!=null?n.start:(+state.rules.skip||0)};if(n.end)o.endSeconds=n.end;ytPlayer.loadVideoById(o)}
+setInterval(()=>{try{const n=state&&state.now;if(role==='host'&&started&&n&&n.end&&ytReady&&!cardTimer&&ytPlayer.getPlayerState()===1&&ytPlayer.getCurrentTime()>=n.end-0.25&&endGuard!==n.id){endGuard=n.id;next()}}catch{}},500);
+let endGuard=null;
 let cardTimer=null;
 function hideCard(){clearInterval(cardTimer);cardTimer=null;$('#ncard').classList.add('hide');state.card=false}
 function showCard(){
@@ -399,23 +453,26 @@ function next(){
 }
 
 /* ---------- import / export ---------- */
-function allSongs(){
-  const rows=[];
-  (state.played||[]).forEach(q=>rows.push(['Sung',q]));
-  if(state.now)rows.push(['Now playing',q2(state.now)]);
-  state.queue.forEach(q=>rows.push(['Queued',q]));
+const view={tab:'next',sort:'order',mine:false};
+function stats(q){let f=0,l=0,d=0,rn=0,rs=0,c=0;for(const v of Object.values(q.votes||{})){if(v.f)f++;if(v.v===1)l++;if(v.v===-1)d++;if(v.r){rn++;rs+=v.r;c+=v.r-3}}return{f,l,d,rn,avg:rn?rs/rn:0,combo:2*f+l-d+c}}
+function everySong(){const rows=[];(state.played||[]).forEach(q=>rows.push(['Sung',q]));if(state.now)rows.push(['Now playing',state.now]);state.queue.forEach(q=>rows.push(['Queued',q]));return rows}
+function viewRows(){
+  let rows=everySong();
+  if(view.tab==='next')rows=rows.filter(([st])=>st==='Queued');else if(view.tab==='sung')rows=rows.filter(([st])=>st!=='Queued');
+  if(view.mine)rows=rows.filter(([,q])=>q.votes&&q.votes[myId]&&q.votes[myId].f);
+  if(view.sort!=='order'){const k=view.sort;rows=rows.map((r,i)=>[r,stats(r[1]),i]).sort((a,b)=>(k==='r'?(b[1].avg-a[1].avg||b[1].rn-a[1].rn):(b[1][k]-a[1][k]))||a[2]-b[2]).map(x=>x[0])}
   return rows;
-  function q2(q){return q}
 }
+const allSongs=viewRows;
 const link=v=>'https://www.youtube.com/watch?v='+v,short=v=>'https://youtu.be/'+v;
 function listText(){
   const rows=allSongs();
   if(!rows.length)return '';
-  return rows.map(([st,q])=>(/^YouTube video /.test(q.title)?'':q.title.replace(/\s+/g,' ')+' - ')+short(q.vid)).join('\n');
+  return rows.map(([st,q])=>(/^YouTube video /.test(q.title)?'':q.title.replace(/\s+/g,' ')+' - ')+short(q.vid)+(q.start?'?t='+q.start:'')).join('\n');
 }
 function csvText(){
   const c=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  return ['Position,Status,Title,YouTube link,Added by',...allSongs().map(([st,q],i)=>[i+1,st,q.title,link(q.vid),nameOf(q.by)].map(c).join(','))].join('\r\n');
+  return ['Position,Status,Title,YouTube link,Added by,Hearts,Likes,Dislikes,Avg stars,Ratings,Crowd score,Start,End',...allSongs().map(([st,q],i)=>{const x=stats(q);return [i+1,st,q.title,link(q.vid),nameOf(q.by),x.f,x.l,x.d,x.rn?x.avg.toFixed(1):'',x.rn,x.combo,fmtSec(q.start),fmtSec(q.end)].map(c).join(',')})].join('\r\n');
 }
 function parseImport(txt){
   const out=[],seen=new Set();
@@ -434,9 +491,17 @@ function parseImport(txt){
   return out.filter(x=>!seen.has(x.vid)&&seen.add(x.vid));
 }
 function doImport(txt){
-  const items=parseImport(txt);
-  if(!items.length)return toast('No YouTube links found in that text');
-  send({t:'addMany',items});$('#importTxt').value='';toast('Added '+items.length+(items.length===1?' song':' songs'));
+  const found=parseImport(txt);
+  if(!found.length)return toast('No YouTube links found in that text');
+  const have=new Set(everySong().map(([,q])=>q.vid)),items=found.filter(x=>!have.has(x.vid)),skipped=found.length-items.length;
+  if(items.length)send({t:'addMany',items});$('#importTxt').value='';
+  toast((items.length?'Added '+items.length+(items.length===1?' song':' songs'):'Nothing new to add')+(skipped?', skipped '+skipped+' already in the list':''));
+}
+function dupInfo(vid){
+  if(state.now&&state.now.vid===vid)return 'That song is playing right now.';
+  const i=state.queue.findIndex(q=>q.vid===vid);if(i>-1)return 'Already in the queue at #'+(i+1)+', added by '+nameOf(state.queue[i].by)+'.';
+  const p=(state.played||[]).filter(q=>q.vid===vid).pop();if(p)return 'Already sung tonight by '+nameOf(p.by)+'.';
+  return '';
 }
 
 /* ---------- render ---------- */
@@ -444,6 +509,13 @@ const nameOf=id=>id===state.hostId?state.hostName:(state.members[id]?.name||'Som
 /* display-only tidy: drop karaoke/lyrics tags and channel suffixes; exports keep the full title */
 const clean=t=>{const c=String(t).replace(/\s*[([](?=[^)\]]*(karaoke|instrumental|lyrics?|backing|sing ?along|official|version|hd|4k))[^)\]]*[)\]]/gi,'').replace(/\s*[|｜]\s*.*$/,'').replace(/\s*[-–]\s*(karaoke|instrumental)( version)?\s*$/i,'').replace(/\s{2,}/g,' ').trim();return c||t};
 function uniqName(n,gid){const taken=new Set([state.hostName,...Object.entries(state.members).filter(([k])=>k!==gid).map(([,m])=>m.name)].map(x=>x.toLowerCase()));if(!taken.has(n.toLowerCase()))return n;for(let i=2;;i++){const c=n.slice(0,10)+' '+i;if(!taken.has(c.toLowerCase()))return c}}
+let trimOpen=null;
+const ICON={heart:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-8.8-8.6C1.9 8.2 4 5 7.1 5c2 0 3.3 1.1 4.9 3 1.6-1.9 2.9-3 4.9-3 3.1 0 5.2 3.2 3.9 6.4C19 15.6 12 20 12 20z"/></svg>',up:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v10H3V10zM7 20h9.6a2 2 0 0 0 2-1.6l1.3-6.5A2 2 0 0 0 18 9.5h-5V5.2A2.2 2.2 0 0 0 10.8 3L7 10"/></svg>'};
+ICON.down=ICON.up.replace('<svg ','<svg style="transform:rotate(180deg)" ');
+function rxBar(q){
+  const x=stats(q),me=(q.votes||{})[myId]||{},id=esc(q.id);
+  return `<div class="rx" data-id="${id}"><button class="rxb heart ${me.f?'on':''}" data-a="f" aria-pressed="${!!me.f}" aria-label="Favorite">${ICON.heart}${x.f||''}</button><button class="rxb ${me.v===1?'on':''}" data-a="like" aria-pressed="${me.v===1}" aria-label="Like">${ICON.up}${x.l||''}</button><button class="rxb ${me.v===-1?'on':''}" data-a="dis" aria-pressed="${me.v===-1}" aria-label="Dislike">${ICON.down}${x.d||''}</button><span class="stars" role="group" aria-label="Your rating">${[1,2,3,4,5].map(n=>`<button class="star ${me.r>=n?'on':''}" data-a="r" data-v="${n}" aria-label="${n} star${n>1?'s':''}">★</button>`).join('')}</span><span class="rate">${x.rn?x.avg.toFixed(1)+' ('+x.rn+')':''}</span></div>`;
+}
 function render(){
   if(!state||closed)return;
   const isHost=role==='host',now=state.now;
@@ -467,15 +539,26 @@ function render(){
   $('#settings').classList.toggle('hide',!isHost);
   const mayAdd=can(state,myId,'add'),mayMove=can(state,myId,'move');
   $('#noAdd').classList.toggle('hide',mayAdd);$('#url').disabled=!mayAdd;$('#addForm button').disabled=!mayAdd;
-  $('#importBox').classList.toggle('hide',!mayAdd);$('#noImport').classList.toggle('hide',mayAdd);
-  $('#count').textContent=state.queue.length+(state.queue.length===1?' song':' songs');
-  $('#queue').innerHTML=state.queue.length?state.queue.map((q,i)=>{
-    const rm=can(state,myId,'remove',q),last=i===state.queue.length-1;
-    return `<li class="song" draggable="${mayMove}" data-id="${esc(q.id)}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${esc(q.vid)}/mqdefault.jpg"><div><div class="who">${esc(nameOf(q.by))}</div><div class="t">${esc(clean(q.title))}</div></div><div class="acts">${mayMove?`<button class="icon" data-a="top" aria-label="Play next" title="Play next" ${i?'':'disabled'}>⤒</button><button class="icon" data-a="up" aria-label="Move up" ${i?'':'disabled'}>↑</button><button class="icon" data-a="down" aria-label="Move down" ${last?'disabled':''}>↓</button>`:''}${rm?`<button class="icon" data-a="rm" aria-label="Remove">✕</button>`:''}</div></li>`}).join(''):'<li class="mute" style="padding:10px 0">No songs yet.</li>';
+  $('#importBox').classList.toggle('hide',!mayAdd);$('#exportBox').classList.toggle('hide',!mayAdd);$('#noExport').classList.toggle('hide',mayAdd);
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',view.tab===b.dataset.v));
+  $('#listTitle').textContent={next:'Up next',sung:'Sung tonight',all:'All songs'}[view.tab];
+  const rows=viewRows(),ordered=view.tab==='next'&&view.sort==='order'&&!view.mine;
+  $('#count').textContent=rows.length+(rows.length===1?' song':' songs');
+  $('#queue').innerHTML=rows.length?rows.map(([st,q],i)=>{
+    const qi=state.queue.indexOf(q),inQ=qi>-1,rm=inQ&&can(state,myId,'remove',q),mv=ordered&&mayMove,trim=st!=='Sung'&&can(state,myId,'trim',q),last=qi===state.queue.length-1;
+    const tag=st==='Sung'?'<span class="tag2">Sung</span>':st==='Now playing'?'<span class="tag2">Now</span>':'';
+    const times=(q.start!=null||q.end)?`<div class="mute">${q.start!=null?'Starts '+fmtSec(q.start):''}${q.start!=null&&q.end?' · ':''}${q.end?'Ends '+fmtSec(q.end):''}</div>`:'';
+    return `<li class="song" draggable="${mv}" data-id="${esc(q.id)}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${esc(q.vid)}/mqdefault.jpg"><div><div class="who">${esc(nameOf(q.by))}${tag}</div><div class="t">${esc(clean(q.title))}</div>${times}</div>${trimOpen===q.id&&trim?`<div class="trim"><label class="tlab">Start at<input data-f="start" value="${esc(fmtSec(q.start))}" placeholder="0:15" inputmode="numeric"></label><label class="tlab">End at<input data-f="end" value="${esc(fmtSec(q.end))}" placeholder="3:40" inputmode="numeric"></label><button data-a="trimSave">Save</button><button class="ghost" data-a="trimCancel">Cancel</button></div>`:''}<div class="bar">${rxBar(q)}<div class="acts">${mv?`<button class="icon" data-a="top" aria-label="Play next" title="Play next" ${qi?'':'disabled'}>⤒</button><button class="icon" data-a="up" aria-label="Move up" ${qi?'':'disabled'}>↑</button><button class="icon" data-a="down" aria-label="Move down" ${last?'disabled':''}>↓</button>`:''}${trim?`<button class="icon" data-a="trim" aria-label="Set start and end" title="Start and end times">✂</button>`:''}${rm?`<button class="icon" data-a="rm" aria-label="Remove">✕</button>`:''}</div></div></li>`}).join(''):`<li class="mute" style="padding:10px 0">${view.mine?'No hearted songs here yet.':view.tab==='sung'?'Nobody has sung yet.':'No songs yet.'}</li>`;
+  $('#nowRx').innerHTML=now?rxBar(now):'';
   if(isHost){
     document.querySelectorAll('.seg[data-key]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',state.rules[g.dataset.key]===b.dataset.v)));
     document.querySelectorAll('.seg[data-tv]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',tv[g.dataset.tv]===b.dataset.v)));
     $('#tvQr').classList.toggle('hide',!(now&&started));
+    const all=everySong().map(([st,q])=>[q,stats(q)]),tot=all.reduce((a,[,x])=>({f:a.f+x.f,l:a.l+x.l,d:a.d+x.d,r:a.r+x.rn}),{f:0,l:0,d:0,r:0});
+    $('#tally').classList.toggle('hide',!all.length);
+    $('#tallyTot').textContent=`${tot.f} hearts · ${tot.l} likes · ${tot.d} dislikes · ${tot.r} star ratings`;
+    const top=all.filter(([,x])=>x.f||x.l||x.d||x.rn).sort((a,b)=>b[1].combo-a[1].combo).slice(0,5);
+    $('#tallyList').innerHTML=top.length?top.map(([q,x])=>`<li><span><b class="who">${esc(nameOf(q.by))}</b> ${esc(clean(q.title))}</span><span class="n">♥${x.f} · +${x.l} · −${x.d}${x.rn?' · ★'+x.avg.toFixed(1):''}</span></li>`).join(''):'<li class="mute">No votes yet. Guests can heart, like and rate songs from their phones.</li>';
     $('#expiresTxt').textContent='This room closes '+fmtTime(state.created+TTL)+'.';
     const ids=Object.keys(state.members),r=state.rules;
     $('#members').innerHTML=`<li><strong>${esc(state.hostName)} (you)</strong><span class="mute">Host</span></li>`+(ids.length?ids.map(id=>{const m=state.members[id];return `<li data-id="${esc(id)}"><span><span class="dot ${m.online?'on':''}"></span> ${esc(m.name)}</span><span class="row">${r.add==='chosen'?`<label class="chk"><input type="checkbox" data-p="canAdd" ${m.canAdd?'checked':''}>Add</label>`:''}${r.edit==='chosen'?`<label class="chk"><input type="checkbox" data-p="canEdit" ${m.canEdit?'checked':''}>Delete & reorder</label>`:''}${r.ctl==='chosen'?`<label class="chk"><input type="checkbox" data-p="canCtl" ${m.canCtl?'checked':''}>Play/skip</label>`:''}</span></li>`}).join(''):'<li class="mute">No guests yet. Share the code!</li>');
@@ -507,14 +590,35 @@ document.addEventListener('keydown',e=>{if(role!=='host'||/INPUT|TEXTAREA/.test(
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('tv'))setTV(false)});
 $('#playBtn').onclick=()=>send({t:'ctl',a:'toggle'});
 $('#skipBtn').onclick=()=>send({t:'ctl',a:'skip'});
-$('#addForm').onsubmit=async e=>{
-  e.preventDefault();const id=ytId($('#url').value);
+let pending=null;
+async function doAdd(p){
+  let title='';try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent(link(p.vid)));if(r.ok)title=(await r.json()).title}catch{}
+  send({t:'add',vid:p.vid,title,start:p.start,end:p.end});$('#url').value=$('#addStart').value=$('#addEnd').value='';$('#dup').classList.add('hide');pending=null;toast('Added to the queue');
+}
+$('#addForm').onsubmit=e=>{
+  e.preventDefault();const raw=$('#url').value,id=ytId(raw);
   if(!id)return toast('That doesn’t look like a YouTube link');
-  let title='';try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent(link(id)));if(r.ok)title=(await r.json()).title}catch{}
-  send({t:'add',vid:id,title});$('#url').value='';toast('Added to the queue');
+  let st=toSec($('#addStart').value),en=toSec($('#addEnd').value);
+  if(Number.isNaN(st)||Number.isNaN(en))return toast('Use minutes:seconds for start and end, like 0:15');
+  if(st==null)st=ytStart(raw);if(st!=null&&en!=null&&en<=st)return toast('End must be after start');
+  pending={vid:id,start:st,end:en};const d=dupInfo(id);
+  if(d){$('#dupTxt').textContent=d+' Add it again?';$('#dup').classList.remove('hide');return}
+  doAdd(pending);
 };
-$('#queue').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('li').dataset.id,i=state.queue.findIndex(q=>q.id===id);
-  if(b.dataset.a==='rm')send({t:'remove',id});else send({t:'move',id,to:b.dataset.a==='top'?0:i+(b.dataset.a==='up'?-1:1)})};
+$('#dupYes').onclick=()=>pending&&doAdd(pending);
+$('#dupNo').onclick=()=>{pending=null;$('#dup').classList.add('hide')};
+function rxClick(e){const b=e.target.closest('.rx button');if(!b)return false;const id=b.closest('.rx').dataset.id,a=b.dataset.a;
+  if(a==='f')send({t:'vote',id,k:'f'});else if(a==='like')send({t:'vote',id,k:'v',val:1});else if(a==='dis')send({t:'vote',id,k:'v',val:-1});else if(a==='r')send({t:'vote',id,k:'r',val:+b.dataset.v});return true}
+$('#nowRx').onclick=rxClick;
+$('#queue').onclick=e=>{if(rxClick(e))return;const b=e.target.closest('button');if(!b)return;const li=b.closest('li'),id=li.dataset.id,i=state.queue.findIndex(q=>q.id===id),a=b.dataset.a;
+  if(a==='rm')send({t:'remove',id});
+  else if(a==='trim'){trimOpen=trimOpen===id?null:id;render()}
+  else if(a==='trimCancel'){trimOpen=null;render()}
+  else if(a==='trimSave'){const st=toSec(li.querySelector('[data-f=start]').value),en=toSec(li.querySelector('[data-f=end]').value);if(Number.isNaN(st)||Number.isNaN(en))return toast('Use minutes:seconds, like 0:15');if(st!=null&&en!=null&&en<=st)return toast('End must be after start');trimOpen=null;send({t:'trim',id,start:st,end:en});toast('Times saved')}
+  else send({t:'move',id,to:a==='top'?0:i+(a==='up'?-1:1)})};
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;view.tab=b.dataset.v;if(view.tab!=='next'&&view.sort==='order'){}render()};
+$('#sortSel').onchange=e=>{view.sort=e.target.value;render()};
+$('#mineOnly').onchange=e=>{view.mine=e.target.checked;render()};
 let dragId=null;
 $('#queue').addEventListener('dragstart',e=>{const li=e.target.closest('li');dragId=li?.dataset.id;li?.classList.add('drag')});
 $('#queue').addEventListener('dragend',e=>e.target.closest('li')?.classList.remove('drag'));
@@ -524,13 +628,24 @@ document.querySelectorAll('.seg[data-key]').forEach(g=>g.onclick=e=>{const b=e.t
 document.querySelectorAll('.seg[data-tv]').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;tv[g.dataset.tv]=b.dataset.v;store.set('encore.tv',tv);applyTV();render()});
 applyTV();
 $('#members').onchange=e=>{const c=e.target,id=c.closest('li').dataset.id;state.members[id][c.dataset.p]=c.checked;broadcast()};
-const copyOut=async t=>{if(!t)return toast('The list is empty');try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into an email, a note or another room.')}catch{$('#importTxt').value=t;$('#importTxt').select();toast('Copy the text from the box below')}};
-$('#copyLinks').onclick=()=>copyOut(allSongs().map(([,q])=>short(q.vid)).join('\n'));
+const stamp=()=>new Date().toLocaleString([], {weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
+const listName=()=>$('#listName').value.trim()||'KJ Party room '+code;
+const header=()=>`${listName()}\nExported ${stamp()} by ${nameOf(myId)}\n\n`;
+const fileSafe=t=>t.replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').slice(0,40)||'kjparty';
+$('#mailBtn').onclick=async e=>{
+  e.preventDefault();if(!can(state,myId,'add'))return toast('The host hasn’t allowed you to export');
+  const body=listText();if(!body)return toast('The list is empty');
+  const full=header()+body,to=$('#mailTo').value.trim(),subj=listName()+' ('+stamp()+')';
+  let b=full;if(full.length>1800){try{await navigator.clipboard.writeText(full)}catch{}b='The list is long, so it was copied to your clipboard. Paste it here.\n\n';toast('Long list copied. Paste it into the email.')}
+  location.href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(b);
+};
+const copyOut=async t=>{if(!t)return toast('The list is empty');t=header()+t;try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into an email, a note or another room.')}catch{$('#importTxt').value=t;$('#importTxt').select();toast('Copy the text from the box below')}};
+$('#copyLinks').onclick=()=>copyOut(allSongs().map(([,q])=>short(q.vid)+(q.start?'?t='+q.start:'')).join('\n'));
 $('#copyList').onclick=()=>copyOut(listText());
-$('#dlCsv').onclick=()=>{if(!allSongs().length)return toast('The list is empty');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csvText()],{type:'text/csv'}));a.download='kjparty-'+code+'-'+new Date().toLocaleDateString('en-CA')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
+$('#dlCsv').onclick=()=>{if(!allSongs().length)return toast('The list is empty');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+'"'+listName().replace(/"/g,'""')+'","Exported '+stamp()+' by '+nameOf(myId).replace(/"/g,'""')+'"\r\n'+csvText()],{type:'text/csv'}));a.download=fileSafe(listName())+'-'+new Date().toLocaleDateString('en-CA')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
 $('#importBtn').onclick=()=>doImport($('#importTxt').value);
 $('#importFile').onchange=async e=>{const f=e.target.files[0];if(f)doImport(await f.text());e.target.value=''};
-window.__encore={parseImport,csvText,listText,get state(){return state}};
+window.__encore={parseImport,csvText,listText,view,render,get state(){return state}};
 }
 </script>
 </body>
