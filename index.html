@@ -197,6 +197,7 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
 
 <section id="room" class="hide">
   <div class="upnext hide" id="upnext" role="status"></div>
+  <div class="alert hide" id="awayGuest"><p>The playlist paused because nobody has used KJ Party for a while. Still here?</p><button id="hereBtn">We’re still here, keep playing</button></div>
   <div id="hostAlerts" aria-live="polite"></div>
   <div class="tvbar" id="tvBar"><span class="code" id="tvCode"></span><span class="lbl">Now</span><span class="tvnow" id="tvNow">Nothing yet</span><span class="lbl">Up next</span><ol id="tvNext"></ol><span class="tvalert hide" id="tvAlert"></span></div>
   <div class="top">
@@ -217,7 +218,7 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
   <div class="grid">
     <div class="stack" id="leftCol">
       <div class="panel" id="playerPanel">
-        <div class="stage" id="stage"><div id="player"></div><div class="ncard hide" id="ncard"><div class="ncl">Up next</div><div class="ncname" id="ncName"></div><div class="nct" id="ncTitle"></div><div class="ncc" id="ncCount"></div></div><div class="tvqr" id="tvQr"><div class="qr hide" id="qrBig"></div><div class="tvqrcode">Scan to join<br><span id="tvQrCode"></span></div></div><div class="idle" id="idle"><div><div class="qr hide" id="qrIdle" style="width:min(36vh,220px);margin:0 auto 14px"></div><h3 id="idleTitle">Queue is empty</h3><p style="color:#bbb">Scan the code or go to this page and join room <strong id="idleCode"></strong>.</p></div></div></div>
+        <div class="stage" id="stage"><div id="player"></div><div class="ncard hide" id="ncard"><div class="ncl">Up next</div><div class="ncname" id="ncName"></div><div class="nct" id="ncTitle"></div><div class="ncc" id="ncCount"></div></div><div class="ncard hide" id="awayCard"><div class="ncl">Paused</div><div class="ncname" style="font-size:clamp(36px,6vw,90px)">Still singing?</div><div class="nct" id="awayTxt" style="font-size:clamp(15px,1.8vw,28px)"></div><button id="awayBtn" style="margin-top:14px;font-size:20px;padding:14px 26px;background:#ffd23f;color:#141110;border-color:#ffd23f">Keep the party going</button></div><div class="tvqr" id="tvQr"><div class="qr hide" id="qrBig"></div><div class="tvqrcode">Scan to join<br><span id="tvQrCode"></span></div></div><div class="idle" id="idle"><div><div class="qr hide" id="qrIdle" style="width:min(36vh,220px);margin:0 auto 14px"></div><h3 id="idleTitle">Queue is empty</h3><p style="color:#bbb">Scan the code or go to this page and join room <strong id="idleCode"></strong>.</p></div></div></div>
         <div id="nowInfo">
           <div class="nowcard hide" id="nowCard"><img id="nowImg" alt=""><div><div class="mute">Now playing</div><div class="now" id="nowTitle2"></div><div class="mute" id="nowBy2"></div></div></div>
           <div id="nowPlain"><div class="now" id="nowTitle">Nothing playing</div><div class="mute" id="nowBy"></div></div>
@@ -245,7 +246,10 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
         <div class="seg" data-key="ctl"><button data-v="all">Everyone</button><button data-v="chosen">People I pick</button><button data-v="host">Only me</button></div>
         <label>Skip the start of every song</label>
         <div class="seg" data-key="skip"><button data-v="0">Off</button><button data-v="10">10 sec</button><button data-v="20">20 sec</button><button data-v="30">30 sec</button></div>
-        <p class="mute">Applies when a song has no start time of its own. Guests can always remove their own songs and set start and end times on them. <span id="expiresTxt"></span></p>
+        <label>Pause the playlist if nobody has touched KJ Party for</label>
+        <div class="seg" data-key="idle"><button data-v="30">30 min</button><button data-v="60">1 hour</button><button data-v="120">2 hours</button><button data-v="0">Never</button></div>
+        <p class="mute" id="idleTxt"></p>
+        <p class="mute">Start skip applies when a song has no start time of its own. Guests can always remove their own songs and set start and end times on them. <span id="expiresTxt"></span></p>
         <h3 style="margin-top:18px">TV mode layout</h3>
         <label>QR code corner</label>
         <div class="seg" data-tv="qr"><button data-v="tl">Top left</button><button data-v="tr">Top right</button><button data-v="bl">Bottom left</button><button data-v="br">Bottom right</button><button data-v="off">Hide</button></div>
@@ -387,8 +391,8 @@ function can(s,who,act,item){
 function hostStart(name,c){
   role='host';code=c;
   state=store.get('encore.room.'+c,null);
-  if(!state||state.hostId!==myId||!state.created||Date.now()-state.created>TTL)state={hostId:myId,hostName:name,created:Date.now(),rules:{add:'all',edit:'host',ctl:'host',skip:'0'},members:{},queue:[],now:null,played:[],paused:false};
-  state.rules.ctl=state.rules.ctl||'host';state.rules.skip=state.rules.skip||'0';state.played=state.played||[];
+  if(!state||state.hostId!==myId||!state.created||Date.now()-state.created>TTL)state={hostId:myId,hostName:name,created:Date.now(),rules:{add:'all',edit:'host',ctl:'host',skip:'0',idle:'60'},members:{},queue:[],now:null,played:[],paused:false};
+  state.rules.ctl=state.rules.ctl||'host';state.rules.skip=state.rules.skip||'0';state.rules.idle=state.rules.idle||'60';state.lastAct=Date.now();state.away=false;state.played=state.played||[];
   state.hostName=name;state.paused=false;for(const k in state.members)state.members[k].online=false;
   enterRoom();openPeer(PREFIX+c);startHostTimers();
 }
@@ -408,16 +412,18 @@ function addItem(s,who,vid,title,start,end){const id=ytId(vid||'');if(!id||s.que
 const findItem=id=>state.now&&state.now.id===id?state.now:(state.queue.find(q=>q.id===id)||(state.played||[]).find(q=>q.id===id));
 function apply(who,msg){
   const s=state;let ok=false;
+  if(msg.t==='here'){resumeAway();return true}
   if(msg.t==='add'&&can(s,who,'add'))ok=addItem(s,who,msg.vid,msg.title,msg.start,msg.end);
   else if(msg.t==='addMany'&&can(s,who,'add')&&Array.isArray(msg.items)){for(const it of msg.items.slice(0,100))if(it&&addItem(s,who,it.vid,it.title,it.start,it.end))ok=true}
   else if(msg.t==='vote'){const it=findItem(msg.id);if(it&&(who===s.hostId||s.members[who])){it.votes=it.votes||{};const v=it.votes[who]||{};if(msg.k==='f')v.f=!v.f;else if(msg.k==='v')v.v=v.v===msg.val?0:(msg.val===1?1:-1);else if(msg.k==='r'){const r=msg.val|0;v.r=v.r===r?0:Math.max(0,Math.min(5,r))}it.votes[who]=v;ok=true}}
   else if(msg.t==='trim'){const it=findItem(msg.id);if(it&&it!==s.now?.played&&can(s,who,'trim',it)){const a=okSec(msg.start),b=okSec(msg.end);if(a==null)delete it.start;else it.start=a;if(b==null||(a!=null&&b<=a))delete it.end;else it.end=b;ok=true}}
   else if(msg.t==='remove'){const it=s.queue.find(q=>q.id===msg.id);if(it&&can(s,who,'remove',it)){s.queue=s.queue.filter(q=>q!==it);ok=true;if(it.by===who)msg.own=true}}
   else if(msg.t==='move'&&can(s,who,'move')){const i=s.queue.findIndex(q=>q.id===msg.id),to=Math.max(0,Math.min(s.queue.length-1,msg.to|0));if(i>-1){const [it]=s.queue.splice(i,1);s.queue.splice(to,0,it);ok=true}}
-  else if(msg.t==='ctl'&&can(s,who,'ctl')){control(msg.a);return true}
+  else if(msg.t==='ctl'&&can(s,who,'ctl')){s.lastAct=Date.now();if(s.away){resumeAway();return true}control(msg.a);return true}
   else if(msg.t==='ask'&&who!==s.hostId&&s.members[who]&&!isCo(s.members[who])){s.requests=s.requests||[];if(!s.requests.includes(who)){s.requests.push(who);toast(s.members[who].name+' is asking for controls')}ok=true}
   if(ok&&who!==s.hostId&&(msg.t==='move'||(msg.t==='remove'&&!msg.own)))track(who,msg.t);
-  if(ok){if(!s.now&&started)next();else broadcast()}
+  if(ok)s.lastAct=Date.now();
+  if(ok){if(!s.now&&started&&!s.away)next();else broadcast()}
   return ok;
 }
 function control(a){
@@ -441,7 +447,7 @@ function onGuest(conn){
   let gid=null;
   conn.on('data',msg=>{
     if(!msg||typeof msg!=='object'||closed)return;
-    if(msg.t==='hello'){gid=String(msg.id).slice(0,20);conns.set(gid,conn);const m=state.members[gid]||{canAdd:false,canEdit:false,canCtl:false};m.joinedAt=m.joinedAt||Date.now();m.name=uniqName(String(msg.name||'Guest').trim().slice(0,12)||'Guest',gid);m.online=true;state.members[gid]=m;broadcast();toast(m.name+' joined');return}
+    if(msg.t==='hello'){state.lastAct=Date.now();gid=String(msg.id).slice(0,20);conns.set(gid,conn);const m=state.members[gid]||{canAdd:false,canEdit:false,canCtl:false};m.joinedAt=m.joinedAt||Date.now();m.name=uniqName(String(msg.name||'Guest').trim().slice(0,12)||'Guest',gid);m.online=true;state.members[gid]=m;broadcast();toast(m.name+' joined');return}
     if(!gid)return;
     if(!apply(gid,msg))conn.send({t:'denied'});
   });
@@ -531,8 +537,15 @@ function showCard(){
   $('#ncard').classList.remove('hide');state.card=true;
   cardTimer=setInterval(()=>{left--;$('#ncCount').textContent=left;if(left<=0){hideCard();playNow();broadcast()}},1000);
 }
+function resumeAway(){if(!state.away)return;state.away=false;state.lastAct=Date.now();$('#awayCard').classList.add('hide');started=true;next()}
 function next(){
   if(state.now){state.played.push({...state.now,at:Date.now()});state.played=state.played.slice(-200)}
+  const idle=+state.rules.idle||0;
+  if(idle&&state.queue.length&&Date.now()-(state.lastAct||0)>idle*60e3){
+    state.now=null;state.away=true;hideCard();try{ytReady&&ytPlayer.stopVideo()}catch{}
+    $('#awayTxt').textContent='Nobody has added, voted or tapped anything for '+(idle>=60?idle/60+' hour'+(idle>60?'s':''):idle+' minutes')+'. '+state.queue.length+' song'+(state.queue.length===1?' is':'s are')+' waiting.';
+    $('#awayCard').classList.remove('hide');broadcast();return;
+  }
   state.now=state.queue.shift()||null;state.paused=false;
   if(state.now){if(tv.card!=='off')showCard();else{hideCard();playNow()}}else{hideCard();if(ytReady)ytPlayer.stopVideo()}
   broadcast();
@@ -605,9 +618,9 @@ function rxBar(q){
 function render(){
   if(!state||closed)return;
   const isHost=role==='host',now=state.now;
-  $('#idle').classList.toggle('hide',!!(isHost&&now&&started));
+  $('#idle').classList.toggle('hide',!!(isHost&&((now&&started)||state.away)));
   $('#idleTitle').textContent=now?(started?'Playing':'Ready when the host is'):(state.queue.length?'Ready when the host is':'Queue is empty');
-  $('#nowTitle').textContent=now?nameOf(now.by)+' · '+clean(now.title):'Nothing playing';
+  $('#nowTitle').textContent=now?nameOf(now.by)+' · '+clean(now.title):state.away?'Paused: is anyone still here?':'Nothing playing';
   $('#nowBy').textContent='';
   $('#nowCard').classList.toggle('hide',isHost||!now);$('#nowPlain').classList.toggle('hide',!isHost&&!!now);
   if(now&&!isHost){$('#nowImg').src='https://i.ytimg.com/vi/'+encodeURIComponent(now.vid)+'/mqdefault.jpg';$('#nowTitle2').textContent=nameOf(now.by)+' · '+clean(now.title);$('#nowBy2').textContent=(state.paused?' · paused':'')}
@@ -630,9 +643,11 @@ function render(){
       +warns.map(([g,w])=>`<div class="alert" data-g="${esc(g)}"><p>${esc(state.members[g].name)} made ${w.d} deletion${w.d===1?'':'s'} of other people’s songs and ${w.m} move${w.m===1?'':'s'} in the last 5 minutes.</p><div class="row"><button class="red" data-act="revoke">Remove their controls</button><button class="ghost" data-act="ok">It’s fine</button></div></div>`).join('');
     const n=reqs.length+warns.length;$('#tvAlert').classList.toggle('hide',!n);$('#tvAlert').textContent=n+(n===1?' alert: exit TV mode to see it':' alerts: exit TV mode to see them');
   }
+  $('#awayGuest').classList.toggle('hide',isHost||!state.away);
+  if(isHost){const idle=+state.rules.idle||0;$('#idleTxt').textContent=idle?'Checked when each song ends. Any tap on this screen, or anything a guest does (add, vote, join), counts as activity.':'The playlist will keep playing until the queue runs out.'}
   const mayCtl=can(state,myId,'ctl');
   $('#ctl').classList.toggle('hide',!mayCtl);
-  $('#playBtn').textContent=!(isHost?started:state.started)?'Start the show':(state.paused?'Play':'Pause');
+  $('#playBtn').textContent=state.away?'Keep playing':!(isHost?started:state.started)?'Start the show':(state.paused?'Play':'Pause');
   $('#skipBtn').disabled=!now&&!state.queue.length;
   $('#settings').classList.toggle('hide',!isHost);
   const mayAdd=can(state,myId,'add'),mayMove=can(state,myId,'move');
@@ -682,6 +697,10 @@ $('#hostName').value=$('#joinName').value=store.get('encore.name','');
 const h=location.hash.match(/^#room-([A-Z0-9]+)$/);if(h){$('#joinCode').value=h[1];setTimeout(()=>$('#joinName').focus(),50)}
 $('#hostForm').onsubmit=e=>{e.preventDefault();const n=$('#hostName').value.trim();store.set('encore.name',n);hostStart(n,cleanCode($('#hostCode').value)||randCode())};
 $('#joinForm').onsubmit=e=>{e.preventDefault();const c=cleanCode($('#joinCode').value);if(c.length<3)return toast('Enter the room code');guestStart($('#joinName').value.trim(),c)};
+document.addEventListener('pointerdown',()=>{if(role==='host'&&state)state.lastAct=Date.now()},true);
+document.addEventListener('keydown',()=>{if(role==='host'&&state)state.lastAct=Date.now()},true);
+$('#awayBtn').onclick=()=>resumeAway();
+$('#hereBtn').onclick=()=>send({t:'here'});
 $('#endedHome').onclick=()=>{location.hash='';location.reload()};
 $('#leave').onclick=()=>{
   if(role!=='host'||!state){location.hash='';return location.reload()}
