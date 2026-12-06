@@ -84,6 +84,9 @@ summary::after{content:"+";font-size:26px}details[open] summary::after{content:"
 .seg button{background:transparent;color:var(--ink);font-weight:600;font-size:14px;padding:8px 12px}
 .seg button[aria-pressed=true]{background:var(--hi);color:var(--hiink)}
 dialog#leaveDlg{border:2px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);padding:24px;width:min(92vw,420px);box-shadow:8px 8px 0 var(--line)}dialog#leaveDlg::backdrop{background:rgba(20,17,16,.6)}
+dialog#endDlg{border:2px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);padding:24px;width:min(92vw,440px);box-shadow:8px 8px 0 var(--line)}dialog#endDlg::backdrop{background:rgba(20,17,16,.6)}
+.alert.over{border-left-color:#ffd23f;background:#141110;color:#f6efe4}.alert.over button{background:#ffd23f;color:#141110;border-color:#ffd23f}.alert.over button.ghost{background:transparent;color:#f6efe4;border-color:#f6efe4}
+#overBanner,#offlineBanner,#awayGuest{margin-bottom:16px}
 dialog#invite{border:2px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);padding:24px;width:min(92vw,420px);box-shadow:8px 8px 0 var(--line);text-align:center}
 dialog#invite::backdrop{background:rgba(20,17,16,.6)}
 #qrInvite{width:min(70vw,260px);margin:12px auto 0}
@@ -166,6 +169,11 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
     <p class="tag">Be your own Karaoke DJ</p>
     <p>Start a room on the TV or laptop, share the code, and everyone queues YouTube songs from their phones. You decide who can add, delete, reorder and control playback. Rooms close after 24 hours.</p>
   </div>
+  <div class="panel hide" id="recent">
+    <h2>Your recent rooms</h2>
+    <p class="mute">Rooms you hosted or joined in the last 24 hours. Open one to view, sort and export its list, even if the party’s over.</p>
+    <ul class="list members" id="recentList"></ul>
+  </div>
   <div class="tickets">
     <form class="panel ticket" id="hostForm">
       <h2>Host a room</h2>
@@ -199,6 +207,8 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
   <div class="upnext hide" id="upnext" role="status"></div>
   <div class="alert hide" id="awayGuest"><p>The playlist paused because nobody has used KJ Party for a while. Still here?</p><button id="hereBtn">We’re still here, keep playing</button></div>
   <div id="hostAlerts" aria-live="polite"></div>
+  <div class="alert over hide" id="overBanner"><p id="overTxt"></p><div class="row"><button type="button" id="overExport">Export the list</button><button type="button" class="ghost hide" id="reopenBtn">Reopen the party</button></div></div>
+  <div class="alert hide" id="offlineBanner"><p>The host is offline, so you’re looking at the copy saved on this phone. You can still view, sort and export the list.</p></div>
   <div class="tvbar" id="tvBar"><span class="code" id="tvCode"></span><span class="lbl">Now</span><span class="tvnow" id="tvNow">Nothing yet</span><span class="lbl">Up next</span><ol id="tvNext"></ol><span class="tvalert hide" id="tvAlert"></span></div>
   <div class="top">
     <div class="codebox">
@@ -209,6 +219,7 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
       <span class="status"><span class="dot" id="dot"></span><span id="statusTxt">Connecting…</span></span>
       <button class="ghost" id="copyLink">Send invite link / QR code</button>
       <button class="hide" id="tvBtn">TV mode</button>
+      <button class="ghost hide" id="endBtn">End party</button>
       <button class="ghost hide" id="askBtn">Ask for controls</button>
       <span class="cobadge hide" id="coBadge"></span>
       <button class="ghost" id="leave">Leave</button>
@@ -342,6 +353,13 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
   <div class="row" style="margin-top:10px;justify-content:center"><button type="button" class="red" id="lvClose">Close the room for everyone</button></div>
   <p class="mute" style="margin-top:12px">If your screen just dies, the first co-host (or the person who joined earliest) takes over automatically after about 30 seconds.</p>
 </dialog>
+<dialog id="endDlg" aria-labelledby="endTitle">
+  <form method="dialog" class="invclose"><button class="icon" aria-label="Close">✕</button></form>
+  <h2 id="endTitle">End the party?</h2>
+  <p>Playback stops and nobody can add, move or delete songs. Everyone can still rate songs, sort the list and export it until the room closes <strong id="endWhen"></strong>.</p>
+  <p class="mute">Keep this screen open, or come back to it later from "Your recent rooms", so guests can reconnect. Every phone also keeps its own copy for exporting.</p>
+  <div class="row" style="justify-content:center;margin-top:14px"><button type="button" class="red" id="endYes">End the party</button><button type="button" class="ghost" id="endNo">Keep singing</button></div>
+</dialog>
 <div class="toast hide" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -356,11 +374,12 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const myId=store.get('encore.id')||uid();store.set('encore.id',myId);
 
 /* sweep rooms older than 24h from this browser */
-try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('encore.room.')){const r=store.get(k,null);if(!r||!r.created||Date.now()-r.created>TTL)store.del(k)}}}catch{}
+try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&(k.startsWith('encore.room.')||k.startsWith('encore.cache.'))){const r0=store.get(k,null),r=r0&&r0.s?r0.s:r0;if(!r||!r.created||Date.now()-r.created>TTL)store.del(k)}}}catch{}
 
 const tv=Object.assign({qr:'tr',bar:'top',card:'on'},store.get('encore.tv',{}));
 function applyTV(){const c=document.body.classList;['tl','tr','bl','br','off'].forEach(k=>c.remove('qr-'+k));['top','bottom','off'].forEach(k=>c.remove('bar-'+k));c.add('qr-'+tv.qr,'bar-'+tv.bar)}
-let lostAt=0,takingOver=false;
+let lostAt=0,takingOver=false,offline=false,seenEnd=false,wasLive=false;
+function cacheRoom(){if(state&&role==='guest')store.set('encore.cache.'+code,{s:state,name:store.get('encore.name','')})}
 let role=null,code='',peer=null,conns=new Map(),hostConn=null,state=null,ytPlayer=null,ytReady=false,started=false,retry=0,closed=false;
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add('hide'),2600)}
@@ -412,6 +431,7 @@ function addItem(s,who,vid,title,start,end){const id=ytId(vid||'');if(!id||s.que
 const findItem=id=>state.now&&state.now.id===id?state.now:(state.queue.find(q=>q.id===id)||(state.played||[]).find(q=>q.id===id));
 function apply(who,msg){
   const s=state;let ok=false;
+  if(s.ended&&msg.t!=='vote')return false;
   if(msg.t==='here'){resumeAway();return true}
   if(msg.t==='add'&&can(s,who,'add'))ok=addItem(s,who,msg.vid,msg.title,msg.start,msg.end);
   else if(msg.t==='addMany'&&can(s,who,'add')&&Array.isArray(msg.items)){for(const it of msg.items.slice(0,100))if(it&&addItem(s,who,it.vid,it.title,it.start,it.end))ok=true}
@@ -459,7 +479,8 @@ function guestStart(name,c){role='guest';code=c;store.set('encore.name',name);en
 let retryT=null;
 function guestRetry(name){
   if(closed||role!=='guest'||retryT)return;lostAt=lostAt||Date.now();setStatus('Lost the host. Reconnecting…','bad');
-  const rank=state&&state.succ?state.succ.indexOf(myId):-1;
+  if(state){offline=true;render()}
+  const rank=wasLive&&state&&state.succ&&!state.ended?state.succ.indexOf(myId):-1;
   if(rank>-1&&Date.now()-lostAt>30e3+rank*12e3){setStatus('Host is gone. Taking over the room…','bad');return becomeHost(state,state.hostId,false)}
   if(retry++<60)retryT=setTimeout(()=>{retryT=null;connectHost(name)},Math.min(2000+retry*500,5000));
 }
@@ -469,9 +490,9 @@ function connectHost(name){
   hostConn=peer.connect(PREFIX+code,{reliable:true});
   const fail=setTimeout(()=>{if(!state)setStatus('Room not found. Check the code, or ask the host to keep their screen open.','bad')},9000);
   hostConn.on('open',()=>{clearTimeout(fail);retry=0;hostConn.send({t:'hello',id:myId,name});setStatus('Connected','on')});
-  hostConn.on('data',msg=>{if(msg.t==='state'){state=msg.s;render()}else if(msg.t==='denied')toast("You don't have permission for that");else if(msg.t==='declined')toast('The host said not right now');else if(msg.t==='closed'){closed=true;showEnded(msg.why||'The host’s room reached its 24-hour limit and closed.')}else if(msg.t==='takeover'&&msg.s){becomeHost(msg.s,msg.from,true)}});
+  hostConn.on('data',msg=>{if(msg.t==='state'){state=msg.s;offline=false;cacheRoom();if(state.ended&&!seenEnd){seenEnd=true;view.tab='all'}render()}else if(msg.t==='denied')toast("You don't have permission for that");else if(msg.t==='declined')toast('The host said not right now');else if(msg.t==='closed'){closed=true;showEnded(msg.why||'The host’s room reached its 24-hour limit and closed.')}else if(msg.t==='takeover'&&msg.s){becomeHost(msg.s,msg.from,true)}});
   hostConn.on('close',()=>guestRetry(name));
-  hostConn.on('open',()=>{lostAt=0});
+  hostConn.on('open',()=>{lostAt=0;offline=false;wasLive=true});
 }
 function send(msg){if(role==='host'){if(!apply(myId,msg))toast("Couldn't do that")}else if(hostConn&&hostConn.open)hostConn.send(msg);else toast('Not connected to the host yet')}
 
@@ -496,6 +517,8 @@ function handOff(gid){
   setTimeout(()=>{try{peer.destroy()}catch{};store.del('encore.room.'+code)},700);
   showEnded('You handed the room to '+m.name+'. Their screen is the player now.');$('#rejoin').classList.remove('hide');
 }
+function endParty(){state.ended=true;state.away=false;started=false;hideCard();$('#awayCard').classList.add('hide');try{ytReady&&ytPlayer.stopVideo()}catch{};state.now&&(state.played.push({...state.now,at:Date.now()}),state.now=null);view.tab='all';setTV(false);broadcast();toast('Party ended. Lists stay open until the room closes.')}
+function reopenParty(){state.ended=false;state.lastAct=Date.now();broadcast();toast('Party reopened. Tap “Start the show” to play.')}
 function closeForAll(){for(const c of conns.values())try{c.send({t:'closed',why:'The host closed the room.'})}catch{};closed=true;setTimeout(()=>{try{peer.destroy()}catch{}},700);store.del('encore.room.'+code);try{ytPlayer&&ytPlayer.stopVideo()}catch{};showEnded('You closed the room.')}
 
 /* ---------- networking ---------- */
@@ -633,7 +656,7 @@ function render(){
   }
   if(!isHost){
     const me=state.members[myId],co=isCo(me),pend=(state.requests||[]).includes(myId),full=co||(can(state,myId,'add')&&can(state,myId,'move')&&can(state,myId,'ctl'));
-    $('#askBtn').classList.toggle('hide',full);$('#askBtn').disabled=pend;$('#askBtn').textContent=pend?'Request sent…':'Ask for controls';
+    $('#askBtn').classList.toggle('hide',full||!!state.ended);$('#askBtn').disabled=pend;$('#askBtn').textContent=pend?'Request sent…':'Ask for controls';
     $('#coBadge').classList.toggle('hide',!co);
     if(co)$('#coBadge').textContent=me.cohost.until?'Co-host · '+Math.max(1,Math.ceil((me.cohost.until-Date.now())/60e3))+' min left':'Co-host';
   }else{
@@ -643,23 +666,29 @@ function render(){
       +warns.map(([g,w])=>`<div class="alert" data-g="${esc(g)}"><p>${esc(state.members[g].name)} made ${w.d} deletion${w.d===1?'':'s'} of other people’s songs and ${w.m} move${w.m===1?'':'s'} in the last 5 minutes.</p><div class="row"><button class="red" data-act="revoke">Remove their controls</button><button class="ghost" data-act="ok">It’s fine</button></div></div>`).join('');
     const n=reqs.length+warns.length;$('#tvAlert').classList.toggle('hide',!n);$('#tvAlert').textContent=n+(n===1?' alert: exit TV mode to see it':' alerts: exit TV mode to see them');
   }
-  $('#awayGuest').classList.toggle('hide',isHost||!state.away);
+  $('#awayGuest').classList.toggle('hide',isHost||!state.away||!!state.ended);
+  const over=!!state.ended;
+  $('#overBanner').classList.toggle('hide',!over);$('#reopenBtn').classList.toggle('hide',!isHost);
+  if(over)$('#overTxt').textContent='The party’s over. Thanks for singing! You can still rate songs, sort the list and export it until the room closes '+fmtTime(state.created+TTL)+'.';
+  $('#offlineBanner').classList.toggle('hide',isHost||!offline);
+  $('#endBtn').classList.toggle('hide',!isHost||over);
+  $('#addForm').classList.toggle('hide',over);$('#playerPanel').classList.toggle('hide',over);
   if(isHost){const idle=+state.rules.idle||0;$('#idleTxt').textContent=idle?'Checked when each song ends. Any tap on this screen, or anything a guest does (add, vote, join), counts as activity.':'The playlist will keep playing until the queue runs out.'}
-  const mayCtl=can(state,myId,'ctl');
+  const mayCtl=can(state,myId,'ctl')&&!over;
   $('#ctl').classList.toggle('hide',!mayCtl);
   $('#playBtn').textContent=state.away?'Keep playing':!(isHost?started:state.started)?'Start the show':(state.paused?'Play':'Pause');
   $('#skipBtn').disabled=!now&&!state.queue.length;
   $('#settings').classList.toggle('hide',!isHost);
-  const mayAdd=can(state,myId,'add'),mayMove=can(state,myId,'move');
+  const mayAdd=can(state,myId,'add'),mayMove=can(state,myId,'move')&&!over;
   $('#noAdd').classList.toggle('hide',mayAdd);$('#url').disabled=!mayAdd;$('#addForm button').disabled=!mayAdd;
   $('#shareRow').classList.toggle('hide',!navigator.share);
-  $('#importBox').classList.toggle('hide',!mayAdd);$('#exportBox').classList.toggle('hide',!mayAdd);$('#noExport').classList.toggle('hide',mayAdd);
+  $('#importBox').classList.toggle('hide',!mayAdd||over);$('#exportBox').classList.toggle('hide',!mayAdd);$('#noExport').classList.toggle('hide',mayAdd);
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',view.tab===b.dataset.v));
   $('#listTitle').textContent={next:'Up next',sung:'Sung tonight',all:'All songs'}[view.tab];
   const rows=viewRows(),ordered=view.tab==='next'&&view.sort==='order'&&!view.mine;
   $('#count').textContent=rows.length+(rows.length===1?' song':' songs');
   $('#queue').innerHTML=rows.length?rows.map(([st,q],i)=>{
-    const qi=state.queue.indexOf(q),inQ=qi>-1,rm=inQ&&can(state,myId,'remove',q),mv=ordered&&mayMove,trim=st!=='Sung'&&can(state,myId,'trim',q),last=qi===state.queue.length-1;
+    const qi=state.queue.indexOf(q),inQ=qi>-1,rm=inQ&&!over&&can(state,myId,'remove',q),mv=ordered&&mayMove,trim=!over&&st!=='Sung'&&can(state,myId,'trim',q),last=qi===state.queue.length-1;
     const tag=st==='Sung'?'<span class="tag2">Sung</span>':st==='Now playing'?'<span class="tag2">Now</span>':'';
     const times=(q.start!=null||q.end)?`<div class="mute">${q.start!=null?'Starts '+fmtSec(q.start):''}${q.start!=null&&q.end?' · ':''}${q.end?'Ends '+fmtSec(q.end):''}</div>`:'';
     return `<li class="song" draggable="${mv}" data-id="${esc(q.id)}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${esc(q.vid)}/mqdefault.jpg"><div><div class="who">${esc(nameOf(q.by))}${tag}</div><div class="t">${esc(clean(q.title))}</div>${times}</div>${trimOpen===q.id&&trim?`<div class="trim"><label class="tlab">Start at<input data-f="start" value="${esc(fmtSec(q.start))}" placeholder="0:15" inputmode="numeric"></label><label class="tlab">End at<input data-f="end" value="${esc(fmtSec(q.end))}" placeholder="3:40" inputmode="numeric"></label><button data-a="trimSave">Save</button><button class="ghost" data-a="trimCancel">Cancel</button></div>`:''}<div class="bar">${rxBar(q)}<div class="acts">${mv?`<button class="icon" data-a="top" aria-label="Play next" title="Play next" ${qi?'':'disabled'}>⤒</button><button class="icon" data-a="up" aria-label="Move up" ${qi?'':'disabled'}>↑</button><button class="icon" data-a="down" aria-label="Move down" ${last?'disabled':''}>↓</button>`:''}${trim?`<button class="icon" data-a="trim" aria-label="Set start and end" title="Start and end times">✂</button>`:''}${rm?`<button class="icon" data-a="rm" aria-label="Remove">✕</button>`:''}</div></div></li>`}).join(''):`<li class="mute" style="padding:10px 0">${view.mine?'No hearted songs here yet.':view.tab==='sung'?'Nobody has sung yet.':'No songs yet.'}</li>`;
@@ -694,6 +723,18 @@ function setTV(on){document.body.classList.toggle('tv',on);$('#tvExit').classLis
 
 /* ---------- events ---------- */
 $('#hostName').value=$('#joinName').value=store.get('encore.name','');
+function showRecent(){
+  const rows=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k)continue;
+    if(k.startsWith('encore.room.')){const r=store.get(k,null);if(r&&r.hostId===myId)rows.push({code:k.slice(12),s:r,host:true})}
+    else if(k.startsWith('encore.cache.')){const c=store.get(k,null);if(c&&c.s)rows.push({code:k.slice(13),s:c.s,host:false,name:c.name})}}}catch{}
+  rows.sort((a,b)=>b.s.created-a.s.created);
+  $('#recent').classList.toggle('hide',!rows.length);
+  $('#recentList').innerHTML=rows.map(r=>{const n=(r.s.played||[]).length+(r.s.now?1:0)+r.s.queue.length;return `<li><span><strong>${esc(r.code)}</strong> <span class="mute">${r.host?'You hosted':'Hosted by '+esc(r.s.hostName)} · ${n} song${n===1?'':'s'}${r.s.ended?' · party ended':''} · closes ${esc(fmtTime(r.s.created+TTL))}</span></span><button data-code="${esc(r.code)}" data-host="${r.host?1:0}">Open</button></li>`}).join('');
+}
+showRecent();
+$('#recentList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.code,n=store.get('encore.name','')||'Guest';
+  if(b.dataset.host==='1')return hostStart(n,c);
+  const cached=store.get('encore.cache.'+c,null);state=cached&&cached.s;offline=true;if(state&&state.ended){seenEnd=true;view.tab='all'}guestStart(cached&&cached.name||n,c);render()};
 const h=location.hash.match(/^#room-([A-Z0-9]+)$/);if(h){$('#joinCode').value=h[1];setTimeout(()=>$('#joinName').focus(),50)}
 $('#hostForm').onsubmit=e=>{e.preventDefault();const n=$('#hostName').value.trim();store.set('encore.name',n);hostStart(n,cleanCode($('#hostCode').value)||randCode())};
 $('#joinForm').onsubmit=e=>{e.preventDefault();const c=cleanCode($('#joinCode').value);if(c.length<3)return toast('Enter the room code');guestStart($('#joinName').value.trim(),c)};
@@ -701,6 +742,10 @@ document.addEventListener('pointerdown',()=>{if(role==='host'&&state)state.lastA
 document.addEventListener('keydown',()=>{if(role==='host'&&state)state.lastAct=Date.now()},true);
 $('#awayBtn').onclick=()=>resumeAway();
 $('#hereBtn').onclick=()=>send({t:'here'});
+$('#endBtn').onclick=()=>{$('#endWhen').textContent=fmtTime(state.created+TTL);try{$('#endDlg').showModal()}catch{$('#endDlg').setAttribute('open','')}};
+$('#endYes').onclick=()=>{$('#endDlg').close();endParty()};$('#endNo').onclick=()=>$('#endDlg').close();
+$('#reopenBtn').onclick=()=>reopenParty();
+$('#overExport').onclick=()=>{$('#io').open=true;$('#io').scrollIntoView({behavior:'smooth'})};
 $('#endedHome').onclick=()=>{location.hash='';location.reload()};
 $('#leave').onclick=()=>{
   if(role!=='host'||!state){location.hash='';return location.reload()}
@@ -741,7 +786,7 @@ $('#addForm').onsubmit=e=>{
 };
 $('#dupYes').onclick=()=>pending&&doAdd(pending);
 $('#dupNo').onclick=()=>{pending=null;$('#dup').classList.add('hide')};
-function rxClick(e){const b=e.target.closest('.rx button');if(!b)return false;const id=b.closest('.rx').dataset.id,a=b.dataset.a;
+function rxClick(e){const b=e.target.closest('.rx button');if(!b)return false;if(offline&&role==='guest'){toast('The host is offline, so votes can’t be saved right now');return true}const id=b.closest('.rx').dataset.id,a=b.dataset.a;
   if(a==='f')send({t:'vote',id,k:'f'});else if(a==='like')send({t:'vote',id,k:'v',val:1});else if(a==='dis')send({t:'vote',id,k:'v',val:-1});else if(a==='r')send({t:'vote',id,k:'r',val:+b.dataset.v});return true}
 $('#nowRx').onclick=rxClick;
 $('#queue').onclick=e=>{if(rxClick(e))return;const b=e.target.closest('button');if(!b)return;const li=b.closest('li'),id=li.dataset.id,i=state.queue.findIndex(q=>q.id===id),a=b.dataset.a;
