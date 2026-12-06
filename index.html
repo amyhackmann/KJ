@@ -119,6 +119,12 @@ summary.small{font-family:Inter,sans-serif;font-size:14px;font-weight:600;min-he
 .tabs{margin:12px 0 4px}.sortrow{margin-bottom:6px;align-items:end}
 #tallyList li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px dashed var(--line)}#tallyList li:first-child{border-top:0}
 #tallyList .n{white-space:nowrap;font-weight:600;font-size:14px}
+#hostAlerts{display:grid;gap:10px;margin-bottom:16px}#hostAlerts:empty{display:none}
+.alert{background:var(--panel);border:2px solid var(--line);border-left:10px solid var(--acc);border-radius:12px;padding:12px 14px;box-shadow:4px 4px 0 var(--line)}
+.alert.req{border-left-color:#2bb24c}.alert p{margin:0 0 8px;font-weight:600}.alert .row button{font-size:14px;padding:8px 12px}
+body.tv #hostAlerts{display:none}
+.cobadge{font-size:14px;font-weight:700;background:var(--hi);color:var(--hiink);border-radius:20px;padding:6px 12px}
+.tvalert{margin-left:auto;background:#e63946;color:#fff;border-radius:20px;padding:2px 12px;font-weight:700;flex:none}
 .tvbar,.tvqr{display:none}
 body.tv{background:#000;color:#f6efe4;overflow:hidden}
 body.tv .wrap{max-width:none;padding:0;height:100vh}
@@ -190,7 +196,8 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
 
 <section id="room" class="hide">
   <div class="upnext hide" id="upnext" role="status"></div>
-  <div class="tvbar" id="tvBar"><span class="code" id="tvCode"></span><span class="lbl">Now</span><span class="tvnow" id="tvNow">Nothing yet</span><span class="lbl">Up next</span><ol id="tvNext"></ol></div>
+  <div id="hostAlerts" aria-live="polite"></div>
+  <div class="tvbar" id="tvBar"><span class="code" id="tvCode"></span><span class="lbl">Now</span><span class="tvnow" id="tvNow">Nothing yet</span><span class="lbl">Up next</span><ol id="tvNext"></ol><span class="tvalert hide" id="tvAlert"></span></div>
   <div class="top">
     <div class="codebox">
       <div class="qr hide" id="qrSmall" title="Scan to join"></div>
@@ -200,6 +207,8 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
       <span class="status"><span class="dot" id="dot"></span><span id="statusTxt">Connecting…</span></span>
       <button class="ghost" id="copyLink">Send invite link / QR code</button>
       <button class="hide" id="tvBtn">TV mode</button>
+      <button class="ghost hide" id="askBtn">Ask for controls</button>
+      <span class="cobadge hide" id="coBadge"></span>
       <button class="ghost" id="leave">Leave</button>
     </div>
   </div>
@@ -350,9 +359,11 @@ const joinUrl=()=>location.href.split('#')[0]+'#room-'+code;
 const fmtTime=t=>new Date(t).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'});
 
 /* ---------- permissions (host is the authority) ---------- */
+const isCo=m=>!!(m&&m.cohost&&(!m.cohost.until||m.cohost.until>Date.now()));
 function can(s,who,act,item){
   if(who===s.hostId)return true;
   const m=s.members[who];if(!m)return false;
+  if(isCo(m))return true;
   if(act==='add')return s.rules.add==='all'||m.canAdd;
   if(act==='ctl')return s.rules.ctl==='all'||(s.rules.ctl==='chosen'&&m.canCtl);
   if((act==='remove'||act==='trim')&&item&&item.by===who)return true;
@@ -389,9 +400,11 @@ function apply(who,msg){
   else if(msg.t==='addMany'&&can(s,who,'add')&&Array.isArray(msg.items)){for(const it of msg.items.slice(0,100))if(it&&addItem(s,who,it.vid,it.title,it.start,it.end))ok=true}
   else if(msg.t==='vote'){const it=findItem(msg.id);if(it&&(who===s.hostId||s.members[who])){it.votes=it.votes||{};const v=it.votes[who]||{};if(msg.k==='f')v.f=!v.f;else if(msg.k==='v')v.v=v.v===msg.val?0:(msg.val===1?1:-1);else if(msg.k==='r'){const r=msg.val|0;v.r=v.r===r?0:Math.max(0,Math.min(5,r))}it.votes[who]=v;ok=true}}
   else if(msg.t==='trim'){const it=findItem(msg.id);if(it&&it!==s.now?.played&&can(s,who,'trim',it)){const a=okSec(msg.start),b=okSec(msg.end);if(a==null)delete it.start;else it.start=a;if(b==null||(a!=null&&b<=a))delete it.end;else it.end=b;ok=true}}
-  else if(msg.t==='remove'){const it=s.queue.find(q=>q.id===msg.id);if(it&&can(s,who,'remove',it)){s.queue=s.queue.filter(q=>q!==it);ok=true}}
+  else if(msg.t==='remove'){const it=s.queue.find(q=>q.id===msg.id);if(it&&can(s,who,'remove',it)){s.queue=s.queue.filter(q=>q!==it);ok=true;if(it.by===who)msg.own=true}}
   else if(msg.t==='move'&&can(s,who,'move')){const i=s.queue.findIndex(q=>q.id===msg.id),to=Math.max(0,Math.min(s.queue.length-1,msg.to|0));if(i>-1){const [it]=s.queue.splice(i,1);s.queue.splice(to,0,it);ok=true}}
   else if(msg.t==='ctl'&&can(s,who,'ctl')){control(msg.a);return true}
+  else if(msg.t==='ask'&&who!==s.hostId&&s.members[who]&&!isCo(s.members[who])){s.requests=s.requests||[];if(!s.requests.includes(who)){s.requests.push(who);toast(s.members[who].name+' is asking for controls')}ok=true}
+  if(ok&&who!==s.hostId&&(msg.t==='move'||(msg.t==='remove'&&!msg.own)))track(who,msg.t);
   if(ok){if(!s.now&&started)next();else broadcast()}
   return ok;
 }
@@ -402,6 +415,16 @@ function control(a){
   if(!ytReady)return;
   if(ytPlayer.getPlayerState()===1)ytPlayer.pauseVideo();else ytPlayer.playVideo();
 }
+/* co-host grants and activity warnings (host only) */
+const WIN=5*60e3,MAX_DEL=3,MAX_MOVE=10;const actLog={},warned={};
+function track(who,k){const now=Date.now(),l=(actLog[who]=(actLog[who]||[]).filter(x=>now-x.t<WIN));l.push({t:now,k});
+  const d=l.filter(x=>x.k==='remove').length,m=l.filter(x=>x.k==='move').length;
+  if((d>=MAX_DEL||m>=MAX_MOVE)&&!(warned[who]&&now-warned[who].at<WIN)){warned[who]={at:now,d,m,open:true};toast('Heads-up: '+nameOf(who)+' is making a lot of changes')}
+  else if(warned[who]&&warned[who].open){warned[who].d=d;warned[who].m=m}}
+function grant(gid,mins){const m=state.members[gid];if(!m)return;m.cohost={until:mins?Date.now()+mins*60e3:null};state.requests=(state.requests||[]).filter(x=>x!==gid);broadcast();toast(m.name+' is now a co-host'+(mins?' for '+mins+' min':''))}
+function revoke(gid){const m=state.members[gid];if(!m)return;delete m.cohost;m.canAdd=m.canEdit=m.canCtl=false;if(warned[gid])warned[gid].open=false;state.requests=(state.requests||[]).filter(x=>x!==gid);broadcast();toast(m.name+'’s controls were removed')}
+function decline(gid){state.requests=(state.requests||[]).filter(x=>x!==gid);for(const [k,c] of conns)if(k===gid)try{c.send({t:'declined'})}catch{};broadcast()}
+setInterval(()=>{if(role!=='host'||!state)return;let ch=false;for(const m of Object.values(state.members))if(m.cohost&&m.cohost.until&&m.cohost.until<=Date.now()){delete m.cohost;ch=true}if(ch)broadcast();else render()},15e3);
 function onGuest(conn){
   let gid=null;
   conn.on('data',msg=>{
@@ -421,7 +444,7 @@ function connectHost(name){
   hostConn=peer.connect(PREFIX+code,{reliable:true});
   const fail=setTimeout(()=>{if(!state)setStatus('Room not found. Check the code, or ask the host to keep their screen open.','bad')},9000);
   hostConn.on('open',()=>{clearTimeout(fail);retry=0;hostConn.send({t:'hello',id:myId,name});setStatus('Connected','on')});
-  hostConn.on('data',msg=>{if(msg.t==='state'){state=msg.s;render()}else if(msg.t==='denied')toast("You don't have permission for that");else if(msg.t==='closed'){closed=true;showEnded('The host’s room reached its 24-hour limit and closed.')}});
+  hostConn.on('data',msg=>{if(msg.t==='state'){state=msg.s;render()}else if(msg.t==='denied')toast("You don't have permission for that");else if(msg.t==='declined')toast('The host said not right now');else if(msg.t==='closed'){closed=true;showEnded('The host’s room reached its 24-hour limit and closed.')}});
   hostConn.on('close',()=>{if(closed)return;setStatus('Lost the host. Reconnecting…','bad');if(retry++<20)setTimeout(()=>connectHost(name),2000+retry*500)});
 }
 function send(msg){if(role==='host'){if(!apply(myId,msg))toast("Couldn't do that")}else if(hostConn&&hostConn.open)hostConn.send(msg);else toast('Not connected to the host yet')}
@@ -549,6 +572,18 @@ function render(){
     const key=nextMine?'n'+state.queue[0].id:mine?'m'+now.id:'';
     if(key&&key!==render.buzzed){render.buzzed=key;try{navigator.vibrate&&navigator.vibrate(mine?[400]:[200,120,200])}catch{}}
   }
+  if(!isHost){
+    const me=state.members[myId],co=isCo(me),pend=(state.requests||[]).includes(myId),full=co||(can(state,myId,'add')&&can(state,myId,'move')&&can(state,myId,'ctl'));
+    $('#askBtn').classList.toggle('hide',full);$('#askBtn').disabled=pend;$('#askBtn').textContent=pend?'Request sent…':'Ask for controls';
+    $('#coBadge').classList.toggle('hide',!co);
+    if(co)$('#coBadge').textContent=me.cohost.until?'Co-host · '+Math.max(1,Math.ceil((me.cohost.until-Date.now())/60e3))+' min left':'Co-host';
+  }else{
+    const reqs=(state.requests||[]).filter(g=>state.members[g]);
+    const warns=Object.entries(warned).filter(([g,w])=>w.open&&state.members[g]);
+    $('#hostAlerts').innerHTML=reqs.map(g=>`<div class="alert req" data-g="${esc(g)}"><p>${esc(state.members[g].name)} is asking for controls (add, delete, reorder, play and skip).</p><div class="row"><button data-act="g15">15 min</button><button data-act="g30">30 min</button><button data-act="g60">1 hour</button><button data-act="g0">Until I stop it</button><button class="ghost" data-act="no">Decline</button></div></div>`).join('')
+      +warns.map(([g,w])=>`<div class="alert" data-g="${esc(g)}"><p>${esc(state.members[g].name)} made ${w.d} deletion${w.d===1?'':'s'} of other people’s songs and ${w.m} move${w.m===1?'':'s'} in the last 5 minutes.</p><div class="row"><button class="red" data-act="revoke">Remove their controls</button><button class="ghost" data-act="ok">It’s fine</button></div></div>`).join('');
+    const n=reqs.length+warns.length;$('#tvAlert').classList.toggle('hide',!n);$('#tvAlert').textContent=n+(n===1?' alert: exit TV mode to see it':' alerts: exit TV mode to see them');
+  }
   const mayCtl=can(state,myId,'ctl');
   $('#ctl').classList.toggle('hide',!mayCtl);
   $('#playBtn').textContent=!(isHost?started:state.started)?'Start the show':(state.paused?'Play':'Pause');
@@ -579,7 +614,7 @@ function render(){
     $('#tallyList').innerHTML=top.length?top.map(([q,x])=>`<li><span><b class="who">${esc(nameOf(q.by))}</b> ${esc(clean(q.title))}</span><span class="n">♥${x.f} · +${x.l} · −${x.d}${x.rn?' · ★'+x.avg.toFixed(1):''}</span></li>`).join(''):'<li class="mute">No votes yet. Guests can heart, like and rate songs from their phones.</li>';
     $('#expiresTxt').textContent='This room closes '+fmtTime(state.created+TTL)+'.';
     const ids=Object.keys(state.members),r=state.rules;
-    $('#members').innerHTML=`<li><strong>${esc(state.hostName)} (you)</strong><span class="mute">Host</span></li>`+(ids.length?ids.map(id=>{const m=state.members[id];return `<li data-id="${esc(id)}"><span><span class="dot ${m.online?'on':''}"></span> ${esc(m.name)}</span><span class="row">${r.add==='chosen'?`<label class="chk"><input type="checkbox" data-p="canAdd" ${m.canAdd?'checked':''}>Add</label>`:''}${r.edit==='chosen'?`<label class="chk"><input type="checkbox" data-p="canEdit" ${m.canEdit?'checked':''}>Delete & reorder</label>`:''}${r.ctl==='chosen'?`<label class="chk"><input type="checkbox" data-p="canCtl" ${m.canCtl?'checked':''}>Play/skip</label>`:''}</span></li>`}).join(''):'<li class="mute">No guests yet. Share the code!</li>');
+    $('#members').innerHTML=`<li><strong>${esc(state.hostName)} (you)</strong><span class="mute">Host</span></li>`+(ids.length?ids.map(id=>{const m=state.members[id];const co=isCo(m);return `<li data-id="${esc(id)}"><span><span class="dot ${m.online?'on':''}"></span> ${esc(m.name)}${co?` <span class="tag2">Co-host${m.cohost.until?' until '+new Date(m.cohost.until).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):''}</span>`:''}</span><span class="row">${co?`<button class="ghost" data-act="revoke" style="font-size:14px;padding:6px 10px">Remove co-host</button>`:`<select data-act="make" aria-label="Make co-host" style="width:auto;min-height:40px;font-size:14px;padding:6px 8px"><option value="">Make co-host…</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hour</option><option value="0">Until I stop it</option></select>`}${r.add==='chosen'?`<label class="chk"><input type="checkbox" data-p="canAdd" ${m.canAdd?'checked':''}>Add</label>`:''}${r.edit==='chosen'?`<label class="chk"><input type="checkbox" data-p="canEdit" ${m.canEdit?'checked':''}>Delete & reorder</label>`:''}${r.ctl==='chosen'?`<label class="chk"><input type="checkbox" data-p="canCtl" ${m.canCtl?'checked':''}>Play/skip</label>`:''}</span></li>`}).join(''):'<li class="mute">No guests yet. Share the code!</li>');
     $('#tvNow').innerHTML=now?`<b class="who">${esc(nameOf(now.by))}</b> ${esc(clean(now.title))}`:'Nothing yet';
     $('#tvNext').innerHTML=state.queue.slice(0,8).map(q=>`<li><b class="who">${esc(nameOf(q.by))}</b> ${esc(clean(q.title))}</li>`).join('')||'<li class="empty">Add a song from your phone</li>';
   }
@@ -651,7 +686,11 @@ $('#queue').addEventListener('drop',e=>{e.preventDefault();const li=e.target.clo
 document.querySelectorAll('.seg[data-key]').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;state.rules[g.dataset.key]=b.dataset.v;broadcast()});
 document.querySelectorAll('.seg[data-tv]').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;tv[g.dataset.tv]=b.dataset.v;store.set('encore.tv',tv);applyTV();render()});
 applyTV();
-$('#members').onchange=e=>{const c=e.target,id=c.closest('li').dataset.id;state.members[id][c.dataset.p]=c.checked;broadcast()};
+$('#members').onchange=e=>{const c=e.target,id=c.closest('li').dataset.id;if(c.dataset.act==='make'){if(c.value!=='')grant(id,+c.value);return}state.members[id][c.dataset.p]=c.checked;broadcast()};
+$('#members').onclick=e=>{const b=e.target.closest('button[data-act=revoke]');if(b)revoke(b.closest('li').dataset.id)};
+$('#hostAlerts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=b.closest('.alert').dataset.g,a=b.dataset.act;
+  if(a[0]==='g')grant(g,+a.slice(1));else if(a==='no')decline(g);else if(a==='revoke')revoke(g);else if(a==='ok'){warned[g].open=false;render()}};
+$('#askBtn').onclick=()=>{send({t:'ask'});toast('Asked the host for controls')};
 const stamp=()=>new Date().toLocaleString([], {weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
 const listName=()=>$('#listName').value.trim()||'KJ Party room '+code;
 const header=()=>`${listName()}\nExported ${stamp()} by ${nameOf(myId)}\n\n`;
@@ -667,7 +706,7 @@ $('#copyList').onclick=()=>copyOut(listText());
 $('#dlCsv').onclick=()=>{if(!allSongs().length)return toast('The list is empty');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+'"'+listName().replace(/"/g,'""')+'","Exported '+stamp()+' by '+nameOf(myId).replace(/"/g,'""')+'"\r\n'+csvText()],{type:'text/csv'}));a.download=fileSafe(listName())+'-'+new Date().toLocaleDateString('en-CA')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
 $('#importBtn').onclick=()=>doImport($('#importTxt').value);
 $('#importFile').onchange=async e=>{const f=e.target.files[0];if(f)doImport(await f.text());e.target.value=''};
-window.__encore={parseImport,csvText,listText,view,render,get state(){return state}};
+window.__encore={parseImport,csvText,listText,view,render,grant,warned,get state(){return state}};
 }
 </script>
 </body>
