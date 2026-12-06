@@ -69,7 +69,8 @@ summary::after{content:"+";font-size:26px}details[open] summary::after{content:"
 .song:first-child{border-top:0}
 .song::before{counter-increment:n;content:counter(n);font-family:"Archivo Black",sans-serif;font-size:22px;width:1.6em;text-align:right}
 .song img{width:72px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#000}
-.song .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.who{font-weight:700;color:var(--acc)}.tvbar .who,#tvNext .who{color:#ffd23f}
+.song .t{font-weight:500;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .song .acts{display:flex;flex-wrap:wrap;justify-content:flex-end}
 .song.drag{opacity:.4}
 @media(max-width:520px){.song{grid-template-columns:auto minmax(0,1fr);gap:4px 10px}.song img{display:none}.song .acts{grid-column:2}.nowcard{grid-template-columns:88px minmax(0,1fr)}.nowcard img{width:88px}}
@@ -105,7 +106,7 @@ body.tv.bar-off .tvbar{display:none}
 #tvNext li{counter-increment:n;flex:none;font-weight:600}
 #tvNext li::before{content:counter(n) ". ";color:#ffd23f;font-family:"Archivo Black",sans-serif}
 #tvNext li.empty::before{content:none}
-#tvNext li span{font-weight:400;color:#a89d8f;margin-left:6px}
+#tvNext li{font-weight:500}
 body.tv .stage>.tvqr{display:block;position:absolute;inset:auto;height:auto;z-index:2;width:clamp(110px,13vw,200px);background:#fff;border-radius:10px;padding:8px;text-align:center;color:#141110;box-shadow:0 4px 18px rgba(0,0,0,.4)}
 .tvqr .qr{padding:0}
 .tvqrcode{font-family:"Archivo Black",sans-serif;font-size:clamp(14px,1.4vw,22px);margin-top:6px;line-height:1;letter-spacing:.04em}
@@ -129,7 +130,7 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
       <h2>Host a room</h2>
       <p class="mute">This screen becomes the player. Keep it open during the party.</p>
       <label for="hostName">Your name</label>
-      <input id="hostName" maxlength="24" autocomplete="nickname" required>
+      <input id="hostName" maxlength="12" autocomplete="nickname" required placeholder="First name or nickname">
       <label for="hostCode">Room code (optional)</label>
       <input id="hostCode" maxlength="8" placeholder="Leave blank for a random one" autocapitalize="characters">
       <p><button type="submit">Start a room</button></p>
@@ -140,7 +141,8 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
       <label for="joinCode">Room code</label>
       <input id="joinCode" maxlength="8" required autocapitalize="characters">
       <label for="joinName">Your name</label>
-      <input id="joinName" maxlength="24" autocomplete="nickname" required>
+      <input id="joinName" maxlength="12" autocomplete="nickname" required placeholder="First name or nickname">
+      <p class="mute" style="margin:6px 0 0">Up to 12 letters. This shows on the TV before your song.</p>
       <p><button type="submit">Join</button></p>
     </form>
   </div>
@@ -320,7 +322,7 @@ function onGuest(conn){
   let gid=null;
   conn.on('data',msg=>{
     if(!msg||typeof msg!=='object'||closed)return;
-    if(msg.t==='hello'){gid=String(msg.id).slice(0,20);conns.set(gid,conn);const m=state.members[gid]||{canAdd:false,canEdit:false,canCtl:false};m.name=String(msg.name||'Guest').slice(0,24);m.online=true;state.members[gid]=m;broadcast();toast(m.name+' joined');return}
+    if(msg.t==='hello'){gid=String(msg.id).slice(0,20);conns.set(gid,conn);const m=state.members[gid]||{canAdd:false,canEdit:false,canCtl:false};m.name=uniqName(String(msg.name||'Guest').trim().slice(0,12)||'Guest',gid);m.online=true;state.members[gid]=m;broadcast();toast(m.name+' joined');return}
     if(!gid)return;
     if(!apply(gid,msg))conn.send({t:'denied'});
   });
@@ -414,16 +416,19 @@ function doImport(txt){
 }
 
 /* ---------- render ---------- */
-const nameOf=id=>id===state.hostId?state.hostName+' (host)':(state.members[id]?.name||'Someone');
+const nameOf=id=>id===state.hostId?state.hostName:(state.members[id]?.name||'Someone');
+/* display-only tidy: drop karaoke/lyrics tags and channel suffixes; exports keep the full title */
+const clean=t=>{const c=String(t).replace(/\s*[([](?=[^)\]]*(karaoke|instrumental|lyrics?|backing|sing ?along|official|version|hd|4k))[^)\]]*[)\]]/gi,'').replace(/\s*[|｜]\s*.*$/,'').replace(/\s*[-–]\s*(karaoke|instrumental)( version)?\s*$/i,'').replace(/\s{2,}/g,' ').trim();return c||t};
+function uniqName(n,gid){const taken=new Set([state.hostName,...Object.entries(state.members).filter(([k])=>k!==gid).map(([,m])=>m.name)].map(x=>x.toLowerCase()));if(!taken.has(n.toLowerCase()))return n;for(let i=2;;i++){const c=n.slice(0,10)+' '+i;if(!taken.has(c.toLowerCase()))return c}}
 function render(){
   if(!state||closed)return;
   const isHost=role==='host',now=state.now;
   $('#idle').classList.toggle('hide',!!(isHost&&now&&started));
   $('#idleTitle').textContent=now?(started?'Playing':'Ready when the host is'):(state.queue.length?'Ready when the host is':'Queue is empty');
-  $('#nowTitle').textContent=now?now.title:'Nothing playing';
-  $('#nowBy').textContent=now?'Added by '+nameOf(now.by):'';
+  $('#nowTitle').textContent=now?nameOf(now.by)+' · '+clean(now.title):'Nothing playing';
+  $('#nowBy').textContent='';
   $('#nowCard').classList.toggle('hide',isHost||!now);$('#nowPlain').classList.toggle('hide',!isHost&&!!now);
-  if(now&&!isHost){$('#nowImg').src='https://i.ytimg.com/vi/'+encodeURIComponent(now.vid)+'/mqdefault.jpg';$('#nowTitle2').textContent=now.title;$('#nowBy2').textContent='Added by '+nameOf(now.by)+(state.paused?' · paused':'')}
+  if(now&&!isHost){$('#nowImg').src='https://i.ytimg.com/vi/'+encodeURIComponent(now.vid)+'/mqdefault.jpg';$('#nowTitle2').textContent=nameOf(now.by)+' · '+clean(now.title);$('#nowBy2').textContent=(state.paused?' · paused':'')}
   const mayCtl=can(state,myId,'ctl');
   $('#ctl').classList.toggle('hide',!mayCtl);
   $('#playBtn').textContent=!(isHost?started:state.started)?'Start the show':(state.paused?'Play':'Pause');
@@ -435,7 +440,7 @@ function render(){
   $('#count').textContent=state.queue.length+(state.queue.length===1?' song':' songs');
   $('#queue').innerHTML=state.queue.length?state.queue.map((q,i)=>{
     const rm=can(state,myId,'remove',q),last=i===state.queue.length-1;
-    return `<li class="song" draggable="${mayMove}" data-id="${esc(q.id)}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${esc(q.vid)}/mqdefault.jpg"><div><div class="t">${esc(q.title)}</div><div class="mute">${esc(nameOf(q.by))}</div></div><div class="acts">${mayMove?`<button class="icon" data-a="top" aria-label="Play next" title="Play next" ${i?'':'disabled'}>⤒</button><button class="icon" data-a="up" aria-label="Move up" ${i?'':'disabled'}>↑</button><button class="icon" data-a="down" aria-label="Move down" ${last?'disabled':''}>↓</button>`:''}${rm?`<button class="icon" data-a="rm" aria-label="Remove">✕</button>`:''}</div></li>`}).join(''):'<li class="mute" style="padding:10px 0">No songs yet.</li>';
+    return `<li class="song" draggable="${mayMove}" data-id="${esc(q.id)}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${esc(q.vid)}/mqdefault.jpg"><div><div class="who">${esc(nameOf(q.by))}</div><div class="t">${esc(clean(q.title))}</div></div><div class="acts">${mayMove?`<button class="icon" data-a="top" aria-label="Play next" title="Play next" ${i?'':'disabled'}>⤒</button><button class="icon" data-a="up" aria-label="Move up" ${i?'':'disabled'}>↑</button><button class="icon" data-a="down" aria-label="Move down" ${last?'disabled':''}>↓</button>`:''}${rm?`<button class="icon" data-a="rm" aria-label="Remove">✕</button>`:''}</div></li>`}).join(''):'<li class="mute" style="padding:10px 0">No songs yet.</li>';
   if(isHost){
     document.querySelectorAll('.seg[data-key]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',state.rules[g.dataset.key]===b.dataset.v)));
     document.querySelectorAll('.seg[data-tv]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',tv[g.dataset.tv]===b.dataset.v)));
@@ -443,8 +448,8 @@ function render(){
     $('#expiresTxt').textContent='This room closes '+fmtTime(state.created+TTL)+'.';
     const ids=Object.keys(state.members),r=state.rules;
     $('#members').innerHTML=`<li><strong>${esc(state.hostName)} (you)</strong><span class="mute">Host</span></li>`+(ids.length?ids.map(id=>{const m=state.members[id];return `<li data-id="${esc(id)}"><span><span class="dot ${m.online?'on':''}"></span> ${esc(m.name)}</span><span class="row">${r.add==='chosen'?`<label class="chk"><input type="checkbox" data-p="canAdd" ${m.canAdd?'checked':''}>Add</label>`:''}${r.edit==='chosen'?`<label class="chk"><input type="checkbox" data-p="canEdit" ${m.canEdit?'checked':''}>Delete & reorder</label>`:''}${r.ctl==='chosen'?`<label class="chk"><input type="checkbox" data-p="canCtl" ${m.canCtl?'checked':''}>Play/skip</label>`:''}</span></li>`}).join(''):'<li class="mute">No guests yet. Share the code!</li>');
-    $('#tvNow').textContent=now?now.title+' · '+nameOf(now.by):'Nothing yet';
-    $('#tvNext').innerHTML=state.queue.slice(0,8).map(q=>`<li>${esc(q.title)}<span>${esc(nameOf(q.by))}</span></li>`).join('')||'<li class="empty">Add a song from your phone</li>';
+    $('#tvNow').innerHTML=now?`<b class="who">${esc(nameOf(now.by))}</b> ${esc(clean(now.title))}`:'Nothing yet';
+    $('#tvNext').innerHTML=state.queue.slice(0,8).map(q=>`<li><b class="who">${esc(nameOf(q.by))}</b> ${esc(clean(q.title))}</li>`).join('')||'<li class="empty">Add a song from your phone</li>';
   }
 }
 function makeQR(el){try{if(typeof qrcode==='undefined')return;const q=qrcode(0,'M');q.addData(joinUrl());q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});el.classList.remove('hide')}catch{}}
