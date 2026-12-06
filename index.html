@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffd23f">
 <title>Encore karaoke rooms</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -12,7 +13,7 @@ VOICE: loud, friendly party host; few words, big type.
 IDEA: a gig setlist taped to the stage floor: numbered songs, marker strikes.
 PICTURE: the player and the setlist themselves, front and centre.
 COLOUR and TYPE: stage-light yellow field, black ink, one hot red; night = black stage, yellow light. Archivo Black + Inter.
-LAYOUT: home = two tickets side by side; room = player left, setlist right, stacks on phones.
+LAYOUT: home = two tickets; host = player + setlist (TV mode = full-bleed stage + sidebar); guest = one thumb-friendly column.
 */
 :root{color-scheme:light dark;--bg:light-dark(#ffd23f,#141110);--panel:light-dark(#fffaf0,#211c19);--ink:light-dark(#141110,#f6efe4);--mute:light-dark(#5c5246,#a89d8f);--line:light-dark(#141110,#3a322c);--acc:#e63946;--hi:light-dark(#141110,#ffd23f);--hiink:light-dark(#ffd23f,#141110)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -20,9 +21,11 @@ LAYOUT: home = two tickets side by side; room = player left, setlist right, stac
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 h1,h2,h3,.big{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
 h1{font-size:clamp(40px,8vw,72px)}h2{font-size:24px}h3{font-size:18px}
-.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
-.panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:20px;box-shadow:6px 6px 0 var(--line)}
-input,select{font:inherit;font-size:16px;width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);min-height:48px}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(16px,4vw,48px) max(4vw,14px)}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:clamp(14px,3vw,20px);box-shadow:6px 6px 0 var(--line)}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);min-height:48px}
+textarea{min-height:110px;resize:vertical}
 button,.btn{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:10px 18px;border:2px solid var(--line);border-radius:10px;background:var(--hi);color:var(--hiink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 button.red{background:var(--acc);color:#fff;border-color:var(--acc)}
 button.ghost,.btn.ghost{background:transparent;color:var(--ink)}
@@ -35,6 +38,9 @@ label{font-weight:600;font-size:14px;display:block;margin:12px 0 6px}
 .row>input{flex:1 1 200px}
 .mute{color:var(--mute);font-size:14px}
 .hide{display:none!important}
+summary{cursor:pointer;font-family:"Archivo Black",sans-serif;font-size:20px;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:26px}details[open] summary::after{content:"–"}
 /* home */
 .hero{display:grid;gap:28px}
 .hero p{font-size:18px;max-width:60ch;margin:12px 0 0}
@@ -42,32 +48,61 @@ label{font-weight:600;font-size:14px;display:block;margin:12px 0 6px}
 .ticket h2{margin-bottom:6px}
 /* room */
 .top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.codebox{display:flex;gap:16px;align-items:center}
 .code{font-family:"Archivo Black",sans-serif;font-size:clamp(32px,6vw,52px);letter-spacing:.06em;line-height:1}
+.qr{background:#fff;padding:6px;border-radius:8px;line-height:0}.qr img,.qr canvas{width:100%;height:auto}
+#qrSmall{width:84px}
 .status{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--mute)}.dot.on{background:#2bb24c}.dot.bad{background:var(--acc)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mute);display:inline-block;flex:none}.dot.on{background:#2bb24c}.dot.bad{background:var(--acc)}
 .grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
 .stage{aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;position:relative;display:grid;place-items:center;color:#f6efe4;text-align:center}
 .stage>div,.stage iframe{position:absolute;inset:0;width:100%;height:100%}
-.stage .idle{display:grid;place-items:center;padding:20px;position:relative}
+.stage .idle{display:grid;place-items:center;padding:20px}
+.nowcard{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}
+.nowcard img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#000}
 .now{margin:14px 0 4px;font-weight:700;font-size:18px}
+.nowcard .now{margin:0}
+.ctl{margin-top:12px}
 .list{list-style:none;margin:0;padding:0;counter-reset:n}
 .song{display:grid;grid-template-columns:auto 72px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:2px dashed var(--line)}
 .song:first-child{border-top:0}
 .song::before{counter-increment:n;content:counter(n);font-family:"Archivo Black",sans-serif;font-size:22px;width:1.6em;text-align:right}
 .song img{width:72px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#000}
 .song .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.song .acts{display:flex}
+.song .acts{display:flex;flex-wrap:wrap;justify-content:flex-end}
 .song.drag{opacity:.4}
-@media(max-width:480px){.song{grid-template-columns:auto minmax(0,1fr) auto}.song img{display:none}}
+@media(max-width:520px){.song{grid-template-columns:auto minmax(0,1fr);gap:4px 10px}.song img{display:none}.song .acts{grid-column:2}.nowcard{grid-template-columns:88px minmax(0,1fr)}.nowcard img{width:88px}}
 .members li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
-.chk{display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:14px;margin:0}
+.chk{display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:14px;margin:0;min-height:44px}
 .chk input{width:22px;height:22px;min-height:0}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{background:transparent;color:var(--ink);font-weight:600;font-size:14px;padding:8px 12px}
 .seg button[aria-pressed=true]{background:var(--hi);color:var(--hiink)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;max-width:90vw;z-index:9;transition:opacity .3s}
 .stack{display:grid;gap:24px}
+.ended{text-align:center;padding:40px 20px}
+/* guest on phone: add box first, compact */
+@media(max-width:860px){body.guest #addForm{order:-1}}
+/* TV mode */
+.tvside{display:none}
+body.tv{background:#000;color:#f6efe4;overflow:hidden}
+body.tv .wrap{max-width:none;padding:0;height:100vh}
+body.tv .top,body.tv #rightCol,body.tv #settings,body.tv .ctl,body.tv #nowInfo{display:none!important}
+body.tv #room{height:100vh;display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,24vw,420px)}
+body.tv .grid{display:block;height:100vh}
+body.tv #leftCol{height:100vh;display:block}
+body.tv #playerPanel{background:#000;border:0;box-shadow:none;padding:0;height:100vh;border-radius:0;display:grid;place-items:center}
+body.tv .stage{width:100%;max-height:100vh;border-radius:0}
+body.tv .tvside{display:flex;flex-direction:column;gap:20px;padding:28px;background:#141110;height:100vh;overflow:hidden;border-left:6px solid #ffd23f}
+.tvside .code{color:#ffd23f;font-size:clamp(40px,4vw,72px)}
+.tvside .qr{width:min(100%,220px)}
+.tvside ol{list-style:none;margin:0;padding:0;counter-reset:n}
+.tvside li{counter-increment:n;padding:10px 0;border-top:2px dashed #3a322c;font-weight:600;font-size:clamp(16px,1.3vw,22px)}
+.tvside li::before{content:counter(n) ". ";color:#ffd23f;font-family:"Archivo Black",sans-serif}
+.tvside li span{display:block;font-weight:400;font-size:.75em;color:#a89d8f}
+.tvnow{font-size:clamp(18px,1.6vw,28px);font-weight:700;line-height:1.2}
+#tvExit{position:fixed;top:12px;left:12px;opacity:.15;z-index:5}#tvExit:hover,#tvExit:focus{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -77,7 +112,7 @@ label{font-weight:600;font-size:14px;display:block;margin:12px 0 6px}
 <section id="home" class="hero">
   <div>
     <h1>Encore</h1>
-    <p>Start a karaoke room on the TV or laptop, share the code, and everyone queues YouTube songs from their phones. You decide who can add, delete and reorder.</p>
+    <p>Start a karaoke room on the TV or laptop, share the code, and everyone queues YouTube songs from their phones. You decide who can add, delete, reorder and control playback. Rooms close after 24 hours.</p>
   </div>
   <div class="tickets">
     <form class="panel ticket" id="hostForm">
@@ -91,7 +126,7 @@ label{font-weight:600;font-size:14px;display:block;margin:12px 0 6px}
     </form>
     <form class="panel ticket" id="joinForm">
       <h2>Join a room</h2>
-      <p class="mute">Got a code from the host? Pop it in.</p>
+      <p class="mute">Got a code from the host, or scanned the QR on the TV? Pop in your name.</p>
       <label for="joinCode">Room code</label>
       <input id="joinCode" maxlength="8" required autocapitalize="characters">
       <label for="joinName">Your name</label>
@@ -101,26 +136,35 @@ label{font-weight:600;font-size:14px;display:block;margin:12px 0 6px}
   </div>
 </section>
 
+<section id="ended" class="hide panel ended">
+  <h2>This room has closed</h2>
+  <p id="endedWhy">Rooms close 24 hours after they start.</p>
+  <button id="endedHome">Back to start</button>
+</section>
+
 <section id="room" class="hide">
   <div class="top">
-    <div>
-      <div class="mute">Room code</div>
-      <div class="code" id="codeOut"></div>
+    <div class="codebox">
+      <div class="qr hide" id="qrSmall" title="Scan to join"></div>
+      <div><div class="mute">Room code</div><div class="code" id="codeOut"></div></div>
     </div>
     <div class="row">
       <span class="status"><span class="dot" id="dot"></span><span id="statusTxt">Connecting…</span></span>
       <button class="ghost" id="copyLink">Copy invite link</button>
+      <button class="hide" id="tvBtn">TV mode</button>
       <button class="ghost" id="leave">Leave</button>
     </div>
   </div>
 
   <div class="grid">
-    <div class="stack">
+    <div class="stack" id="leftCol">
       <div class="panel" id="playerPanel">
-        <div class="stage"><div id="player"></div><div class="idle" id="idle"><div><h3>Queue is empty</h3><p class="mute" style="color:#bbb">Add a song to get the party going.</p></div></div></div>
-        <div class="now" id="nowTitle">Nothing playing</div>
-        <div class="mute" id="nowBy"></div>
-        <div class="row" id="hostCtl" style="margin-top:12px">
+        <div class="stage" id="stage"><div id="player"></div><div class="idle" id="idle"><div><h3 id="idleTitle">Queue is empty</h3><p style="color:#bbb">Scan the code or go to this page and join room <strong id="idleCode"></strong>.</p></div></div></div>
+        <div id="nowInfo">
+          <div class="nowcard hide" id="nowCard"><img id="nowImg" alt=""><div><div class="mute">Now playing</div><div class="now" id="nowTitle2"></div><div class="mute" id="nowBy2"></div></div></div>
+          <div id="nowPlain"><div class="now" id="nowTitle">Nothing playing</div><div class="mute" id="nowBy"></div></div>
+        </div>
+        <div class="row ctl" id="ctl">
           <button id="playBtn">Start the show</button>
           <button class="ghost" id="skipBtn">Skip to next</button>
         </div>
@@ -129,63 +173,93 @@ label{font-weight:600;font-size:14px;display:block;margin:12px 0 6px}
       <div class="panel hide" id="settings">
         <h2>Room rules</h2>
         <label>Who can add songs</label>
-        <div class="seg" data-key="add">
-          <button data-v="all">Everyone</button><button data-v="chosen">People I pick</button>
-        </div>
+        <div class="seg" data-key="add"><button data-v="all">Everyone</button><button data-v="chosen">People I pick</button></div>
         <label>Who can delete and reorder</label>
-        <div class="seg" data-key="edit">
-          <button data-v="all">Everyone</button><button data-v="chosen">People I pick</button><button data-v="host">Only me</button>
-        </div>
-        <p class="mute">Guests can always remove their own songs.</p>
+        <div class="seg" data-key="edit"><button data-v="all">Everyone</button><button data-v="chosen">People I pick</button><button data-v="host">Only me</button></div>
+        <label>Who can play, pause and skip from their phone</label>
+        <div class="seg" data-key="ctl"><button data-v="all">Everyone</button><button data-v="chosen">People I pick</button><button data-v="host">Only me</button></div>
+        <p class="mute">Guests can always remove their own songs. <span id="expiresTxt"></span></p>
         <h3 style="margin-top:18px">People in the room</h3>
         <ul class="list members" id="members"></ul>
       </div>
     </div>
 
-    <div class="stack">
+    <div class="stack" id="rightCol">
       <form class="panel" id="addForm">
         <h2>Add a song</h2>
         <label for="url">Paste a YouTube link</label>
         <div class="row">
-          <input id="url" placeholder="https://youtu.be/…" inputmode="url">
+          <input id="url" placeholder="https://youtu.be/…" inputmode="url" autocomplete="off">
           <button type="submit">Add</button>
         </div>
-        <p class="mute">Need one? <a id="searchLink" href="https://www.youtube.com/results?search_query=karaoke" target="_blank" rel="noopener">Search YouTube for karaoke versions</a>, then copy the link from Share.</p>
+        <p class="mute">Need one? <a id="searchLink" href="https://www.youtube.com/results?search_query=karaoke" target="_blank" rel="noopener">Search YouTube for karaoke versions</a>, then tap Share, Copy link.</p>
         <p class="mute hide" id="noAdd">The host hasn't given you permission to add songs yet.</p>
       </form>
       <div class="panel">
         <div class="row" style="justify-content:space-between"><h2>Up next</h2><span class="mute" id="count"></span></div>
         <ol class="list" id="queue"></ol>
       </div>
+      <details class="panel" id="io">
+        <summary>Import or export the list</summary>
+        <p class="mute">Export includes songs already sung, the one playing and the queue.</p>
+        <div class="row">
+          <button type="button" id="copyList">Copy for email</button>
+          <button type="button" class="ghost" id="dlCsv">Download CSV</button>
+        </div>
+        <div id="importBox">
+          <label for="importTxt">Import into this room</label>
+          <textarea id="importTxt" placeholder="Paste a list copied from another Encore room, a CSV, or any text with YouTube links"></textarea>
+          <div class="row" style="margin-top:10px">
+            <button type="button" id="importBtn">Add these songs</button>
+            <label class="btn ghost" style="margin:0">Choose CSV file<input type="file" id="importFile" accept=".csv,.txt,text/csv,text/plain" class="hide"></label>
+          </div>
+        </div>
+        <p class="mute hide" id="noImport">You need permission to add songs before you can import.</p>
+      </details>
     </div>
   </div>
+
+  <aside class="tvside" aria-label="Join and up next">
+    <div><div style="color:#a89d8f">Join at this page with code</div><div class="code" id="tvCode"></div></div>
+    <div class="qr hide" id="qrBig"></div>
+    <div><div style="color:#a89d8f">Now singing</div><div class="tvnow" id="tvNow">Nothing yet</div></div>
+    <div style="min-height:0;overflow:hidden"><div style="color:#a89d8f">Up next</div><ol id="tvNext"></ol></div>
+  </aside>
+  <button class="ghost hide" id="tvExit" style="color:#fff;border-color:#fff">Exit TV mode</button>
 </section>
 </main>
 <div class="toast hide" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
-const PREFIX='encore-karaoke-room-';
+const PREFIX='encore-karaoke-room-',TTL=24*3600e3;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
 const uid=()=>Math.random().toString(36).slice(2,10);
 const myId=store.get('encore.id')||uid();store.set('encore.id',myId);
 
-let role=null,code='',peer=null,conns=new Map(),hostConn=null,state=null,ytPlayer=null,ytReady=false,started=false,retry=0;
+/* sweep rooms older than 24h from this browser */
+try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('encore.room.')){const r=store.get(k,null);if(!r||!r.created||Date.now()-r.created>TTL)store.del(k)}}}catch{}
+
+let role=null,code='',peer=null,conns=new Map(),hostConn=null,state=null,ytPlayer=null,ytReady=false,started=false,retry=0,closed=false;
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add('hide'),2600)}
 function setStatus(txt,cls){$('#statusTxt').textContent=txt;$('#dot').className='dot '+(cls||'')}
-function ytId(u){u=u.trim();if(/^[\w-]{11}$/.test(u))return u;try{const x=new URL(u);if(x.hostname.endsWith('youtu.be'))return x.pathname.slice(1,12);if(x.searchParams.get('v'))return x.searchParams.get('v').slice(0,11);const m=x.pathname.match(/\/(embed|shorts|live)\/([\w-]{11})/);if(m)return m[2]}catch{}return null}
+function ytId(u){u=String(u).trim();if(/^[\w-]{11}$/.test(u))return u;try{const x=new URL(u);if(x.hostname.endsWith('youtu.be'))return x.pathname.slice(1,12);if(x.searchParams.get('v'))return x.searchParams.get('v').slice(0,11);const m=x.pathname.match(/\/(embed|shorts|live)\/([\w-]{11})/);if(m)return m[2]}catch{}return null}
 const randCode=()=>Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');
 const cleanCode=c=>c.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+const joinUrl=()=>location.href.split('#')[0]+'#room-'+code;
+const fmtTime=t=>new Date(t).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'});
 
 /* ---------- permissions (host is the authority) ---------- */
 function can(s,who,act,item){
   if(who===s.hostId)return true;
   const m=s.members[who];if(!m)return false;
   if(act==='add')return s.rules.add==='all'||m.canAdd;
+  if(act==='ctl')return s.rules.ctl==='all'||(s.rules.ctl==='chosen'&&m.canCtl);
   if(act==='remove'&&item&&item.by===who)return true;
   if(s.rules.edit==='host')return false;
   return s.rules.edit==='all'||m.canEdit;
@@ -195,25 +269,44 @@ function can(s,who,act,item){
 function hostStart(name,c){
   role='host';code=c;
   state=store.get('encore.room.'+c,null);
-  if(!state||state.hostId!==myId)state={hostId:myId,hostName:name,rules:{add:'all',edit:'host'},members:{},queue:[],now:null};
-  state.hostName=name;for(const k in state.members)state.members[k].online=false;
+  if(!state||state.hostId!==myId||!state.created||Date.now()-state.created>TTL)state={hostId:myId,hostName:name,created:Date.now(),rules:{add:'all',edit:'host',ctl:'host'},members:{},queue:[],now:null,played:[],paused:false};
+  state.rules.ctl=state.rules.ctl||'host';state.played=state.played||[];
+  state.hostName=name;state.paused=false;for(const k in state.members)state.members[k].online=false;
   enterRoom();openPeer(PREFIX+c);
+  setInterval(()=>{if(Date.now()-state.created>TTL)closeRoom()},30e3);
 }
-function save(){store.set('encore.room.'+code,state)}
-function broadcast(){save();const msg={t:'state',s:state};for(const c of conns.values())if(c.open)c.send(msg);render()}
+function closeRoom(){
+  if(closed)return;closed=true;
+  for(const c of conns.values())try{c.send({t:'closed'})}catch{}
+  setTimeout(()=>{try{peer&&peer.destroy()}catch{}},800);
+  store.del('encore.room.'+code);
+  try{ytPlayer&&ytPlayer.stopVideo()}catch{}
+  showEnded('Rooms close 24 hours after they start. Start a new one any time.');
+}
+function save(){if(!closed)store.set('encore.room.'+code,state)}
+function broadcast(){state.started=started;save();const msg={t:'state',s:state};for(const c of conns.values())if(c.open)try{c.send(msg)}catch{};render()}
+function addItem(s,who,vid,title){const id=ytId(vid||'');if(!id||s.queue.length>=300)return false;s.queue.push({id:uid(),vid:id,title:String(title||'').slice(0,140)||'YouTube video '+id,by:who});return true}
 function apply(who,msg){
   const s=state;let ok=false;
-  if(msg.t==='add'&&can(s,who,'add')){const id=ytId(msg.vid||'');if(id&&s.queue.length<300){s.queue.push({id:uid(),vid:id,title:String(msg.title||'').slice(0,140)||'YouTube video '+id,by:who});ok=true}}
+  if(msg.t==='add'&&can(s,who,'add'))ok=addItem(s,who,msg.vid,msg.title);
+  else if(msg.t==='addMany'&&can(s,who,'add')&&Array.isArray(msg.items)){for(const it of msg.items.slice(0,100))if(it&&addItem(s,who,it.vid,it.title))ok=true}
   else if(msg.t==='remove'){const it=s.queue.find(q=>q.id===msg.id);if(it&&can(s,who,'remove',it)){s.queue=s.queue.filter(q=>q!==it);ok=true}}
   else if(msg.t==='move'&&can(s,who,'move')){const i=s.queue.findIndex(q=>q.id===msg.id),to=Math.max(0,Math.min(s.queue.length-1,msg.to|0));if(i>-1){const [it]=s.queue.splice(i,1);s.queue.splice(to,0,it);ok=true}}
-  if(ok){if(!s.now&&started)next();broadcast()}
+  else if(msg.t==='ctl'&&can(s,who,'ctl')){control(msg.a);return true}
+  if(ok){if(!s.now&&started)next();else broadcast()}
   return ok;
+}
+function control(a){
+  if(a==='skip'){started=true;next();return}
+  if(!started){started=true;if(!state.now)next();else{playNow();render()}return}
+  if(!ytReady)return;
+  if(ytPlayer.getPlayerState()===1)ytPlayer.pauseVideo();else ytPlayer.playVideo();
 }
 function onGuest(conn){
   let gid=null;
   conn.on('data',msg=>{
-    if(!msg||typeof msg!=='object')return;
-    if(msg.t==='hello'){gid=String(msg.id).slice(0,20);conns.set(gid,conn);const m=state.members[gid]||{canAdd:false,canEdit:false};m.name=String(msg.name||'Guest').slice(0,24);m.online=true;state.members[gid]=m;broadcast();toast(m.name+' joined');return}
+    if(!msg||typeof msg!=='object'||closed)return;
+    if(msg.t==='hello'){gid=String(msg.id).slice(0,20);conns.set(gid,conn);const m=state.members[gid]||{canAdd:false,canEdit:false,canCtl:false};m.name=String(msg.name||'Guest').slice(0,24);m.online=true;state.members[gid]=m;broadcast();toast(m.name+' joined');return}
     if(!gid)return;
     if(!apply(gid,msg))conn.send({t:'denied'});
   });
@@ -221,16 +314,15 @@ function onGuest(conn){
 }
 
 /* ---------- guest ---------- */
-function guestStart(name,c){
-  role='guest';code=c;store.set('encore.name',name);enterRoom();openPeer(undefined,name);
-}
+function guestStart(name,c){role='guest';code=c;store.set('encore.name',name);enterRoom();openPeer(undefined,name)}
 function connectHost(name){
+  if(closed)return;
   setStatus('Finding room…');
   hostConn=peer.connect(PREFIX+code,{reliable:true});
   const fail=setTimeout(()=>{if(!state)setStatus('Room not found. Check the code, or ask the host to keep their screen open.','bad')},9000);
   hostConn.on('open',()=>{clearTimeout(fail);retry=0;hostConn.send({t:'hello',id:myId,name});setStatus('Connected','on')});
-  hostConn.on('data',msg=>{if(msg.t==='state'){state=msg.s;render()}else if(msg.t==='denied')toast("You don't have permission for that")});
-  hostConn.on('close',()=>{setStatus('Lost the host. Reconnecting…','bad');if(role==='guest'&&retry++<20)setTimeout(()=>connectHost(name),2000+retry*500)});
+  hostConn.on('data',msg=>{if(msg.t==='state'){state=msg.s;render()}else if(msg.t==='denied')toast("You don't have permission for that");else if(msg.t==='closed'){closed=true;showEnded('The host’s room reached its 24-hour limit and closed.')}});
+  hostConn.on('close',()=>{if(closed)return;setStatus('Lost the host. Reconnecting…','bad');if(retry++<20)setTimeout(()=>connectHost(name),2000+retry*500)});
 }
 function send(msg){if(role==='host'){if(!apply(myId,msg))toast("Couldn't do that")}else if(hostConn&&hostConn.open)hostConn.send(msg);else toast('Not connected to the host yet')}
 
@@ -240,73 +332,137 @@ function openPeer(id,name){
   peer=id?new Peer(id):new Peer();
   peer.on('open',()=>{if(role==='host')setStatus('Open for guests','on');else connectHost(name)});
   peer.on('connection',c=>{if(role==='host')onGuest(c)});
-  peer.on('disconnected',()=>{setStatus('Reconnecting…','bad');setTimeout(()=>{try{peer.reconnect()}catch{}},1500)});
+  peer.on('disconnected',()=>{if(closed)return;setStatus('Reconnecting…','bad');setTimeout(()=>{try{peer.reconnect()}catch{}},1500)});
   peer.on('error',e=>{
     if(e.type==='unavailable-id'){setStatus('That code is busy. Retrying…','bad');peer.destroy();if(retry++<6)setTimeout(()=>openPeer(id,name),3000);else setStatus('Room code '+code+' is already in use. Pick another.','bad')}
-    else if(e.type==='peer-unavailable'){setStatus('Room not found. Check the code, or ask the host to keep their screen open.','bad')}
+    else if(e.type==='peer-unavailable')setStatus('Room not found. Check the code, or ask the host to keep their screen open.','bad');
     else if(e.type==='network'||e.type==='server-error')setStatus('Connection problem. Retrying…','bad');
   });
 }
 
 /* ---------- player (host only) ---------- */
 function loadYT(){if(window.YT&&YT.Player)return initYT();const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);window.onYouTubeIframeAPIReady=initYT}
-function initYT(){ytPlayer=new YT.Player('player',{playerVars:{autoplay:1,rel:0,playsinline:1},events:{onReady:()=>{ytReady=true;if(started&&state.now)ytPlayer.loadVideoById(state.now.vid)},onStateChange:e=>{if(e.data===0)next();if(e.data===1&&state.now&&/^YouTube video /.test(state.now.title)){const t=ytPlayer.getVideoData().title;if(t){state.now.title=t;broadcast()}}},onError:()=>{toast('That video can’t be embedded. Skipping.');setTimeout(next,1500)}}})}
+function initYT(){ytPlayer=new YT.Player('player',{playerVars:{autoplay:1,rel:0,playsinline:1},events:{
+  onReady:()=>{ytReady=true;if(started&&state.now)playNow()},
+  onStateChange:e=>{
+    if(e.data===0)return next();
+    if(e.data===1||e.data===2){const p=e.data===2;if(state.paused!==p){state.paused=p;broadcast()}}
+    if(e.data===1&&state.now&&/^YouTube video /.test(state.now.title)){const t=ytPlayer.getVideoData().title;if(t){state.now.title=t;broadcast()}}
+  },
+  onError:()=>{toast('That video can’t be embedded. Skipping.');setTimeout(next,1500)}}})}
+function playNow(){if(ytReady&&state.now)ytPlayer.loadVideoById(state.now.vid)}
 function next(){
-  state.now=state.queue.shift()||null;
-  if(state.now&&ytReady)ytPlayer.loadVideoById(state.now.vid);else if(!state.now&&ytReady)ytPlayer.stopVideo();
+  if(state.now){state.played.push({...state.now,at:Date.now()});state.played=state.played.slice(-200)}
+  state.now=state.queue.shift()||null;state.paused=false;
+  if(state.now)playNow();else if(ytReady)ytPlayer.stopVideo();
   broadcast();
+}
+
+/* ---------- import / export ---------- */
+function allSongs(){
+  const rows=[];
+  (state.played||[]).forEach(q=>rows.push(['Sung',q]));
+  if(state.now)rows.push(['Now playing',q2(state.now)]);
+  state.queue.forEach(q=>rows.push(['Queued',q]));
+  return rows;
+  function q2(q){return q}
+}
+const link=v=>'https://www.youtube.com/watch?v='+v;
+function listText(){
+  const rows=allSongs();
+  if(!rows.length)return '';
+  return 'Encore karaoke list, room '+code+'\n\n'+rows.map(([st,q],i)=>`${i+1}. ${q.title} (${st.toLowerCase()}, added by ${nameOf(q.by)})\n   ${link(q.vid)}`).join('\n');
+}
+function csvText(){
+  const c=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  return ['Position,Status,Title,YouTube link,Added by',...allSongs().map(([st,q],i)=>[i+1,st,q.title,link(q.vid),nameOf(q.by)].map(c).join(','))].join('\r\n');
+}
+function parseImport(txt){
+  const out=[],seen=new Set();
+  for(const line of String(txt).split(/\r?\n/)){
+    const m=line.match(/(?:https?:\/\/)?(?:www\.|m\.|music\.)?(?:youtube\.com\/(?:watch\?[^\s",]*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/);
+    if(!m)continue;
+    let title='';
+    const cells=line.match(/("([^"]|"")*"|[^,]+)/g);
+    if(cells&&cells.length>=3&&/youtu/.test(line)&&line.includes(',')){const t=cells.map(x=>x.replace(/^"|"$/g,'').replace(/""/g,'"').trim()).find(x=>x&&!/^\d+$/.test(x)&&!/youtu/.test(x)&&!/^(sung|queued|now playing|status)$/i.test(x));if(t)title=t}
+    else{const t=line.replace(m[0],'').replace(/^\s*\d+[.)]\s*/,'').replace(/\((sung|queued|now playing)[^)]*\)/i,'').replace(/[-–|:]\s*$/,'').trim();if(t&&t.length>1)title=t}
+    out.push({vid:m[1],title});
+  }
+  /* list format puts the link on the line after the title */
+  const lines=String(txt).split(/\r?\n/);
+  for(let i=1;i<lines.length;i++){if(/^\s+https?:\/\/\S*youtu/.test(lines[i])&&/^\d+\.\s/.test(lines[i-1])){const id=ytId(lines[i].trim()),o=out.find(x=>x.vid===id&&!x.title);if(o)o.title=lines[i-1].replace(/^\d+\.\s*/,'').replace(/\s*\((sung|queued|now playing)[^)]*\)\s*$/i,'').trim()}}
+  return out.filter(x=>!seen.has(x.vid)&&seen.add(x.vid));
+}
+function doImport(txt){
+  const items=parseImport(txt);
+  if(!items.length)return toast('No YouTube links found in that text');
+  send({t:'addMany',items});$('#importTxt').value='';toast('Added '+items.length+(items.length===1?' song':' songs'));
 }
 
 /* ---------- render ---------- */
 const nameOf=id=>id===state.hostId?state.hostName+' (host)':(state.members[id]?.name||'Someone');
 function render(){
-  if(!state)return;
-  const isHost=role==='host';
-  $('#idle').classList.toggle('hide',!!(isHost&&state.now));
-  $('#idle h3').textContent=state.now?'Playing on the host screen':(state.queue.length?'Ready when the host is':'Queue is empty');
-  $('#nowTitle').textContent=state.now?state.now.title:'Nothing playing';
-  $('#nowBy').textContent=state.now?'Added by '+nameOf(state.now.by):'';
-  $('#hostCtl').classList.toggle('hide',!isHost);
-  $('#playBtn').classList.toggle('hide',started);
-  $('#skipBtn').disabled=!state.now&&!state.queue.length;
+  if(!state||closed)return;
+  const isHost=role==='host',now=state.now;
+  $('#idle').classList.toggle('hide',!!(isHost&&now&&started));
+  $('#idleTitle').textContent=now?(started?'Playing':'Ready when the host is'):(state.queue.length?'Ready when the host is':'Queue is empty');
+  $('#nowTitle').textContent=now?now.title:'Nothing playing';
+  $('#nowBy').textContent=now?'Added by '+nameOf(now.by):'';
+  $('#nowCard').classList.toggle('hide',isHost||!now);$('#nowPlain').classList.toggle('hide',!isHost&&!!now);
+  if(now&&!isHost){$('#nowImg').src='https://i.ytimg.com/vi/'+encodeURIComponent(now.vid)+'/mqdefault.jpg';$('#nowTitle2').textContent=now.title;$('#nowBy2').textContent='Added by '+nameOf(now.by)+(state.paused?' · paused':'')}
+  const mayCtl=can(state,myId,'ctl');
+  $('#ctl').classList.toggle('hide',!mayCtl);
+  $('#playBtn').textContent=!(isHost?started:state.started)?'Start the show':(state.paused?'Play':'Pause');
+  $('#skipBtn').disabled=!now&&!state.queue.length;
   $('#settings').classList.toggle('hide',!isHost);
   const mayAdd=can(state,myId,'add'),mayMove=can(state,myId,'move');
-  $('#noAdd').classList.toggle('hide',mayAdd);
-  $('#url').disabled=!mayAdd;$('#addForm button').disabled=!mayAdd;
+  $('#noAdd').classList.toggle('hide',mayAdd);$('#url').disabled=!mayAdd;$('#addForm button').disabled=!mayAdd;
+  $('#importBox').classList.toggle('hide',!mayAdd);$('#noImport').classList.toggle('hide',mayAdd);
   $('#count').textContent=state.queue.length+(state.queue.length===1?' song':' songs');
   $('#queue').innerHTML=state.queue.length?state.queue.map((q,i)=>{
-    const rm=can(state,myId,'remove',q);
-    return `<li class="song" draggable="${mayMove}" data-id="${esc(q.id)}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${esc(q.vid)}/mqdefault.jpg"><div><div class="t">${esc(q.title)}</div><div class="mute">${esc(nameOf(q.by))}</div></div><div class="acts">${mayMove?`<button class="icon" data-a="up" aria-label="Move up" ${i?'':'disabled'}>↑</button><button class="icon" data-a="down" aria-label="Move down" ${i<state.queue.length-1?'':'disabled'}>↓</button>`:''}${rm?`<button class="icon" data-a="rm" aria-label="Remove">✕</button>`:''}</div></li>`}).join(''):'<li class="mute" style="padding:10px 0">No songs yet.</li>';
+    const rm=can(state,myId,'remove',q),last=i===state.queue.length-1;
+    return `<li class="song" draggable="${mayMove}" data-id="${esc(q.id)}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${esc(q.vid)}/mqdefault.jpg"><div><div class="t">${esc(q.title)}</div><div class="mute">${esc(nameOf(q.by))}</div></div><div class="acts">${mayMove?`<button class="icon" data-a="top" aria-label="Play next" title="Play next" ${i?'':'disabled'}>⤒</button><button class="icon" data-a="up" aria-label="Move up" ${i?'':'disabled'}>↑</button><button class="icon" data-a="down" aria-label="Move down" ${last?'disabled':''}>↓</button>`:''}${rm?`<button class="icon" data-a="rm" aria-label="Remove">✕</button>`:''}</div></li>`}).join(''):'<li class="mute" style="padding:10px 0">No songs yet.</li>';
   if(isHost){
     document.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',state.rules[g.dataset.key]===b.dataset.v)));
-    const ids=Object.keys(state.members);
-    $('#members').innerHTML=`<li><strong>${esc(state.hostName)} (you)</strong><span class="mute">Host</span></li>`+(ids.length?ids.map(id=>{const m=state.members[id];return `<li data-id="${esc(id)}"><span><span class="dot ${m.online?'on':''}" style="display:inline-block"></span> ${esc(m.name)}</span><span class="row">${state.rules.add==='chosen'?`<label class="chk"><input type="checkbox" data-p="canAdd" ${m.canAdd?'checked':''}>Can add</label>`:''}${state.rules.edit==='chosen'?`<label class="chk"><input type="checkbox" data-p="canEdit" ${m.canEdit?'checked':''}>Can delete & reorder</label>`:''}</span></li>`}).join(''):'<li class="mute">No guests yet. Share the code!</li>');
+    $('#expiresTxt').textContent='This room closes '+fmtTime(state.created+TTL)+'.';
+    const ids=Object.keys(state.members),r=state.rules;
+    $('#members').innerHTML=`<li><strong>${esc(state.hostName)} (you)</strong><span class="mute">Host</span></li>`+(ids.length?ids.map(id=>{const m=state.members[id];return `<li data-id="${esc(id)}"><span><span class="dot ${m.online?'on':''}"></span> ${esc(m.name)}</span><span class="row">${r.add==='chosen'?`<label class="chk"><input type="checkbox" data-p="canAdd" ${m.canAdd?'checked':''}>Add</label>`:''}${r.edit==='chosen'?`<label class="chk"><input type="checkbox" data-p="canEdit" ${m.canEdit?'checked':''}>Delete & reorder</label>`:''}${r.ctl==='chosen'?`<label class="chk"><input type="checkbox" data-p="canCtl" ${m.canCtl?'checked':''}>Play/skip</label>`:''}</span></li>`}).join(''):'<li class="mute">No guests yet. Share the code!</li>');
+    $('#tvNow').textContent=now?now.title+' · '+nameOf(now.by):'Nothing yet';
+    $('#tvNext').innerHTML=state.queue.slice(0,6).map(q=>`<li>${esc(q.title)}<span>${esc(nameOf(q.by))}</span></li>`).join('')||'<li>Add a song from your phone</li>';
   }
 }
+function makeQR(el,size){try{if(typeof QRCode==='undefined')return;el.innerHTML='';new QRCode(el,{text:joinUrl(),width:size,height:size,correctLevel:QRCode.CorrectLevel.M});el.classList.remove('hide')}catch{}}
 function enterRoom(){
-  $('#home').classList.add('hide');$('#room').classList.remove('hide');$('#codeOut').textContent=code;
+  $('#home').classList.add('hide');$('#room').classList.remove('hide');
+  $('#codeOut').textContent=$('#tvCode').textContent=$('#idleCode').textContent=code;
   location.hash='room-'+code;
-  if(role==='host'){$('#playerPanel').classList.remove('hide');loadYT();render()}
-  else{$('#playerPanel').querySelector('.stage').classList.add('hide');$('#hostCtl').classList.add('hide')}
+  document.body.classList.toggle('guest',role==='guest');
+  if(role==='host'){loadYT();$('#tvBtn').classList.remove('hide');makeQR($('#qrSmall'),168);makeQR($('#qrBig'),400);render()}
+  else $('#stage').classList.add('hide');
 }
+function showEnded(why){$('#room').classList.add('hide');$('#home').classList.add('hide');document.body.classList.remove('tv');$('#endedWhy').textContent=why;$('#ended').classList.remove('hide')}
+function setTV(on){document.body.classList.toggle('tv',on);$('#tvExit').classList.toggle('hide',!on);if(on){document.documentElement.requestFullscreen?.().catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
 
 /* ---------- events ---------- */
 $('#hostName').value=$('#joinName').value=store.get('encore.name','');
-const h=location.hash.match(/^#room-([A-Z0-9]+)$/);if(h)$('#joinCode').value=h[1];
+const h=location.hash.match(/^#room-([A-Z0-9]+)$/);if(h){$('#joinCode').value=h[1];setTimeout(()=>$('#joinName').focus(),50)}
 $('#hostForm').onsubmit=e=>{e.preventDefault();const n=$('#hostName').value.trim();store.set('encore.name',n);hostStart(n,cleanCode($('#hostCode').value)||randCode())};
 $('#joinForm').onsubmit=e=>{e.preventDefault();const c=cleanCode($('#joinCode').value);if(c.length<3)return toast('Enter the room code');guestStart($('#joinName').value.trim(),c)};
-$('#leave').onclick=()=>{location.hash='';location.reload()};
-$('#copyLink').onclick=async()=>{const u=location.href.split('#')[0]+'#room-'+code;try{await navigator.clipboard.writeText(u);toast('Invite link copied')}catch{toast(u)}};
-$('#playBtn').onclick=()=>{started=true;if(!state.now)next();else{if(ytReady)ytPlayer.loadVideoById(state.now.vid);render()}};
-$('#skipBtn').onclick=()=>{started=true;next()};
+$('#leave').onclick=$('#endedHome').onclick=()=>{location.hash='';location.reload()};
+$('#copyLink').onclick=async()=>{const u=joinUrl();try{await navigator.clipboard.writeText(u);toast('Invite link copied')}catch{toast(u)}};
+$('#tvBtn').onclick=()=>setTV(true);$('#tvExit').onclick=()=>setTV(false);
+document.addEventListener('keydown',e=>{if(role!=='host'||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='Escape'&&document.body.classList.contains('tv'))setTV(false);else if(e.key===' '&&document.body.classList.contains('tv')){e.preventDefault();control('toggle')}else if((e.key==='n'||e.key==='N')&&document.body.classList.contains('tv'))control('skip')});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('tv'))setTV(false)});
+$('#playBtn').onclick=()=>send({t:'ctl',a:'toggle'});
+$('#skipBtn').onclick=()=>send({t:'ctl',a:'skip'});
 $('#addForm').onsubmit=async e=>{
-  e.preventDefault();const raw=$('#url').value,id=ytId(raw);
+  e.preventDefault();const id=ytId($('#url').value);
   if(!id)return toast('That doesn’t look like a YouTube link');
-  let title='';try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id));if(r.ok)title=(await r.json()).title}catch{}
+  let title='';try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent(link(id)));if(r.ok)title=(await r.json()).title}catch{}
   send({t:'add',vid:id,title});$('#url').value='';toast('Added to the queue');
 };
-$('#queue').onclick=e=>{const b=e.target.closest('button');if(!b)return;const li=b.closest('li'),id=li.dataset.id,i=state.queue.findIndex(q=>q.id===id);
-  if(b.dataset.a==='rm')send({t:'remove',id});else send({t:'move',id,to:i+(b.dataset.a==='up'?-1:1)})};
+$('#queue').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('li').dataset.id,i=state.queue.findIndex(q=>q.id===id);
+  if(b.dataset.a==='rm')send({t:'remove',id});else send({t:'move',id,to:b.dataset.a==='top'?0:i+(b.dataset.a==='up'?-1:1)})};
 let dragId=null;
 $('#queue').addEventListener('dragstart',e=>{const li=e.target.closest('li');dragId=li?.dataset.id;li?.classList.add('drag')});
 $('#queue').addEventListener('dragend',e=>e.target.closest('li')?.classList.remove('drag'));
@@ -314,6 +470,11 @@ $('#queue').addEventListener('dragover',e=>e.preventDefault());
 $('#queue').addEventListener('drop',e=>{e.preventDefault();const li=e.target.closest('li[data-id]');if(!li||!dragId)return;send({t:'move',id:dragId,to:state.queue.findIndex(q=>q.id===li.dataset.id)});dragId=null});
 document.querySelectorAll('.seg').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;state.rules[g.dataset.key]=b.dataset.v;broadcast()});
 $('#members').onchange=e=>{const c=e.target,id=c.closest('li').dataset.id;state.members[id][c.dataset.p]=c.checked;broadcast()};
+$('#copyList').onclick=async()=>{const t=listText();if(!t)return toast('The list is empty');try{await navigator.clipboard.writeText(t);toast('List copied. Paste it into an email or another room.')}catch{$('#importTxt').value=t;toast('Copy the text from the box below')}};
+$('#dlCsv').onclick=()=>{if(!allSongs().length)return toast('The list is empty');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csvText()],{type:'text/csv'}));a.download='encore-'+code+'-'+new Date().toLocaleDateString('en-CA')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
+$('#importBtn').onclick=()=>doImport($('#importTxt').value);
+$('#importFile').onchange=async e=>{const f=e.target.files[0];if(f)doImport(await f.text());e.target.value=''};
+window.__encore={parseImport,csvText,listText,get state(){return state}};
 }
 </script>
 </body>
