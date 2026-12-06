@@ -85,24 +85,34 @@ summary::after{content:"+";font-size:26px}details[open] summary::after{content:"
 /* guest on phone: add box first, compact */
 @media(max-width:860px){body.guest #addForm{order:-1}}
 /* TV mode */
-.tvside{display:none}
+.tvbar,.tvqr{display:none}
 body.tv{background:#000;color:#f6efe4;overflow:hidden}
 body.tv .wrap{max-width:none;padding:0;height:100vh}
 body.tv .top,body.tv #rightCol,body.tv #settings,body.tv .ctl,body.tv #nowInfo{display:none!important}
-body.tv #room{height:100vh;display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,24vw,420px)}
-body.tv .grid{display:block;height:100vh}
-body.tv #leftCol{height:100vh;display:block}
-body.tv #playerPanel{background:#000;border:0;box-shadow:none;padding:0;height:100vh;border-radius:0;display:grid;place-items:center}
-body.tv .stage{width:100%;max-height:100vh;border-radius:0}
-body.tv .tvside{display:flex;flex-direction:column;gap:20px;padding:28px;background:#141110;height:100vh;overflow:hidden;border-left:6px solid #ffd23f}
-.tvside .code{color:#ffd23f;font-size:clamp(40px,4vw,72px)}
-.tvside .qr{width:min(100%,220px)}
-.tvside ol{list-style:none;margin:0;padding:0;counter-reset:n}
-.tvside li{counter-increment:n;padding:10px 0;border-top:2px dashed #3a322c;font-weight:600;font-size:clamp(16px,1.3vw,22px)}
-.tvside li.empty::before{content:none}.tvside li::before{content:counter(n) ". ";color:#ffd23f;font-family:"Archivo Black",sans-serif}
-.tvside li span{display:block;font-weight:400;font-size:.75em;color:#a89d8f}
+body.tv #room{height:100vh;display:flex;flex-direction:column}
+body.tv.bar-bottom #room{flex-direction:column-reverse}
+body.tv .grid{display:block;flex:1;min-height:0}
+body.tv #leftCol,body.tv #playerPanel{height:100%;display:block}
+body.tv #playerPanel{background:#000;border:0;box-shadow:none;padding:0;border-radius:0}
+body.tv .stage{aspect-ratio:auto;width:100%;height:100%;border-radius:0}
+body.tv .tvbar{display:flex;align-items:center;gap:clamp(12px,2vw,28px);padding:8px 18px;background:#141110;color:#f6efe4;border-bottom:4px solid #ffd23f;white-space:nowrap;overflow:hidden;font-size:clamp(14px,1.4vw,22px);flex:none}
+body.tv.bar-bottom .tvbar{border-bottom:0;border-top:4px solid #ffd23f}
+body.tv.bar-off .tvbar{display:none}
+.tvbar .code{font-size:clamp(22px,2.2vw,36px);color:#ffd23f;flex:none}
+.tvbar .lbl{color:#a89d8f;flex:none}
+.tvbar .tvnow{font-weight:700;flex:none;max-width:38%;overflow:hidden;text-overflow:ellipsis}
+#tvNext{display:flex;gap:clamp(14px,2vw,28px);list-style:none;margin:0;padding:0;overflow:hidden;counter-reset:n;min-width:0}
+#tvNext li{counter-increment:n;flex:none;font-weight:600}
+#tvNext li::before{content:counter(n) ". ";color:#ffd23f;font-family:"Archivo Black",sans-serif}
+#tvNext li.empty::before{content:none}
+#tvNext li span{font-weight:400;color:#a89d8f;margin-left:6px}
+body.tv .stage>.tvqr{display:block;position:absolute;inset:auto;height:auto;z-index:2;width:clamp(110px,13vw,200px);background:#fff;border-radius:10px;padding:8px;text-align:center;color:#141110;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+.tvqr .qr{padding:0}
+.tvqrcode{font-family:"Archivo Black",sans-serif;font-size:clamp(14px,1.4vw,22px);margin-top:6px;line-height:1;letter-spacing:.04em}
+body.qr-tl .stage>.tvqr{top:16px;left:16px}body.qr-tr .stage>.tvqr{top:16px;right:16px}body.qr-bl .stage>.tvqr{bottom:16px;left:16px}body.qr-br .stage>.tvqr{bottom:16px;right:16px}
+body.qr-off .stage>.tvqr,body.tv .stage>.tvqr.hide{display:none}
 .tvnow{font-size:clamp(18px,1.6vw,28px);font-weight:700;line-height:1.2}
-#tvExit{position:fixed;top:12px;left:12px;opacity:.15;z-index:5}#tvExit:hover,#tvExit:focus{opacity:1}
+body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;left:12px;opacity:.15;z-index:5}#tvExit:hover,#tvExit:focus{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -143,6 +153,7 @@ body.tv .tvside{display:flex;flex-direction:column;gap:20px;padding:28px;backgro
 </section>
 
 <section id="room" class="hide">
+  <div class="tvbar" id="tvBar"><span class="code" id="tvCode"></span><span class="lbl">Now</span><span class="tvnow" id="tvNow">Nothing yet</span><span class="lbl">Up next</span><ol id="tvNext"></ol></div>
   <div class="top">
     <div class="codebox">
       <div class="qr hide" id="qrSmall" title="Scan to join"></div>
@@ -159,7 +170,7 @@ body.tv .tvside{display:flex;flex-direction:column;gap:20px;padding:28px;backgro
   <div class="grid">
     <div class="stack" id="leftCol">
       <div class="panel" id="playerPanel">
-        <div class="stage" id="stage"><div id="player"></div><div class="idle" id="idle"><div><div class="qr hide" id="qrIdle" style="width:min(36vh,220px);margin:0 auto 14px"></div><h3 id="idleTitle">Queue is empty</h3><p style="color:#bbb">Scan the code or go to this page and join room <strong id="idleCode"></strong>.</p></div></div></div>
+        <div class="stage" id="stage"><div id="player"></div><div class="tvqr" id="tvQr"><div class="qr hide" id="qrBig"></div><div class="tvqrcode">Scan to join<br><span id="tvQrCode"></span></div></div><div class="idle" id="idle"><div><div class="qr hide" id="qrIdle" style="width:min(36vh,220px);margin:0 auto 14px"></div><h3 id="idleTitle">Queue is empty</h3><p style="color:#bbb">Scan the code or go to this page and join room <strong id="idleCode"></strong>.</p></div></div></div>
         <div id="nowInfo">
           <div class="nowcard hide" id="nowCard"><img id="nowImg" alt=""><div><div class="mute">Now playing</div><div class="now" id="nowTitle2"></div><div class="mute" id="nowBy2"></div></div></div>
           <div id="nowPlain"><div class="now" id="nowTitle">Nothing playing</div><div class="mute" id="nowBy"></div></div>
@@ -179,6 +190,11 @@ body.tv .tvside{display:flex;flex-direction:column;gap:20px;padding:28px;backgro
         <label>Who can play, pause and skip from their phone</label>
         <div class="seg" data-key="ctl"><button data-v="all">Everyone</button><button data-v="chosen">People I pick</button><button data-v="host">Only me</button></div>
         <p class="mute">Guests can always remove their own songs. <span id="expiresTxt"></span></p>
+        <h3 style="margin-top:18px">TV mode layout</h3>
+        <label>QR code corner</label>
+        <div class="seg" data-tv="qr"><button data-v="tl">Top left</button><button data-v="tr">Top right</button><button data-v="bl">Bottom left</button><button data-v="br">Bottom right</button><button data-v="off">Hide</button></div>
+        <label>Song list bar</label>
+        <div class="seg" data-tv="bar"><button data-v="top">Top</button><button data-v="bottom">Bottom</button><button data-v="off">Hide</button></div>
         <h3 style="margin-top:18px">People in the room</h3>
         <ul class="list members" id="members"></ul>
       </div>
@@ -221,12 +237,6 @@ body.tv .tvside{display:flex;flex-direction:column;gap:20px;padding:28px;backgro
     </div>
   </div>
 
-  <aside class="tvside" aria-label="Join and up next">
-    <div><div style="color:#a89d8f">Join at this page with code</div><div class="code" id="tvCode"></div></div>
-    <div class="qr hide" id="qrBig"></div>
-    <div><div style="color:#a89d8f">Now singing</div><div class="tvnow" id="tvNow">Nothing yet</div></div>
-    <div style="min-height:0;overflow:hidden"><div style="color:#a89d8f">Up next</div><ol id="tvNext"></ol></div>
-  </aside>
   <button class="ghost hide" id="tvExit" style="color:#fff;border-color:#fff">Exit TV mode</button>
 </section>
 </main>
@@ -246,6 +256,8 @@ const myId=store.get('encore.id')||uid();store.set('encore.id',myId);
 /* sweep rooms older than 24h from this browser */
 try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('encore.room.')){const r=store.get(k,null);if(!r||!r.created||Date.now()-r.created>TTL)store.del(k)}}}catch{}
 
+const tv=Object.assign({qr:'tr',bar:'top'},store.get('encore.tv',{}));
+function applyTV(){const c=document.body.classList;['tl','tr','bl','br','off'].forEach(k=>c.remove('qr-'+k));['top','bottom','off'].forEach(k=>c.remove('bar-'+k));c.add('qr-'+tv.qr,'bar-'+tv.bar)}
 let role=null,code='',peer=null,conns=new Map(),hostConn=null,state=null,ytPlayer=null,ytReady=false,started=false,retry=0,closed=false;
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add('hide'),2600)}
@@ -425,18 +437,20 @@ function render(){
     const rm=can(state,myId,'remove',q),last=i===state.queue.length-1;
     return `<li class="song" draggable="${mayMove}" data-id="${esc(q.id)}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${esc(q.vid)}/mqdefault.jpg"><div><div class="t">${esc(q.title)}</div><div class="mute">${esc(nameOf(q.by))}</div></div><div class="acts">${mayMove?`<button class="icon" data-a="top" aria-label="Play next" title="Play next" ${i?'':'disabled'}>⤒</button><button class="icon" data-a="up" aria-label="Move up" ${i?'':'disabled'}>↑</button><button class="icon" data-a="down" aria-label="Move down" ${last?'disabled':''}>↓</button>`:''}${rm?`<button class="icon" data-a="rm" aria-label="Remove">✕</button>`:''}</div></li>`}).join(''):'<li class="mute" style="padding:10px 0">No songs yet.</li>';
   if(isHost){
-    document.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',state.rules[g.dataset.key]===b.dataset.v)));
+    document.querySelectorAll('.seg[data-key]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',state.rules[g.dataset.key]===b.dataset.v)));
+    document.querySelectorAll('.seg[data-tv]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',tv[g.dataset.tv]===b.dataset.v)));
+    $('#tvQr').classList.toggle('hide',!(now&&started));
     $('#expiresTxt').textContent='This room closes '+fmtTime(state.created+TTL)+'.';
     const ids=Object.keys(state.members),r=state.rules;
     $('#members').innerHTML=`<li><strong>${esc(state.hostName)} (you)</strong><span class="mute">Host</span></li>`+(ids.length?ids.map(id=>{const m=state.members[id];return `<li data-id="${esc(id)}"><span><span class="dot ${m.online?'on':''}"></span> ${esc(m.name)}</span><span class="row">${r.add==='chosen'?`<label class="chk"><input type="checkbox" data-p="canAdd" ${m.canAdd?'checked':''}>Add</label>`:''}${r.edit==='chosen'?`<label class="chk"><input type="checkbox" data-p="canEdit" ${m.canEdit?'checked':''}>Delete & reorder</label>`:''}${r.ctl==='chosen'?`<label class="chk"><input type="checkbox" data-p="canCtl" ${m.canCtl?'checked':''}>Play/skip</label>`:''}</span></li>`}).join(''):'<li class="mute">No guests yet. Share the code!</li>');
     $('#tvNow').textContent=now?now.title+' · '+nameOf(now.by):'Nothing yet';
-    $('#tvNext').innerHTML=state.queue.slice(0,6).map(q=>`<li>${esc(q.title)}<span>${esc(nameOf(q.by))}</span></li>`).join('')||'<li class="empty">Add a song from your phone</li>';
+    $('#tvNext').innerHTML=state.queue.slice(0,8).map(q=>`<li>${esc(q.title)}<span>${esc(nameOf(q.by))}</span></li>`).join('')||'<li class="empty">Add a song from your phone</li>';
   }
 }
 function makeQR(el){try{if(typeof qrcode==='undefined')return;const q=qrcode(0,'M');q.addData(joinUrl());q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});el.classList.remove('hide')}catch{}}
 function enterRoom(){
   $('#home').classList.add('hide');$('#room').classList.remove('hide');
-  $('#codeOut').textContent=$('#tvCode').textContent=$('#idleCode').textContent=code;
+  $('#codeOut').textContent=$('#tvCode').textContent=$('#tvQrCode').textContent=$('#idleCode').textContent=code;
   location.hash='room-'+code;
   document.body.classList.toggle('guest',role==='guest');
   if(role==='host'){loadYT();$('#tvBtn').classList.remove('hide');makeQR($('#qrSmall'));makeQR($('#qrBig'));makeQR($('#qrIdle'));render()}
@@ -470,7 +484,9 @@ $('#queue').addEventListener('dragstart',e=>{const li=e.target.closest('li');dra
 $('#queue').addEventListener('dragend',e=>e.target.closest('li')?.classList.remove('drag'));
 $('#queue').addEventListener('dragover',e=>e.preventDefault());
 $('#queue').addEventListener('drop',e=>{e.preventDefault();const li=e.target.closest('li[data-id]');if(!li||!dragId)return;send({t:'move',id:dragId,to:state.queue.findIndex(q=>q.id===li.dataset.id)});dragId=null});
-document.querySelectorAll('.seg').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;state.rules[g.dataset.key]=b.dataset.v;broadcast()});
+document.querySelectorAll('.seg[data-key]').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;state.rules[g.dataset.key]=b.dataset.v;broadcast()});
+document.querySelectorAll('.seg[data-tv]').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;tv[g.dataset.tv]=b.dataset.v;store.set('encore.tv',tv);applyTV();render()});
+applyTV();
 $('#members').onchange=e=>{const c=e.target,id=c.closest('li').dataset.id;state.members[id][c.dataset.p]=c.checked;broadcast()};
 const copyOut=async t=>{if(!t)return toast('The list is empty');try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into an email, a note or another room.')}catch{$('#importTxt').value=t;$('#importTxt').select();toast('Copy the text from the box below')}};
 $('#copyLinks').onclick=()=>copyOut(allSongs().map(([,q])=>short(q.vid)).join('\n'));
