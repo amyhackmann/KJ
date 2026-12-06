@@ -83,6 +83,7 @@ summary::after{content:"+";font-size:26px}details[open] summary::after{content:"
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{background:transparent;color:var(--ink);font-weight:600;font-size:14px;padding:8px 12px}
 .seg button[aria-pressed=true]{background:var(--hi);color:var(--hiink)}
+dialog#leaveDlg{border:2px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);padding:24px;width:min(92vw,420px);box-shadow:8px 8px 0 var(--line)}dialog#leaveDlg::backdrop{background:rgba(20,17,16,.6)}
 dialog#invite{border:2px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);padding:24px;width:min(92vw,420px);box-shadow:8px 8px 0 var(--line);text-align:center}
 dialog#invite::backdrop{background:rgba(20,17,16,.6)}
 #qrInvite{width:min(70vw,260px);margin:12px auto 0}
@@ -191,7 +192,7 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
 <section id="ended" class="hide panel ended">
   <h2>This room has closed</h2>
   <p id="endedWhy">Rooms close 24 hours after they start.</p>
-  <button id="endedHome">Back to start</button>
+  <div class="row" style="justify-content:center"><button class="hide" id="rejoin">Rejoin as a guest</button><button class="ghost" id="endedHome">Back to start</button></div>
 </section>
 
 <section id="room" class="hide">
@@ -327,6 +328,16 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
     <button type="button" class="ghost hide" id="invShare">Share (text, email, apps)</button>
   </div>
 </dialog>
+<dialog id="leaveDlg" aria-labelledby="lvTitle">
+  <form method="dialog" class="invclose"><button class="icon" aria-label="Close">✕</button></form>
+  <h2 id="lvTitle">Leaving the room?</h2>
+  <p class="mute">Your screen is the player. Hand the room to someone so the party keeps going, with the same queue and votes.</p>
+  <label for="lvWho">Hand the room to</label>
+  <select id="lvWho"></select>
+  <div class="row" style="margin-top:14px;justify-content:center"><button type="button" id="lvHand">Hand off and leave</button></div>
+  <div class="row" style="margin-top:10px;justify-content:center"><button type="button" class="red" id="lvClose">Close the room for everyone</button></div>
+  <p class="mute" style="margin-top:12px">If your screen just dies, the first co-host (or the person who joined earliest) takes over automatically after about 30 seconds.</p>
+</dialog>
 <div class="toast hide" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -345,6 +356,7 @@ try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&
 
 const tv=Object.assign({qr:'tr',bar:'top',card:'on'},store.get('encore.tv',{}));
 function applyTV(){const c=document.body.classList;['tl','tr','bl','br','off'].forEach(k=>c.remove('qr-'+k));['top','bottom','off'].forEach(k=>c.remove('bar-'+k));c.add('qr-'+tv.qr,'bar-'+tv.bar)}
+let lostAt=0,takingOver=false;
 let role=null,code='',peer=null,conns=new Map(),hostConn=null,state=null,ytPlayer=null,ytReady=false,started=false,retry=0,closed=false;
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add('hide'),2600)}
@@ -378,9 +390,9 @@ function hostStart(name,c){
   if(!state||state.hostId!==myId||!state.created||Date.now()-state.created>TTL)state={hostId:myId,hostName:name,created:Date.now(),rules:{add:'all',edit:'host',ctl:'host',skip:'0'},members:{},queue:[],now:null,played:[],paused:false};
   state.rules.ctl=state.rules.ctl||'host';state.rules.skip=state.rules.skip||'0';state.played=state.played||[];
   state.hostName=name;state.paused=false;for(const k in state.members)state.members[k].online=false;
-  enterRoom();openPeer(PREFIX+c);
-  setInterval(()=>{if(Date.now()-state.created>TTL)closeRoom()},30e3);
+  enterRoom();openPeer(PREFIX+c);startHostTimers();
 }
+let timersOn=false;function startHostTimers(){if(timersOn)return;timersOn=true;setInterval(()=>{if(role==='host'&&state&&Date.now()-state.created>TTL)closeRoom()},30e3)}
 function closeRoom(){
   if(closed)return;closed=true;
   for(const c of conns.values())try{c.send({t:'closed'})}catch{}
@@ -390,7 +402,7 @@ function closeRoom(){
   showEnded('Rooms close 24 hours after they start. Start a new one any time.');
 }
 function save(){if(!closed)store.set('encore.room.'+code,state)}
-function broadcast(){state.started=started;save();const msg={t:'state',s:state};for(const c of conns.values())if(c.open)try{c.send(msg)}catch{};render()}
+function broadcast(){state.started=started;state.succ=Object.entries(state.members).filter(([,m])=>m.online).sort((a,b)=>(isCo(b[1])-isCo(a[1]))||((a[1].joinedAt||0)-(b[1].joinedAt||0))).map(([id])=>id);save();const msg={t:'state',s:state};for(const c of conns.values())if(c.open)try{c.send(msg)}catch{};render()}
 const okSec=v=>Number.isFinite(v)&&v>=0&&v<36000?Math.floor(v):null;
 function addItem(s,who,vid,title,start,end){const id=ytId(vid||'');if(!id||s.queue.length>=300)return false;const it={id:uid(),vid:id,title:String(title||'').slice(0,140)||'YouTube video '+id,by:who,votes:{}};const a=okSec(start),b=okSec(end);if(a!=null)it.start=a;if(b!=null&&(a==null||b>a))it.end=b;s.queue.push(it);return true}
 const findItem=id=>state.now&&state.now.id===id?state.now:(state.queue.find(q=>q.id===id)||(state.played||[]).find(q=>q.id===id));
@@ -429,7 +441,7 @@ function onGuest(conn){
   let gid=null;
   conn.on('data',msg=>{
     if(!msg||typeof msg!=='object'||closed)return;
-    if(msg.t==='hello'){gid=String(msg.id).slice(0,20);conns.set(gid,conn);const m=state.members[gid]||{canAdd:false,canEdit:false,canCtl:false};m.name=uniqName(String(msg.name||'Guest').trim().slice(0,12)||'Guest',gid);m.online=true;state.members[gid]=m;broadcast();toast(m.name+' joined');return}
+    if(msg.t==='hello'){gid=String(msg.id).slice(0,20);conns.set(gid,conn);const m=state.members[gid]||{canAdd:false,canEdit:false,canCtl:false};m.joinedAt=m.joinedAt||Date.now();m.name=uniqName(String(msg.name||'Guest').trim().slice(0,12)||'Guest',gid);m.online=true;state.members[gid]=m;broadcast();toast(m.name+' joined');return}
     if(!gid)return;
     if(!apply(gid,msg))conn.send({t:'denied'});
   });
@@ -438,27 +450,61 @@ function onGuest(conn){
 
 /* ---------- guest ---------- */
 function guestStart(name,c){role='guest';code=c;store.set('encore.name',name);enterRoom();openPeer(undefined,name)}
+let retryT=null;
+function guestRetry(name){
+  if(closed||role!=='guest'||retryT)return;lostAt=lostAt||Date.now();setStatus('Lost the host. Reconnecting…','bad');
+  const rank=state&&state.succ?state.succ.indexOf(myId):-1;
+  if(rank>-1&&Date.now()-lostAt>30e3+rank*12e3){setStatus('Host is gone. Taking over the room…','bad');return becomeHost(state,state.hostId,false)}
+  if(retry++<60)retryT=setTimeout(()=>{retryT=null;connectHost(name)},Math.min(2000+retry*500,5000));
+}
 function connectHost(name){
   if(closed)return;
   setStatus('Finding room…');
   hostConn=peer.connect(PREFIX+code,{reliable:true});
   const fail=setTimeout(()=>{if(!state)setStatus('Room not found. Check the code, or ask the host to keep their screen open.','bad')},9000);
   hostConn.on('open',()=>{clearTimeout(fail);retry=0;hostConn.send({t:'hello',id:myId,name});setStatus('Connected','on')});
-  hostConn.on('data',msg=>{if(msg.t==='state'){state=msg.s;render()}else if(msg.t==='denied')toast("You don't have permission for that");else if(msg.t==='declined')toast('The host said not right now');else if(msg.t==='closed'){closed=true;showEnded('The host’s room reached its 24-hour limit and closed.')}});
-  hostConn.on('close',()=>{if(closed)return;setStatus('Lost the host. Reconnecting…','bad');if(retry++<20)setTimeout(()=>connectHost(name),2000+retry*500)});
+  hostConn.on('data',msg=>{if(msg.t==='state'){state=msg.s;render()}else if(msg.t==='denied')toast("You don't have permission for that");else if(msg.t==='declined')toast('The host said not right now');else if(msg.t==='closed'){closed=true;showEnded(msg.why||'The host’s room reached its 24-hour limit and closed.')}else if(msg.t==='takeover'&&msg.s){becomeHost(msg.s,msg.from,true)}});
+  hostConn.on('close',()=>guestRetry(name));
+  hostConn.on('open',()=>{lostAt=0});
 }
 function send(msg){if(role==='host'){if(!apply(myId,msg))toast("Couldn't do that")}else if(hostConn&&hostConn.open)hostConn.send(msg);else toast('Not connected to the host yet')}
+
+/* ---------- host handoff ---------- */
+function becomeHost(s,oldId,handed){
+  if(role==='host')return;
+  const oldName=s.hostName,myName=(s.members[myId]&&s.members[myId].name)||store.get('encore.name','Host');
+  s=JSON.parse(JSON.stringify(s));
+  if(oldId&&oldId!==myId)s.members[oldId]={name:oldName,online:false,joinedAt:0,canAdd:false,canEdit:false,canCtl:false};
+  delete s.members[myId];s.requests=(s.requests||[]).filter(x=>x!==myId);
+  s.hostId=myId;s.hostName=myName;for(const k in s.members)s.members[k].online=false;s.paused=false;
+  state=s;role='host';started=false;takingOver=true;retry=0;
+  try{hostConn&&hostConn.close()}catch{};try{peer&&peer.destroy()}catch{}
+  document.body.classList.remove('guest');$('#stage').classList.remove('hide');$('#upnext').classList.add('hide');$('#askBtn').classList.add('hide');$('#coBadge').classList.add('hide');
+  enterRoom();save();setTimeout(()=>openPeer(PREFIX+code),handed?1500:200);startHostTimers();
+  toast(handed?oldName+' handed you the room. Tap “Start the show” to play.':'You’re the host now. Tap “Start the show” to play.');
+}
+function handOff(gid){
+  const c=conns.get(gid),m=state.members[gid];if(!c||!c.open||!m)return toast('That person isn’t connected');
+  started=false;try{ytPlayer&&ytPlayer.stopVideo()}catch{}
+  c.send({t:'takeover',s:state,from:myId});closed=true;
+  setTimeout(()=>{try{peer.destroy()}catch{};store.del('encore.room.'+code)},700);
+  showEnded('You handed the room to '+m.name+'. Their screen is the player now.');$('#rejoin').classList.remove('hide');
+}
+function closeForAll(){for(const c of conns.values())try{c.send({t:'closed',why:'The host closed the room.'})}catch{};closed=true;setTimeout(()=>{try{peer.destroy()}catch{}},700);store.del('encore.room.'+code);try{ytPlayer&&ytPlayer.stopVideo()}catch{};showEnded('You closed the room.')}
 
 /* ---------- networking ---------- */
 function openPeer(id,name){
   if(typeof Peer==='undefined'){setStatus(role==='host'?'Offline: this screen works, guests can’t join':'Can’t reach the internet','bad');return}
   peer=id?new Peer(id):new Peer();
-  peer.on('open',()=>{if(role==='host')setStatus('Open for guests','on');else connectHost(name)});
+  peer.on('open',()=>{if(role==='host'){takingOver=false;setStatus('Open for guests','on');broadcast()}else connectHost(name)});
   peer.on('connection',c=>{if(role==='host')onGuest(c)});
   peer.on('disconnected',()=>{if(closed)return;setStatus('Reconnecting…','bad');setTimeout(()=>{try{peer.reconnect()}catch{}},1500)});
   peer.on('error',e=>{
-    if(e.type==='unavailable-id'){setStatus('That code is busy. Retrying…','bad');peer.destroy();if(retry++<6)setTimeout(()=>openPeer(id,name),3000);else setStatus('Room code '+code+' is already in use. Pick another.','bad')}
-    else if(e.type==='peer-unavailable')setStatus('Room not found. Check the code, or ask the host to keep their screen open.','bad');
+    if(e.type==='unavailable-id'){peer.destroy();
+      if(takingOver&&retry<3){retry++;setStatus('Taking over…','bad');return setTimeout(()=>openPeer(id,name),3000)}
+      if(takingOver){/* someone else took over first: rejoin as a guest */takingOver=false;role='guest';started=false;retry=0;lostAt=0;document.body.classList.add('guest');$('#stage').classList.add('hide');$('#tvBtn').classList.add('hide');$('#settings').classList.add('hide');$('#tally').classList.add('hide');$('#hostAlerts').innerHTML='';return openPeer(undefined,state.members[myId]?.name||store.get('encore.name','Guest'))}
+      setStatus('That code is busy. Retrying…','bad');if(retry++<4)setTimeout(()=>openPeer(id,name),3000);else{setStatus('Someone else is hosting room '+code+' now.','bad');showEnded('Someone else took over room '+code+' while you were away.');$('#rejoin').classList.remove('hide')}}
+    else if(e.type==='peer-unavailable'){if(role==='guest'&&state)guestRetry(name);else setStatus('Room not found. Check the code, or ask the host to keep their screen open.','bad')}
     else if(e.type==='network'||e.type==='server-error')setStatus('Connection problem. Retrying…','bad');
   });
 }
@@ -626,7 +672,7 @@ function enterRoom(){
   location.hash='room-'+code;
   document.body.classList.toggle('guest',role==='guest');
   if(role==='host'){loadYT();$('#tvBtn').classList.remove('hide');makeQR($('#qrSmall'));makeQR($('#qrBig'));makeQR($('#qrIdle'));render()}
-  else $('#stage').classList.add('hide');
+  else{$('#stage').classList.add('hide');$('#tvBtn').classList.add('hide')}
 }
 function showEnded(why){$('#room').classList.add('hide');$('#home').classList.add('hide');document.body.classList.remove('tv');$('#endedWhy').textContent=why;$('#ended').classList.remove('hide')}
 function setTV(on){document.body.classList.toggle('tv',on);$('#tvExit').classList.toggle('hide',!on);if(on){document.documentElement.requestFullscreen?.().catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
@@ -636,7 +682,17 @@ $('#hostName').value=$('#joinName').value=store.get('encore.name','');
 const h=location.hash.match(/^#room-([A-Z0-9]+)$/);if(h){$('#joinCode').value=h[1];setTimeout(()=>$('#joinName').focus(),50)}
 $('#hostForm').onsubmit=e=>{e.preventDefault();const n=$('#hostName').value.trim();store.set('encore.name',n);hostStart(n,cleanCode($('#hostCode').value)||randCode())};
 $('#joinForm').onsubmit=e=>{e.preventDefault();const c=cleanCode($('#joinCode').value);if(c.length<3)return toast('Enter the room code');guestStart($('#joinName').value.trim(),c)};
-$('#leave').onclick=$('#endedHome').onclick=()=>{location.hash='';location.reload()};
+$('#endedHome').onclick=()=>{location.hash='';location.reload()};
+$('#leave').onclick=()=>{
+  if(role!=='host'||!state){location.hash='';return location.reload()}
+  const on=(state.succ||[]).filter(id=>conns.get(id)&&conns.get(id).open);
+  $('#lvWho').innerHTML=on.length?on.map(id=>`<option value="${esc(id)}">${esc(state.members[id].name)}${isCo(state.members[id])?' (co-host)':''}</option>`).join(''):'<option value="">Nobody else is connected</option>';
+  $('#lvHand').disabled=!on.length;
+  try{$('#leaveDlg').showModal()}catch{$('#leaveDlg').setAttribute('open','')}
+};
+$('#lvHand').onclick=()=>{const g=$('#lvWho').value;$('#leaveDlg').close();if(g)handOff(g)};
+$('#lvClose').onclick=()=>{$('#leaveDlg').close();closeForAll()};
+$('#rejoin').onclick=()=>{const n=store.get('encore.name','Guest');location.hash='room-'+code;closed=false;$('#ended').classList.add('hide');$('#rejoin').classList.add('hide');state=null;guestStart(n,code)};
 $('#copyLink').onclick=()=>{const u=joinUrl();$('#invCode').textContent=code;$('#invLink').value=u;makeQR($('#qrInvite'));
   $('#invShare').classList.toggle('hide',!navigator.share);
   try{$('#invite').showModal()}catch{$('#invite').setAttribute('open','')}};
@@ -706,7 +762,7 @@ $('#copyList').onclick=()=>copyOut(listText());
 $('#dlCsv').onclick=()=>{if(!allSongs().length)return toast('The list is empty');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+'"'+listName().replace(/"/g,'""')+'","Exported '+stamp()+' by '+nameOf(myId).replace(/"/g,'""')+'"\r\n'+csvText()],{type:'text/csv'}));a.download=fileSafe(listName())+'-'+new Date().toLocaleDateString('en-CA')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
 $('#importBtn').onclick=()=>doImport($('#importTxt').value);
 $('#importFile').onchange=async e=>{const f=e.target.files[0];if(f)doImport(await f.text());e.target.value=''};
-window.__encore={parseImport,csvText,listText,view,render,grant,warned,get state(){return state}};
+window.__encore={handOff,becomeHost,parseImport,csvText,listText,view,render,grant,warned,get state(){return state}};
 }
 </script>
 </body>
