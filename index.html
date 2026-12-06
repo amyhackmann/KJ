@@ -159,7 +159,7 @@ body.tv .tvside{display:flex;flex-direction:column;gap:20px;padding:28px;backgro
   <div class="grid">
     <div class="stack" id="leftCol">
       <div class="panel" id="playerPanel">
-        <div class="stage" id="stage"><div id="player"></div><div class="idle" id="idle"><div><h3 id="idleTitle">Queue is empty</h3><p style="color:#bbb">Scan the code or go to this page and join room <strong id="idleCode"></strong>.</p></div></div></div>
+        <div class="stage" id="stage"><div id="player"></div><div class="idle" id="idle"><div><div class="qr hide" id="qrIdle" style="width:min(36vh,220px);margin:0 auto 14px"></div><h3 id="idleTitle">Queue is empty</h3><p style="color:#bbb">Scan the code or go to this page and join room <strong id="idleCode"></strong>.</p></div></div></div>
         <div id="nowInfo">
           <div class="nowcard hide" id="nowCard"><img id="nowImg" alt=""><div><div class="mute">Now playing</div><div class="now" id="nowTitle2"></div><div class="mute" id="nowBy2"></div></div></div>
           <div id="nowPlain"><div class="now" id="nowTitle">Nothing playing</div><div class="mute" id="nowBy"></div></div>
@@ -437,7 +437,7 @@ function enterRoom(){
   $('#codeOut').textContent=$('#tvCode').textContent=$('#idleCode').textContent=code;
   location.hash='room-'+code;
   document.body.classList.toggle('guest',role==='guest');
-  if(role==='host'){loadYT();$('#tvBtn').classList.remove('hide');makeQR($('#qrSmall'),168);makeQR($('#qrBig'),400);render()}
+  if(role==='host'){loadYT();$('#tvBtn').classList.remove('hide');makeQR($('#qrSmall'),168);makeQR($('#qrBig'),400);makeQR($('#qrIdle'),300);render()}
   else $('#stage').classList.add('hide');
 }
 function showEnded(why){$('#room').classList.add('hide');$('#home').classList.add('hide');document.body.classList.remove('tv');$('#endedWhy').textContent=why;$('#ended').classList.remove('hide')}
