@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffd23f">
-<title>Encore karaoke rooms</title>
+<title>KJ Party: be your own Karaoke DJ</title>
+<meta name="description" content="KJ Party: be your own Karaoke DJ. Start a room on the TV, guests queue YouTube karaoke songs from their phones.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -44,6 +45,7 @@ summary::after{content:"+";font-size:26px}details[open] summary::after{content:"
 /* home */
 .hero{display:grid;gap:28px}
 .hero p{font-size:18px;max-width:60ch;margin:12px 0 0}
+.hero .tag{font-family:"Archivo Black",sans-serif;font-size:clamp(20px,3vw,28px);margin-top:6px;color:var(--acc)}
 .tickets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px}
 .ticket h2{margin-bottom:6px}
 /* room */
@@ -122,8 +124,9 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
 
 <section id="home" class="hero">
   <div>
-    <h1>Encore</h1>
-    <p>Start a karaoke room on the TV or laptop, share the code, and everyone queues YouTube songs from their phones. You decide who can add, delete, reorder and control playback. Rooms close after 24 hours.</p>
+    <h1>KJ Party</h1>
+    <p class="tag">Be your own Karaoke DJ</p>
+    <p>Start a room on the TV or laptop, share the code, and everyone queues YouTube songs from their phones. You decide who can add, delete, reorder and control playback. Rooms close after 24 hours.</p>
   </div>
   <div class="tickets">
     <form class="panel ticket" id="hostForm">
@@ -249,7 +252,7 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
 <script>
 {
 const $=s=>document.querySelector(s);
-const PREFIX='encore-karaoke-room-',TTL=24*3600e3;
+const PREFIX='kjparty-room-',TTL=24*3600e3;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -496,7 +499,7 @@ $('#members').onchange=e=>{const c=e.target,id=c.closest('li').dataset.id;state.
 const copyOut=async t=>{if(!t)return toast('The list is empty');try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into an email, a note or another room.')}catch{$('#importTxt').value=t;$('#importTxt').select();toast('Copy the text from the box below')}};
 $('#copyLinks').onclick=()=>copyOut(allSongs().map(([,q])=>short(q.vid)).join('\n'));
 $('#copyList').onclick=()=>copyOut(listText());
-$('#dlCsv').onclick=()=>{if(!allSongs().length)return toast('The list is empty');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csvText()],{type:'text/csv'}));a.download='encore-'+code+'-'+new Date().toLocaleDateString('en-CA')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
+$('#dlCsv').onclick=()=>{if(!allSongs().length)return toast('The list is empty');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csvText()],{type:'text/csv'}));a.download='kjparty-'+code+'-'+new Date().toLocaleDateString('en-CA')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
 $('#importBtn').onclick=()=>doImport($('#importTxt').value);
 $('#importFile').onchange=async e=>{const f=e.target.files[0];if(f)doImport(await f.text());e.target.value=''};
 window.__encore={parseImport,csvText,listText,get state(){return state}};
