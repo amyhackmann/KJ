@@ -88,6 +88,14 @@ summary::after{content:"+";font-size:26px}details[open] summary::after{content:"
 /* guest on phone: add box first, compact */
 @media(max-width:860px){body.guest #addForm{order:-1}}
 /* TV mode */
+.stage>.ncard{z-index:3;background:#141110;color:#f6efe4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center}
+.ncl{color:#a89d8f;font-size:clamp(16px,2vw,28px)}
+.ncname{font-family:"Archivo Black",sans-serif;color:#ffd23f;font-size:clamp(44px,9vw,140px);line-height:1}
+.nct{font-size:clamp(18px,2.6vw,40px);font-weight:600;max-width:90%}
+.ncc{font-family:"Archivo Black",sans-serif;font-size:clamp(28px,4vw,60px);width:2em;height:2em;border:4px solid #ffd23f;border-radius:50%;display:grid;place-items:center;margin-top:10px}
+.upnext{position:sticky;top:0;z-index:6;background:var(--acc);color:#fff;font-weight:700;font-size:18px;text-align:center;padding:14px 16px;border-radius:12px;margin-bottom:16px;box-shadow:4px 4px 0 var(--line)}
+.upnext.now{background:#141110;color:#ffd23f}
+body.tv .upnext{display:none}
 .tvbar,.tvqr{display:none}
 body.tv{background:#000;color:#f6efe4;overflow:hidden}
 body.tv .wrap{max-width:none;padding:0;height:100vh}
@@ -158,6 +166,7 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
 </section>
 
 <section id="room" class="hide">
+  <div class="upnext hide" id="upnext" role="status"></div>
   <div class="tvbar" id="tvBar"><span class="code" id="tvCode"></span><span class="lbl">Now</span><span class="tvnow" id="tvNow">Nothing yet</span><span class="lbl">Up next</span><ol id="tvNext"></ol></div>
   <div class="top">
     <div class="codebox">
@@ -175,7 +184,7 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
   <div class="grid">
     <div class="stack" id="leftCol">
       <div class="panel" id="playerPanel">
-        <div class="stage" id="stage"><div id="player"></div><div class="tvqr" id="tvQr"><div class="qr hide" id="qrBig"></div><div class="tvqrcode">Scan to join<br><span id="tvQrCode"></span></div></div><div class="idle" id="idle"><div><div class="qr hide" id="qrIdle" style="width:min(36vh,220px);margin:0 auto 14px"></div><h3 id="idleTitle">Queue is empty</h3><p style="color:#bbb">Scan the code or go to this page and join room <strong id="idleCode"></strong>.</p></div></div></div>
+        <div class="stage" id="stage"><div id="player"></div><div class="ncard hide" id="ncard"><div class="ncl">Up next</div><div class="ncname" id="ncName"></div><div class="nct" id="ncTitle"></div><div class="ncc" id="ncCount"></div></div><div class="tvqr" id="tvQr"><div class="qr hide" id="qrBig"></div><div class="tvqrcode">Scan to join<br><span id="tvQrCode"></span></div></div><div class="idle" id="idle"><div><div class="qr hide" id="qrIdle" style="width:min(36vh,220px);margin:0 auto 14px"></div><h3 id="idleTitle">Queue is empty</h3><p style="color:#bbb">Scan the code or go to this page and join room <strong id="idleCode"></strong>.</p></div></div></div>
         <div id="nowInfo">
           <div class="nowcard hide" id="nowCard"><img id="nowImg" alt=""><div><div class="mute">Now playing</div><div class="now" id="nowTitle2"></div><div class="mute" id="nowBy2"></div></div></div>
           <div id="nowPlain"><div class="now" id="nowTitle">Nothing playing</div><div class="mute" id="nowBy"></div></div>
@@ -200,6 +209,8 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
         <div class="seg" data-tv="qr"><button data-v="tl">Top left</button><button data-v="tr">Top right</button><button data-v="bl">Bottom left</button><button data-v="br">Bottom right</button><button data-v="off">Hide</button></div>
         <label>Song list bar</label>
         <div class="seg" data-tv="bar"><button data-v="top">Top</button><button data-v="bottom">Bottom</button><button data-v="off">Hide</button></div>
+        <label>"Up next" card between songs (5 seconds)</label>
+        <div class="seg" data-tv="card"><button data-v="on">On</button><button data-v="off">Off</button></div>
         <h3 style="margin-top:18px">People in the room</h3>
         <ul class="list members" id="members"></ul>
       </div>
@@ -261,7 +272,7 @@ const myId=store.get('encore.id')||uid();store.set('encore.id',myId);
 /* sweep rooms older than 24h from this browser */
 try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('encore.room.')){const r=store.get(k,null);if(!r||!r.created||Date.now()-r.created>TTL)store.del(k)}}}catch{}
 
-const tv=Object.assign({qr:'tr',bar:'top'},store.get('encore.tv',{}));
+const tv=Object.assign({qr:'tr',bar:'top',card:'on'},store.get('encore.tv',{}));
 function applyTV(){const c=document.body.classList;['tl','tr','bl','br','off'].forEach(k=>c.remove('qr-'+k));['top','bottom','off'].forEach(k=>c.remove('bar-'+k));c.add('qr-'+tv.qr,'bar-'+tv.bar)}
 let role=null,code='',peer=null,conns=new Map(),hostConn=null,state=null,ytPlayer=null,ytReady=false,started=false,retry=0,closed=false;
 
@@ -318,6 +329,7 @@ function apply(who,msg){
 function control(a){
   if(a==='skip'){started=true;next();return}
   if(!started){started=true;if(!state.now)next();else{playNow();render()}return}
+  if(cardTimer){hideCard();playNow();broadcast();return}
   if(!ytReady)return;
   if(ytPlayer.getPlayerState()===1)ytPlayer.pauseVideo();else ytPlayer.playVideo();
 }
@@ -362,7 +374,7 @@ function openPeer(id,name){
 /* ---------- player (host only) ---------- */
 function loadYT(){if(window.YT&&YT.Player)return initYT();const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);window.onYouTubeIframeAPIReady=initYT}
 function initYT(){ytPlayer=new YT.Player('player',{playerVars:{autoplay:1,rel:0,playsinline:1},events:{
-  onReady:()=>{ytReady=true;if(started&&state.now)playNow()},
+  onReady:()=>{ytReady=true;if(started&&state.now&&!cardTimer)playNow()},
   onStateChange:e=>{
     if(e.data===0)return next();
     if(e.data===1||e.data===2){const p=e.data===2;if(state.paused!==p){state.paused=p;broadcast()}}
@@ -370,10 +382,19 @@ function initYT(){ytPlayer=new YT.Player('player',{playerVars:{autoplay:1,rel:0,
   },
   onError:()=>{toast('That video can’t be embedded. Skipping.');setTimeout(next,1500)}}})}
 function playNow(){if(ytReady&&state.now)ytPlayer.loadVideoById(state.now.vid)}
+let cardTimer=null;
+function hideCard(){clearInterval(cardTimer);cardTimer=null;$('#ncard').classList.add('hide');state.card=false}
+function showCard(){
+  hideCard();try{ytReady&&ytPlayer.stopVideo()}catch{}
+  const n=state.now;let left=5;
+  $('#ncName').textContent=nameOf(n.by);$('#ncTitle').textContent=clean(n.title);$('#ncCount').textContent=left;
+  $('#ncard').classList.remove('hide');state.card=true;
+  cardTimer=setInterval(()=>{left--;$('#ncCount').textContent=left;if(left<=0){hideCard();playNow();broadcast()}},1000);
+}
 function next(){
   if(state.now){state.played.push({...state.now,at:Date.now()});state.played=state.played.slice(-200)}
   state.now=state.queue.shift()||null;state.paused=false;
-  if(state.now)playNow();else if(ytReady)ytPlayer.stopVideo();
+  if(state.now){if(tv.card!=='off')showCard();else{hideCard();playNow()}}else{hideCard();if(ytReady)ytPlayer.stopVideo()}
   broadcast();
 }
 
@@ -432,6 +453,13 @@ function render(){
   $('#nowBy').textContent='';
   $('#nowCard').classList.toggle('hide',isHost||!now);$('#nowPlain').classList.toggle('hide',!isHost&&!!now);
   if(now&&!isHost){$('#nowImg').src='https://i.ytimg.com/vi/'+encodeURIComponent(now.vid)+'/mqdefault.jpg';$('#nowTitle2').textContent=nameOf(now.by)+' · '+clean(now.title);$('#nowBy2').textContent=(state.paused?' · paused':'')}
+  if(!isHost){
+    const mine=now&&now.by===myId,nextMine=!mine&&state.queue[0]&&state.queue[0].by===myId;
+    const msg=mine?(state.card?'You’re up! Head to the mic':'You’re singing now. Go get ’em!'):nextMine?'You’re up next! Get ready at the mic':'';
+    $('#upnext').textContent=msg;$('#upnext').classList.toggle('hide',!msg);$('#upnext').classList.toggle('now',!!mine);
+    const key=nextMine?'n'+state.queue[0].id:mine?'m'+now.id:'';
+    if(key&&key!==render.buzzed){render.buzzed=key;try{navigator.vibrate&&navigator.vibrate(mine?[400]:[200,120,200])}catch{}}
+  }
   const mayCtl=can(state,myId,'ctl');
   $('#ctl').classList.toggle('hide',!mayCtl);
   $('#playBtn').textContent=!(isHost?started:state.started)?'Start the show':(state.paused?'Play':'Pause');
