@@ -888,7 +888,7 @@ function render(){
     const warns=Object.entries(W).filter(([g])=>state.members[g]);
     $('#hostAlerts').innerHTML=reqs.map(g=>`<div class="alert req" data-g="${esc(g)}"><p>${esc(state.members[g].name)} is asking for controls (add, delete, reorder, play and skip).</p><div class="row"><button data-act="g15">15 min</button><button data-act="g30">30 min</button><button data-act="g60">1 hour</button><button data-act="g0">Until I stop it</button><button class="ghost" data-act="no">Decline</button></div></div>`).join('')
       +warns.map(([g,w])=>`<div class="alert" data-g="${esc(g)}"><p>${esc(state.members[g].name)} made ${w.d} deletion${w.d===1?'':'s'} of other people’s songs and ${w.m} move${w.m===1?'':'s'} in the last 5 minutes.</p><div class="row"><button class="red" data-act="revoke">Remove their controls</button><button class="ghost" data-act="ok">It’s fine</button></div></div>`).join('');
-    const n=reqs.length+warns.length;$('#tvAlert').classList.toggle('hide',!n);$('#tvAlert').textContent=n+(n===1?' alert: exit TV mode to see it':' alerts: exit TV mode to see them');
+    const n=reqs.length+warns.length;if(!isHost&&n>(render.alertN||0)){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch{}}render.alertN=n;$('#tvAlert').classList.toggle('hide',!n);$('#tvAlert').textContent=n+(n===1?' alert: exit TV mode to see it':' alerts: exit TV mode to see them');
   }
   const pn=state.partyName||'';for(const id of ['#pName','#tvPName','#invPName']){$(id).textContent=pn;$(id).classList.toggle('hide',!pn)}
   if(pn&&!$('#listName').value)$('#listName').placeholder=pn;document.title=pn?pn+' · KJ Party':'KJ Party: be your own Karaoke DJ';
@@ -924,6 +924,7 @@ function render(){
    $('#aliveTv').classList.toggle('hide',!(isHost&&c&&!c.soft&&document.body.classList.contains('tv')));
    if(c)$('#aliveTv small').textContent=c.stage==='host'?'No activity for 3 hours':'Waiting for '+nameOf(c.who)+' to take over';
    $('#aliveCard').classList.toggle('hide',!mine);
+   {const k=mine?c.stage+(c.soft?'s':'')+c.until:'';if(k&&k!==render.aliveBuzz){try{navigator.vibrate&&navigator.vibrate([400,150,400,150,400])}catch{}}render.aliveBuzz=k;}
    if(mine){$('#aliveTxt').textContent=c.stage==='host'?(c.soft?'Your playlist has played for 3 hours without anyone touching KJ Party. Still there? The TV shows “Host action needed” until you tap.':'Still having a party? Nothing has happened for 3 hours.'):'The host isn’t answering. Want to take over running the party?';$('#aliveYes').textContent=c.stage==='host'?'Yes, keep going':'Take over as host';}
    aliveTick();}
   {const M=state.msgs||[],seen=store.get('encore.seen.'+code,[]),unread=M.filter(m=>!seen.includes(m.id)),last=unread.at(-1);
