@@ -256,6 +256,21 @@ body.tv .rxpad{display:none!important}
 .fl b{font-size:38px;line-height:1;font-weight:400}.fl small{font:700 12px Inter,sans-serif;color:#fff;background:rgba(20,17,16,.7);border-radius:8px;padding:0 6px;margin-top:2px;white-space:nowrap}
 body.tv .fl b{font-size:clamp(48px,5vw,90px)}body.tv .fl small{font-size:clamp(14px,1.4vw,22px)}
 @keyframes rise{0%{transform:translate(0,0) scale(.6);opacity:0}10%{opacity:1;transform:translate(0,-8vh) scale(1.1)}50%{transform:translate(var(--dx),-40vh) scale(1)}100%{transform:translate(calc(var(--dx)*-1),-78vh) scale(.9);opacity:0}}
+
+.tolab{font-weight:700;font-size:13px;margin:6px 0 4px}
+.tochips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.tochips:empty{display:none}
+.tochips button{min-height:34px;padding:4px 10px;font-size:13px;font-weight:600;border-radius:18px;background:transparent;color:var(--ink)}
+.tochips button[aria-pressed=true]{background:var(--hi);color:var(--hiink)}
+#toPeople button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.mwrap{position:relative}
+.msug{position:absolute;left:0;right:0;top:100%;z-index:7;list-style:none;margin:2px 0 0;padding:4px;background:var(--panel);border:2px solid var(--line);border-radius:10px;box-shadow:4px 4px 0 var(--line);max-height:200px;overflow:auto}
+.msug li button{width:100%;justify-content:flex-start;background:transparent;color:var(--ink);border:0;min-height:40px;font-weight:600}
+.msug li button:hover,.msug li button.on{background:var(--hi);color:var(--hiink)}
+.men{background:rgba(230,57,70,.15);color:var(--acc);font-weight:700;border-radius:4px;padding:0 3px}.men.me{background:var(--acc);color:#fff}
+.msgs li.mine{opacity:.85}.msgs li.atme{border-left:4px solid var(--acc);padding-left:8px}
+.mto{font-weight:600;color:var(--mute)}
+.annb.atme{border-color:var(--acc);background:light-dark(#ffe9ea,#3a1d20)}
+.msgs .rpl{font-size:13px;min-height:32px;padding:2px 10px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -355,9 +370,12 @@ body.tv .fl b{font-size:clamp(48px,5vw,90px)}body.tv .fl small{font-size:clamp(1
   <div class="grid">
     <div class="stack" id="leftCol">
       <form class="panel hide" id="annPanel">
-        <h2>Message everyone</h2>
-        <textarea id="annIn" maxlength="140" rows="2" placeholder="Pops up on every phone, e.g. Pizza’s here!" style="min-height:56px"></textarea>
-        <div class="row" style="justify-content:space-between;margin-top:8px"><label class="chk" style="margin:0"><input type="checkbox" id="annTv" checked>Also show on the TV</label><button type="submit">Send</button></div>
+        <h2>Message</h2>
+        <div class="tolab">To</div>
+        <div class="tochips" id="toGroups" role="group" aria-label="Send to"></div>
+        <div class="tochips" id="toPeople" role="group" aria-label="Or pick people"></div>
+        <div class="mwrap"><textarea id="annIn" maxlength="140" rows="2" placeholder="Type a message. Use @ to mention someone." style="min-height:56px" autocomplete="off"></textarea><ul class="msug hide" id="mSug" role="listbox"></ul></div>
+        <div class="row" style="justify-content:space-between;margin-top:8px"><label class="chk" style="margin:0" id="annTvLab"><input type="checkbox" id="annTv" checked>Also show on the TV</label><span class="mute" id="toSum"></span><button type="submit">Send</button></div>
       </form>
       <div class="panel hide" id="coPanel" data-fold="1"><h2>You’re a co-host</h2><p id="coTxt">You can add, delete, reorder, play and skip songs for everyone. Room rules and who gets controls stay with the host.</p></div>
       <div class="panel" id="playerPanel">
@@ -538,7 +556,7 @@ body.tv .fl b{font-size:clamp(48px,5vw,90px)}body.tv .fl small{font-size:clamp(1
       <li><b>Phone mirrored to the TV.</b> This works, but the phone has to stay on this page, and its notifications show on the TV. A laptop is better.</li>
     </ul>
     <h3>2. Run the party from your phone</h3>
-    <ul><li><b>Easiest:</b> on the TV, tap <b>Start on a TV</b>. Nothing to type there. Scan the yellow-bordered host code with your phone and fill in your name and party name on the phone. If nobody scans it within 15 minutes, the room closes.</li><li>The TV start screen shows two QR codes. Scan the one with the yellow border, <b>Host</b>, with your own phone first. It disappears once your phone connects, and each host code only works once. No camera handy? On your phone, type the room code plus HOST (for example ABCDE-HOST) in Join a room. That works until the first host joins. Anyone who scans an old host code or types the HOST code after that joins as a guest, and you get a request to make them a co-host. Need another? Tap <b>📱 Remote</b> on the TV screen. Your phone gets every host control, including TV mode on and off, while the TV just plays.</li><li>Don’t share the host remote code. Guests use the regular invite QR.</li><li>On the remote, and on a co-host’s phone, tap <b>Party</b> for the normal guest view (add, vote, the list) and <b>Host controls</b> or <b>Co-host tools</b> for the rest. A red number on that tab means someone is waiting on you.</li><li><b>Message everyone</b> (Host controls or Co-host tools): type a short note, like “Pizza’s here!”. It pops up on every phone with a buzz, and on the TV if you leave that box ticked. Guests can close it with ✕ and read it again under <b>💬</b>.</li><li><b>Still having a party?</b> After 3 hours with nobody touching KJ Party, the TV bar flashes “Host action needed” and your phone asks you to confirm. If songs are still playing, that’s all: the video isn’t interrupted. Once the playlist stops, or after 4 hours with nobody touching it, the TV also shows a big “Still having a party?” card. If nobody answers within 15 minutes, the next co-host (or the guest who joined first) is asked to take over. If they don’t answer within 15 minutes either, the party ends. The list stays for export until the room closes.</li><li><b>Push back:</b> when an away singer is next, you get a card to push their song back 1 or 2 places. Their songs in the list also have <b>Push back</b> buttons.</li><li><b>Status dots:</b> green is active, amber is away (the guest tapped <b>Here</b> to switch to Away, or their phone has been offline 2+ minutes), grey means they left. If someone leaves with songs still queued, you get a card: <b>Remove all</b>, <b>Keep all</b> or <b>Keep some…</b> to tick the ones to keep.</li><li>Co-hosts don’t get their own code. They join with the normal code, then you tap <b>Make co-host</b> next to their name, or approve their <b>🙋 Ask host</b> request.</li></ul>
+    <ul><li><b>Easiest:</b> on the TV, tap <b>Start on a TV</b>. Nothing to type there. Scan the yellow-bordered host code with your phone and fill in your name and party name on the phone. If nobody scans it within 15 minutes, the room closes.</li><li>The TV start screen shows two QR codes. Scan the one with the yellow border, <b>Host</b>, with your own phone first. It disappears once your phone connects, and each host code only works once. No camera handy? On your phone, type the room code plus HOST (for example ABCDE-HOST) in Join a room. That works until the first host joins. Anyone who scans an old host code or types the HOST code after that joins as a guest, and you get a request to make them a co-host. Need another? Tap <b>📱 Remote</b> on the TV screen. Your phone gets every host control, including TV mode on and off, while the TV just plays.</li><li>Don’t share the host remote code. Guests use the regular invite QR.</li><li>On the remote, and on a co-host’s phone, tap <b>Party</b> for the normal guest view (add, vote, the list) and <b>Host controls</b> or <b>Co-host tools</b> for the rest. A red number on that tab means someone is waiting on you.</li><li><b>💬 Message</b>: pick who it goes to: <b>Everyone</b>, a group (Co-hosts, Next 3 singers, Away, Here now) or tap people’s names. Type <b>@</b> to mention someone; they get a stronger buzz and a highlighted alert, and are added if the message was private. Private messages (🔒) only reach the people picked. Only messages to Everyone can also pop up on the TV. Guests can tap <b>↩ Reply</b> to answer you privately.</li><li><b>Still having a party?</b> After 3 hours with nobody touching KJ Party, the TV bar flashes “Host action needed” and your phone asks you to confirm. If songs are still playing, that’s all: the video isn’t interrupted. Once the playlist stops, or after 4 hours with nobody touching it, the TV also shows a big “Still having a party?” card. If nobody answers within 15 minutes, the next co-host (or the guest who joined first) is asked to take over. If they don’t answer within 15 minutes either, the party ends. The list stays for export until the room closes.</li><li><b>Push back:</b> when an away singer is next, you get a card to push their song back 1 or 2 places. Their songs in the list also have <b>Push back</b> buttons.</li><li><b>Status dots:</b> green is active, amber is away (the guest tapped <b>Here</b> to switch to Away, or their phone has been offline 2+ minutes), grey means they left. If someone leaves with songs still queued, you get a card: <b>Remove all</b>, <b>Keep all</b> or <b>Keep some…</b> to tick the ones to keep.</li><li>Co-hosts don’t get their own code. They join with the normal code, then you tap <b>Make co-host</b> next to their name, or approve their <b>🙋 Ask host</b> request.</li></ul>
     <h3>3. Get the room ready</h3>
     <ul>
       <li>Plug the laptop in and turn off sleep or the screensaver.</li>
@@ -591,6 +609,7 @@ body.tv .fl b{font-size:clamp(48px,5vw,90px)}body.tv .fl small{font-size:clamp(1
   <form method="dialog" class="invclose"><button class="icon" aria-label="Close">✕</button></form>
   <h2 id="msgsTitle">Messages</h2>
   <ol class="list msgs" id="msgsList"></ol>
+  <form class="hide" id="replyForm" style="margin-top:10px"><div class="mute" id="replyTo"></div><div class="row"><input id="replyIn" maxlength="140" placeholder="Write a reply" autocomplete="off"><button type="submit">Send</button></div></form>
 </dialog>
 <div class="tvann hide" id="tvAnn"></div>
 <div class="tvann alivetv hide" id="aliveTv"><small>No activity for 3 hours</small>Still having a party?<div class="mute" id="aliveTvCount" style="font:600 clamp(14px,1.8vw,26px) Inter,sans-serif;color:#f6efe4;margin:10px 0 14px"></div><button type="button" id="aliveTvYes" style="font-size:clamp(16px,2vw,28px);padding:12px 26px;background:#ffd23f;color:#141110;border-color:#ffd23f">Yes, keep going</button></div>
@@ -690,7 +709,7 @@ function closeRoom(why){
   showEnded(why||'Rooms close 48 hours after they start. Start a new one any time.');
 }
 function save(){if(!closed)store.set('encore.room.'+code,state)}
-function broadcast(){state.started=started;state.succ=Object.entries(state.members).filter(([,m])=>m.online).sort((a,b)=>(isCo(b[1])-isCo(a[1]))||((a[1].joinedAt||0)-(b[1].joinedAt||0))).map(([id])=>id);save();const pub=Object.assign({},state,{tv:Object.assign({},tv),warns:Object.fromEntries(Object.entries(warned).filter(([,w])=>w.open).map(([g,w])=>[g,{d:w.d,m:w.m}]))});delete pub.adminKey;const msg={t:'state',s:pub};for(const c of conns.values())if(c.open)try{c.send(msg)}catch{};render()}
+function broadcast(){state.started=started;state.succ=Object.entries(state.members).filter(([,m])=>m.online).sort((a,b)=>(isCo(b[1])-isCo(a[1]))||((a[1].joinedAt||0)-(b[1].joinedAt||0))).map(([id])=>id);save();const pub=Object.assign({},state,{tv:Object.assign({},tv),warns:Object.fromEntries(Object.entries(warned).filter(([,w])=>w.open).map(([g,w])=>[g,{d:w.d,m:w.m}]))});delete pub.adminKey;const M0=pub.msgs||[];for(const [gid,c] of conns)if(c.open)try{c.send({t:'state',s:M0.length?Object.assign({},pub,{msgs:M0.filter(m=>msgFor(m,gid))}):pub})}catch{};render()}
 const okSec=v=>Number.isFinite(v)&&v>=0&&v<36000?Math.floor(v):null;
 function addItem(s,who,vid,title,start,end){const id=ytId(vid||'');if(!id||s.queue.length>=300)return false;const it={id:uid(),vid:id,title:String(title||'').slice(0,140)||'YouTube video '+id,by:who,votes:{}};const a=okSec(start),b=okSec(end);if(a!=null)it.start=a;if(b!=null&&(a==null||b>a))it.end=b;s.queue.push(it);return true}
 const findItem=id=>state.now&&state.now.id===id?state.now:(state.queue.find(q=>q.id===id)||(state.played||[]).find(q=>q.id===id));
@@ -739,7 +758,11 @@ function apply(who,msg){
   else if(msg.t==='status'&&s.members[who]){s.members[who].brb=!!msg.away;ok=true}
   else if(msg.t==='bye'&&s.members[who]){const m=s.members[who];m.left=true;m.online=false;m.leftAt=Date.now();if(s.queue.some(q=>q.by===who)&&!m.keepOk){s.leftAlerts=(s.leftAlerts||[]).filter(x=>x!==who).concat(who)}ok=true}
   else if(msg.t==='takehost'&&s.check&&s.check.stage==='guest'&&s.check.who===who&&s.members[who]){s.members[who].admin=true;s.check=null;s.lastAct=Date.now();setTimeout(()=>toast(s.members[who].name+' took over running the party'),50);ok=true}
-  else if(msg.t==='announce'&&(who===s.hostId||isAdm(s.members[who])||isCo(s.members[who]))){const text=String(msg.text||'').trim().slice(0,140);if(text){s.msgs=(s.msgs||[]).concat({id:uid(),by:who===s.hostId?s.hostName:(s.members[who]?.name||'Host'),text,at:Date.now(),tv:!!msg.tv}).slice(-20)}ok=!!text}
+  else if(msg.t==='announce'){const staffW=who===s.hostId||isAdm(s.members[who])||isCo(s.members[who]),text=String(msg.text||'').trim().slice(0,140),known=id=>id===s.hostId||!!s.members[id];
+    let to=Array.isArray(msg.to)?[...new Set(msg.to.map(String).filter(known))].slice(0,50):null;const men=mentionIds(text).filter(id=>id!==who);
+    if(!staffW){/* guests may only message the host team, e.g. a reply */const team=staffIds();to=(to||[]).filter(id=>team.includes(id));const now=Date.now();if(!to.length||now-(rxLast['m'+who]||0)<3000)return false;rxLast['m'+who]=now}
+    if(to){to=[...new Set(to.concat(men))].filter(id=>id!==who);if(!to.length)to=null}
+    if(text&&(to||staffW)){s.msgs=(s.msgs||[]).concat({id:uid(),from:who,by:who===s.hostId?s.hostName:(s.members[who]?.name||'Host'),text,at:Date.now(),tv:!!msg.tv&&!to,to,men,grp:to?String(msg.grp||'').slice(0,30):''}).slice(-40)}ok=!!text}
   else if(msg.t==='ask'&&who!==s.hostId&&s.members[who]&&!isCo(s.members[who])){s.requests=s.requests||[];if(!s.requests.includes(who)){s.requests.push(who);toast(s.members[who].name+' is asking for controls')}ok=true}
   if(ok&&who!==s.hostId&&(msg.t==='move'||(msg.t==='remove'&&!msg.own)))track(who,msg.t);
   if(ok)s.lastAct=Date.now();
@@ -753,6 +776,11 @@ function control(a){
   if(!ytReady)return;
   if(ytPlayer.getPlayerState()===1)ytPlayer.pauseVideo();else ytPlayer.playVideo();
 }
+/* messages: who can see what */
+const staffIds=()=>[state.hostId,...Object.entries(state.members).filter(([,m])=>isAdm(m)||isCo(m)).map(([id])=>id)];
+const msgFor=(m,id)=>{if(!m.to||m.from===id||m.to.includes(id))return true;const mm=state.members[id];return !!(mm&&isAdm(mm)&&(m.to.includes(state.hostId)||m.from===state.hostId))};
+function mentionIds(text){const t=' '+String(text).toLowerCase();const all=[[state.hostId,state.hostName],...Object.entries(state.members).filter(([,m])=>!m.left).map(([id,m])=>[id,m.name])].filter(([,n])=>n).sort((a,b)=>b[1].length-a[1].length);const out=[];let rest=t;
+  for(const [id,n] of all){const k='@'+n.toLowerCase();if(rest.includes(k)){out.push(id);rest=rest.split(k).join(' ')}}return [...new Set(out)]}
 /* live reactions: ephemeral, never stored */
 const REACTS=['❤️','👏','🎉','🔥','😂','🙌','😍','🤘','🎤','⭐'];const rxLast={};
 function reactIn(who,e){if(!REACTS.includes(e)||state.ended)return false;const now=Date.now();if(now-(rxLast[who]||0)<250)return true;rxLast[who]=now;state.lastAct=now;
@@ -1039,15 +1067,19 @@ function render(){
    {const k=mine?c.stage+(c.soft?'s':'')+c.until:'';if(k&&k!==render.aliveBuzz){try{navigator.vibrate&&navigator.vibrate([400,150,400,150,400])}catch{}}render.aliveBuzz=k;}
    if(mine){$('#aliveTxt').textContent=c.stage==='host'?(c.soft?'Your playlist has played for 3 hours without anyone touching KJ Party. Still there? The TV shows “Host action needed” until you tap.':'Still having a party? Nothing has happened for 3 hours.'):'The host isn’t answering. Want to take over running the party?';$('#aliveYes').textContent=c.stage==='host'?'Yes, keep going':'Take over as host';}
    aliveTick();}
-  {const M=state.msgs||[],seen=store.get('encore.seen.'+code,[]),unread=M.filter(m=>!seen.includes(m.id)),last=unread.at(-1);
+  {const M=(state.msgs||[]).filter(m=>msgFor(m,myId)),seen=store.get('encore.seen.'+code,[]),unread=M.filter(m=>!seen.includes(m.id)&&m.from!==myId),last=unread.at(-1);
+   const atMe=m=>(m.men||[]).includes(myId)||(adm&&!isHost&&(m.men||[]).includes(state.hostId)),toTxt=m=>!m.to?'Everyone':m.grp?m.grp:m.to.map(id=>id===myId||(adm&&!isHost&&id===state.hostId)?'you':nameOf(id)).join(', ');
+   const hl=m=>{let h=esc(m.text);const ns=(m.men||[]).map(id=>[id,id===state.hostId?state.hostName:nameOf(id)]).sort((a,b)=>b[1].length-a[1].length);for(const [id,n] of ns){const re=new RegExp('@'+esc(n).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');h=h.replace(re,x=>`<span class="men${id===myId?' me':''}">${x}</span>`)}return h};
+   if(adm||(!isHost&&isCo(state.members[myId])))msgComposer();
    $('#annPanel').classList.toggle('hide',!(adm||(!isHost&&isCo(state.members[myId])))||over);
-   $('#msgsBtn').classList.toggle('hide',!M.length);$('#msgsBtn').innerHTML='💬'+(unread.length?` <span class="n">${unread.length}</span>`:'');
+   $('#msgsBtn').classList.toggle('hide',!M.length);$('#msgsBtn').innerHTML='💬'+(unread.length?` <span class="n">${unread.some(atMe)?'@':''}${unread.length}</span>`:'');
    $('#annBanner').classList.toggle('hide',!last||isHost&&document.body.classList.contains('tv'));
-   if(last){$('#annWho').textContent='📣 '+last.by+' · '+new Date(last.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});$('#annTxt').textContent=last.text;$('#annBanner').dataset.id=last.id}
-   $('#msgsList').innerHTML=M.slice().reverse().map(m=>`<li><div class="annw">${esc(m.by)} · ${esc(new Date(m.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))}</div>${esc(m.text)}</li>`).join('');
-   const newest=M.at(-1);
+   if(last){$('#annWho').textContent=(atMe(last)?'@ ':'')+(last.to?'🔒 ':'📣 ')+last.by+' → '+toTxt(last)+' · '+new Date(last.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});$('#annTxt').innerHTML=hl(last);$('#annBanner').dataset.id=last.id;$('#annBanner').classList.toggle('atme',atMe(last)||!!last.to)}
+   const canReply=m=>m.from&&m.from!==myId&&(adm||isCo(state.members[myId])||staffIds().includes(m.from));
+   $('#msgsList').innerHTML=M.slice().reverse().map(m=>`<li class="${m.from===myId?'mine':''}${atMe(m)?' atme':''}"><div class="annw">${m.to?'🔒 ':''}${esc(m.from===myId?'You':m.by)} <span class="mto">→ ${esc(toTxt(m))}</span> · ${esc(new Date(m.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))}</div>${hl(m)}${canReply(m)?`<div><button type="button" class="ghost rpl" data-reply="${esc(m.from)}">↩ Reply</button></div>`:''}</li>`).join('');
+   const newest=M.filter(m=>m.from!==myId).at(-1);
    if(newest&&render.lastMsg!==undefined&&render.lastMsg!==newest.id){
-     if(!isHost){toast('📣 '+newest.by+': '+newest.text);try{navigator.vibrate&&navigator.vibrate([150,80,150])}catch{}}
+     if(!(isHost&&!newest.to&&!atMe(newest))){const strong=atMe(newest)||!!newest.to;toast((strong?(atMe(newest)?'@ ':'🔒 '):'📣 ')+newest.by+': '+newest.text);try{navigator.vibrate&&navigator.vibrate(strong?[300,100,300,100,300]:[150,80,150])}catch{}}
      if(isHost&&newest.tv){$('#tvAnn').innerHTML=`<small>📣 ${esc(newest.by)}</small>${esc(newest.text)}`;$('#tvAnn').classList.remove('hide');clearTimeout(render.tvAnnT);render.tvAnnT=setTimeout(()=>$('#tvAnn').classList.add('hide'),12000)}}
    render.lastMsg=newest?newest.id:null;}
   {const I=(state.ideas||[]);$('#ideasPanel').classList.toggle('hide',!I.length||over);$('#ideasClear').classList.toggle('hide',!I.length);
@@ -1136,9 +1168,37 @@ function setupTimer(){
 {const P=window.KJ_PACKS||{},tot=new Set(Object.values(P).join('\n').split('\n')).size;$('#packSel').innerHTML=`<option value="__all">Random mix (all ${tot} songs)</option>`+Object.keys(P).map(k=>`<option value="${esc(k)}">${esc(k)} (${P[k].split('\n').length})</option>`).join('')}
 $('#ideaN').onclick=e=>{const b=e.target.closest('button');if(!b)return;hostAct({t:'ideas',pack:$('#packSel').value,n:+b.dataset.n});toast('Song ideas are on everyone’s phone');if(ptab==='host'&&innerWidth<=860){}};
 $('#ideasClear').onclick=()=>hostAct({t:'ideas',n:0});
-$('#annPanel').onsubmit=e=>{e.preventDefault();const t=$('#annIn').value.trim();if(!t)return;send({t:'announce',text:t,tv:$('#annTv').checked});$('#annIn').value='';toast('Message sent to everyone')};
+let toSel={g:'all',ids:[]};
+const GROUPS=[['all','📣 Everyone'],['team','⭐ Co-hosts'],['next','🎤 Next 3 singers'],['away','🟠 Away'],['here','🟢 Here now']];
+function groupIds(g){const live=Object.entries(state.members).filter(([,m])=>!m.left);if(g==='team')return staffIds();if(g==='next')return [...new Set(state.queue.slice(0,3).map(q=>q.by))];if(g==='away')return live.filter(([id])=>statusOf(id)==='away').map(([id])=>id);if(g==='here')return live.filter(([id])=>statusOf(id)==='on').map(([id])=>id);return null}
+function msgComposer(){const people=[[state.hostId,state.hostName+' (host)'],...Object.entries(state.members).filter(([,m])=>!m.left).map(([id,m])=>[id,m.name])].filter(([id])=>id!==myId&&!(isAdm(state.members[myId])&&id===state.hostId));
+  toSel.ids=toSel.ids.filter(id=>people.some(([p])=>p===id));if(!toSel.ids.length&&!toSel.g)toSel.g='all';
+  const gh=GROUPS.map(([k,l])=>`<button type="button" data-g="${k}" aria-pressed="${toSel.g===k}">${l}</button>`).join(''),ph=people.map(([id,n])=>`<button type="button" data-id="${esc(id)}" aria-pressed="${toSel.ids.includes(id)}">${sdot(id)}${esc(n)}</button>`).join('');
+  if($('#toGroups').innerHTML!==gh)$('#toGroups').innerHTML=gh;if($('#toPeople').innerHTML!==ph)$('#toPeople').innerHTML=ph;
+  const tgt=toSel.g?groupIds(toSel.g):toSel.ids,priv=!!tgt;$('#annTvLab').classList.toggle('hide',priv);
+  $('#toSum').textContent=priv?(tgt.filter(id=>id!==myId).length?'🔒 Only '+tgt.filter(id=>id!==myId).length+(tgt.length===1?' person':' people')+' will see it':'Nobody in that group right now'):'';}
+$('#toGroups').onclick=e=>{const b=e.target.closest('button[data-g]');if(!b)return;toSel={g:b.dataset.g,ids:[]};render()};
+$('#toPeople').onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;const id=b.dataset.id,i=toSel.ids.indexOf(id);if(i>-1)toSel.ids.splice(i,1);else toSel.ids.push(id);toSel.g=toSel.ids.length?'':'all';render()};
+$('#annPanel').onsubmit=e=>{e.preventDefault();const t=$('#annIn').value.trim();if(!t)return;const g=toSel.g,tgt=g?groupIds(g):toSel.ids.slice();
+  if(tgt&&!tgt.filter(id=>id!==myId).length&&!mentionIds(t).length)return toast('Nobody in that group right now');
+  const label=g?(GROUPS.find(x=>x[0]===g)||['',''])[1].replace(/^\S+\s/,''):'';send({t:'announce',text:t,tv:!tgt&&$('#annTv').checked,to:tgt,grp:label});$('#annIn').value='';$('#mSug').classList.add('hide');
+  const men=mentionIds(t).length;toast(tgt?'Sent privately'+(men?' · '+men+' mentioned':''):'Sent to everyone'+(men?' · '+men+' mentioned':''))};
+/* @mention autocomplete */
+let sugI=0;
+function sugState(){const ta=$('#annIn'),v=ta.value.slice(0,ta.selectionStart),m=v.match(/(^|\s)@([^@\n]{0,12})$/);return m?{q:m[2].toLowerCase(),at:v.length-m[2].length-1}:null}
+function showSug(){const st=sugState(),box=$('#mSug');if(!st||!state){box.classList.add('hide');return}
+  const all=[[state.hostId,state.hostName],...Object.entries(state.members).filter(([,m])=>!m.left).map(([id,m])=>[id,m.name])].filter(([id,n])=>id!==myId&&n&&n.toLowerCase().startsWith(st.q)).slice(0,6);
+  if(!all.length){box.classList.add('hide');return}sugI=Math.min(sugI,all.length-1);box.innerHTML=all.map(([id,n],i)=>`<li><button type="button" class="${i===sugI?'on':''}" data-n="${esc(n)}">${sdot(id)}@${esc(n)}</button></li>`).join('');box.classList.remove('hide')}
+function pickSug(n){const ta=$('#annIn'),st=sugState();if(!st)return;const before=ta.value.slice(0,st.at),after=ta.value.slice(ta.selectionStart);ta.value=before+'@'+n+' '+after;const c=(before+'@'+n+' ').length;ta.setSelectionRange(c,c);ta.focus();$('#mSug').classList.add('hide')}
+$('#annIn').addEventListener('input',()=>{sugI=0;showSug()});
+$('#annIn').addEventListener('keydown',e=>{const box=$('#mSug');if(box.classList.contains('hide'))return;const n=box.querySelectorAll('button').length;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sugI=(sugI+(e.key==='ArrowDown'?1:n-1))%n;showSug()}else if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();box.querySelectorAll('button')[sugI]?.click()}else if(e.key==='Escape')box.classList.add('hide')});
+$('#mSug').addEventListener('mousedown',e=>e.preventDefault());
+$('#mSug').onclick=e=>{const b=e.target.closest('button[data-n]');if(b)pickSug(b.dataset.n)};
+/* replies from the Messages list */
+$('#msgsList').onclick=e=>{const b=e.target.closest('[data-reply]');if(!b)return;$('#replyForm').dataset.to=b.dataset.reply;$('#replyTo').textContent='🔒 Reply to '+(b.dataset.reply===state.hostId?state.hostName:nameOf(b.dataset.reply))+' only';$('#replyForm').classList.remove('hide');$('#replyIn').focus()};
+$('#replyForm').onsubmit=e=>{e.preventDefault();const t=$('#replyIn').value.trim(),to=$('#replyForm').dataset.to;if(!t||!to)return;send({t:'announce',text:t,to:[to]});$('#replyIn').value='';$('#replyForm').classList.add('hide');toast('Reply sent')};
 const markSeen=ids=>{const k='encore.seen.'+code,s0=store.get(k,[]);store.set(k,[...new Set(s0.concat(ids))].slice(-40));render()};
-$('#annX').onclick=()=>markSeen((state.msgs||[]).map(m=>m.id));
+$('#annX').onclick=()=>markSeen((state.msgs||[]).map(m=>m.id));$('#annBanner').addEventListener('click',e=>{if(e.target.closest('#annX'))return;$('#msgsBtn').click()});
 $('#msgsBtn').onclick=()=>{markSeen((state.msgs||[]).map(m=>m.id));try{$('#msgsDlg').showModal()}catch{$('#msgsDlg').setAttribute('open','')}};
 function aliveTick(){const c=state&&state.check;if(!c)return;if(c.soft){$('#aliveCount').textContent='Songs keep playing. If nobody taps by the 4-hour mark, or the playlist ends, the TV asks everyone.';return}const left=Math.max(0,c.until-Date.now()),mm=Math.floor(left/60e3)+':'+String(Math.floor(left/1e3)%60).padStart(2,'0');
   const nxt=c.stage==='host'?'Otherwise a guest is asked to take over in ':'Otherwise the party ends in ';$('#aliveCount').textContent=nxt+mm+'.';$('#aliveTvCount').textContent=(c.stage==='host'?'Tap below or answer on your phone. ':'')+nxt+mm;}
