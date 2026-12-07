@@ -338,10 +338,33 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
 #playerPanel{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}#playerPanel .stage{flex:1 1 100%}
 #nowInfo{flex:1 1 0;min-width:0}#nowInfo .now{font-size:15px}.ctl{margin-top:0!important;flex:none;gap:6px}.ctl button{min-height:40px;padding:6px 12px;font-size:14px}
 #rxPad{flex:1 1 100%}
-.panel h2,#io summary{font-size:18px!important;margin-bottom:6px}#nowInfo.idle0 #nowPlain{display:none}#nowInfo.idle0{flex:0 0 0}#nowInfo.idle0~.ctl{flex:1 1 100%}.ctl button{flex:1}.grid{gap:10px!important}#nowInfo .now{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ptabs button{font-size:12px!important}#addForm p.mute{font-size:13px}.trimadd{margin-top:6px}
+.panel h2,#io summary{font-size:18px!important;margin-bottom:6px}#nowInfo.idle0:has(~.ctl:not(.hide)) #nowPlain{display:none}#nowInfo.idle0:has(~.ctl:not(.hide)){flex:0 0 0}#nowInfo.idle0~.ctl{flex:1 1 100%}.ctl button{flex:1}.grid{gap:10px!important}#nowInfo .now{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ptabs button{font-size:12px!important}#addForm p.mute{font-size:13px}.trimadd{margin-top:6px}
 .lhead .tabs{width:auto;margin:0}.lhead{flex-wrap:nowrap}.lhead .tabs button{min-height:32px;padding:3px 10px;font-size:13px}
 .sortrow{margin-top:6px}.sortrow select,.sortrow .chk{min-height:36px}
 }
+/* setting rows (Amy 2026-12-07: smarter, compact controls) */
+.set{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:5px 0;border-bottom:1px dashed rgba(0,0,0,.12)}
+.set .sl{font-weight:700;font-size:14px;flex:0 1 auto;min-width:0;white-space:nowrap}
+.set .seg{gap:3px;flex-wrap:nowrap;flex:none}
+.set .seg button{min-height:32px;padding:4px 6px;font-size:13px;border-radius:8px;min-width:30px}
+.mute.sm{font-size:12px;margin:6px 0 2px;line-height:1.35}
+.seg.corners{display:grid;grid-template-columns:repeat(3,auto);gap:3px}.seg.corners button{min-height:26px;padding:2px 8px;font-size:15px}.seg.corners [data-v=off]{grid-row:span 2;font-size:12px}
+.seg.bin button{display:none;gap:6px;background:#eee;color:#555;border:2px solid #9a9a9a}.seg.bin button[aria-pressed=true]{display:inline-flex}
+.seg.bin button .tdot{width:10px;height:10px;border-radius:50%;background:#9a9a9a;display:inline-block}
+.seg.bin button[data-v=on][aria-pressed=true]{background:#e3f7e8!important;color:#145c28!important;border-color:#2bb24c!important;box-shadow:inset 0 2px 4px rgba(0,0,0,.25)}.seg.bin button[data-v=on] .tdot{background:#2bb24c;box-shadow:0 0 6px #2bb24c}
+#settings .sect>summary{padding:6px 0}#settings .sect{margin:0}
+#tvRemoteRow .row{justify-content:space-between}
+@media(max-width:700px){#remoteBadge{padding:4px 8px;font-size:16px}}
+.qmsg{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin:6px 0 2px;padding-bottom:2px}.qmsg::-webkit-scrollbar{display:none}.qmsg button{flex:none;min-height:30px;padding:3px 10px;font-size:13px;border-radius:20px;background:var(--panel);color:var(--ink);font-weight:600}
+.msend{justify-content:space-between;margin-top:6px;flex-wrap:nowrap;gap:6px}.msend #toSum{flex:1;min-width:0;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tvchip{margin:0;border:2px solid #9a9a9a;border-radius:20px;padding:3px 10px;font-size:13px;color:#555;background:#eee;min-height:34px;white-space:nowrap}.tvchip:has(input:checked){border-color:#2bb24c;background:#e3f7e8;color:#145c28}.tvchip input{accent-color:#2bb24c;width:16px;height:16px}
+#annPanel .tochips{gap:5px}#annPanel .tochips button{min-height:32px;padding:3px 10px;font-size:13px}
+/* every on/off checkbox is a switch: green on, grey off */
+.chk input[type=checkbox]{appearance:none;-webkit-appearance:none;width:34px;height:20px;min-height:0;border-radius:20px;background:#bdbdbd;border:2px solid #9a9a9a;position:relative;flex:none;margin:0 6px 0 0;cursor:pointer;transition:background .15s;padding:0}
+.chk input[type=checkbox]::after{content:"";position:absolute;top:1px;left:1px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .15s}
+.chk input[type=checkbox]:checked{background:#2bb24c;border-color:#1d7a34}.chk input[type=checkbox]:checked::after{left:15px}
+.chk input[type=checkbox]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tvchip input[type=checkbox]{width:30px;height:18px}.tvchip input[type=checkbox]::after{width:12px;height:12px}.tvchip input[type=checkbox]:checked::after{left:13px}
 </style>
 </head>
 <body>
@@ -400,7 +423,7 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
     <div class="row">
       <span class="status"><span class="dot" id="dot"></span><span id="statusTxt">Connecting…</span></span>
       <button class="ghost hide" id="remoteBtn" title="Host remote: control the party from your phone"aria-label="Remote">📱<span class="bl"> Remote</span></button>
-      <span class="cobadge hide" id="remoteBadge">📱 Host remote</span>
+      <span class="cobadge hide" id="remoteBadge" title="Host remote">📱<span class="bl"> Host remote</span></span>
       <button class="ghost" id="copyLink" title="Invite link and QR code"aria-label="Invite">🔗<span class="bl"> Invite</span></button>
       <button class="hide" id="tvBtn" title="Full-screen Karaoke Screen/TV"aria-label="Karaoke Screen/TV">📺<span class="bl"> Karaoke Screen/TV</span></button>
       <button class="ghost hide" id="endBtn" title="End the party"aria-label="End party">⏹<span class="bl"> End</span></button>
@@ -431,7 +454,8 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
         <div class="tochips" id="toGroups" role="group" aria-label="Send to"></div>
         <div class="tochips" id="toPeople" role="group" aria-label="Or pick people"></div>
         <div class="mwrap"><textarea id="annIn" maxlength="140" rows="2" placeholder="Type a message. Use @ to mention someone." style="min-height:56px" autocomplete="off"></textarea><ul class="msug hide" id="mSug" role="listbox"></ul></div>
-        <div class="row" style="justify-content:space-between;margin-top:8px"><label class="chk" style="margin:0" id="annTvLab"><input type="checkbox" id="annTv" checked>Also show on the Karaoke Screen/TV</label><span class="mute" id="toSum"></span><button type="submit">Send</button></div>
+        <div class="qmsg" id="qMsg" aria-label="Quick messages"><button type="button">🎤 Next singer, get ready!</button><button type="button">⏸️ 5-minute break</button><button type="button">🍕 Food’s here!</button><button type="button">🔊 Last few songs!</button><button type="button">👏 Thanks for coming!</button></div>
+        <div class="row msend"><label class="chk tvchip" id="annTvLab" title="Also show on the Karaoke Screen/TV"><input type="checkbox" id="annTv" checked>📺 Show on TV</label><span class="mute" id="toSum"></span><button type="submit">Send</button></div>
       </form>
       <div class="panel hide" id="coPanel" data-fold="1"><h2>You’re a co-host</h2><p id="coTxt">You can add, delete, reorder, play and skip songs for everyone. Room rules and who gets controls stay with the host.</p></div>
       <div class="panel" id="playerPanel">
@@ -459,41 +483,27 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
       <div class="panel hide" id="settings">
         <div class="hide" id="tvRemoteRow"><div class="row" style="margin:0 0 6px"><b>Karaoke Screen/TV mode</b><button type="button" class="tog" id="tvTog" aria-pressed="false"><span class="tdot"></span><span id="tvTogTxt">Off</span></button></div></div>
         <details class="sect" id="ideasCtl"><summary>Song ideas for guests</summary>
-          <p class="mute" style="margin:0">Show a random handful of karaoke favorites on everyone’s phone.</p>
-          <label for="packSel">Pack</label><select id="packSel"></select>
-          <div class="row" style="margin:10px 0 6px"><span class="mute">How many:</span><span class="seg" id="ideaN"><button type="button" data-n="1">1</button><button type="button" data-n="5">5</button><button type="button" data-n="10">10</button><button type="button" data-n="20">20</button></span></div>
-          <div class="row"><button type="button" class="ghost hide" id="ideasClear">Clear song ideas</button></div>
+          <p class="mute sm">Random karaoke favorites on every phone. Pick a pack, then how many.</p>
+          <div class="set"><select id="packSel" aria-label="Pack" style="flex:1;min-width:0"></select><span class="seg" id="ideaN"><button type="button" data-n="1">1</button><button type="button" data-n="5">5</button><button type="button" data-n="10">10</button><button type="button" data-n="20">20</button></span><button type="button" class="ghost hide" id="ideasClear" aria-label="Clear song ideas">✕</button></div>
         </details>
         <details class="sect" id="rulesBox" open><summary>Room rules</summary>
-        <label>Who can add songs</label>
-        <div class="seg" data-key="add"><button data-v="all">Everyone</button><button data-v="chosen">People I pick</button></div>
-        <label>Who can delete and reorder</label>
-        <div class="seg" data-key="edit"><button data-v="all">Everyone</button><button data-v="chosen">People I pick</button><button data-v="host">Only me</button></div>
-        <label>Who can play, pause and skip from their phone</label>
-        <div class="seg" data-key="ctl"><button data-v="all">Everyone</button><button data-v="chosen">People I pick</button><button data-v="host">Only me</button></div>
-        <label>Skip the start of every song</label>
-        <div class="seg" data-key="skip"><button data-v="0">Off</button><button data-v="10">10 sec</button><button data-v="20">20 sec</button><button data-v="30">30 sec</button></div>
-        <label>Pause the playlist if nobody has touched KJ Party for</label>
-        <div class="seg" data-key="idle"><button data-v="30">30 min</button><button data-v="60">1 hour</button><button data-v="120">2 hours</button><button data-v="0">Never</button></div>
-        <p class="mute" id="idleTxt"></p>
-        <p class="mute">Start skip applies when a song has no start time of its own. Guests can always remove their own songs and set start and end times on them. <span id="expiresTxt"></span></p>
+        <div class="set"><span class="sl">➕ Add songs</span><div class="seg" data-key="add"><button data-v="all">All</button><button data-v="chosen">Picked</button></div></div>
+        <div class="set"><span class="sl">✂️ Delete &amp; move</span><div class="seg" data-key="edit"><button data-v="all">All</button><button data-v="chosen">Picked</button><button data-v="host">Me</button></div></div>
+        <div class="set"><span class="sl">⏯️ Play &amp; skip</span><div class="seg" data-key="ctl"><button data-v="all">All</button><button data-v="chosen">Picked</button><button data-v="host">Me</button></div></div>
+        <div class="set"><span class="sl">⏩ Skip intros</span><div class="seg" data-key="skip"><button data-v="0">Off</button><button data-v="10">10s</button><button data-v="20">20s</button><button data-v="30">30s</button></div></div>
+        <div class="set"><span class="sl">💤 Auto-pause</span><div class="seg" data-key="idle"><button data-v="30">30m</button><button data-v="60">1h</button><button data-v="120">2h</button><button data-v="0">Never</button></div></div>
+        <p class="mute sm hide" id="idleTxt"></p>
+        <p class="mute sm"><b>Picked</b> = people you choose in 👤 People. Auto-pause waits for no taps from anyone. <span id="expiresTxt"></span></p>
         </details>
-        <details class="sect" id="tvLayout"><summary>Karaoke Screen/TV layout</summary><p class="mute" style="margin:4px 0 0">Where the join QR sits on the Karaoke Screen/TV, how big it is, and the song bar.</p>
-        <label>QR code corner</label>
-        <div class="seg" data-tv="qr"><button data-v="tl">Top left</button><button data-v="tr">Top right</button><button data-v="bl">Bottom left</button><button data-v="br">Bottom right</button><button data-v="off">Hide</button></div>
-        <label>QR code size</label>
-        <div class="seg" data-tv="qs"><button data-v="s">Small</button><button data-v="m">Medium</button><button data-v="l">Large</button></div>
-        <label>Show the QR at full strength for the first</label>
-        <div class="seg" data-tv="qa"><button data-v="0">Off</button><button data-v="10">10 sec</button><button data-v="20">20 sec</button><button data-v="30">30 sec</button><button data-v="60">1 min</button></div>
-        <label>…and the last</label>
-        <div class="seg" data-tv="qz"><button data-v="0">Off</button><button data-v="10">10 sec</button><button data-v="20">20 sec</button><button data-v="30">30 sec</button></div>
-        <label>The rest of the song, the QR is</label>
-        <div class="seg" data-tv="qo"><button data-v="100">Full</button><button data-v="70">70%</button><button data-v="50">50%</button><button data-v="30">30%</button><button data-v="15">15%</button><button data-v="0">Hidden</button></div>
-        <p class="mute">Between songs it's always full. Below about 90% it's hard to scan, so the faded look is a reminder, and people scan during the full-strength moments. Medium scans from about 2 to 3 metres on a 55-inch TV. In Karaoke Screen/TV mode, press Q to switch between Small, Medium and Large.</p>
-        <label>Song list bar</label>
-        <div class="seg" data-tv="bar"><button data-v="top">Top</button><button data-v="bottom">Bottom</button><button data-v="off">Hide</button></div>
-        <label>"Up next" card between songs (5 seconds)</label>
-        <div class="seg" data-tv="card"><button data-v="on">On</button><button data-v="off">Off</button></div>
+        <details class="sect" id="tvLayout"><summary>Karaoke Screen/TV layout</summary>
+        <div class="set"><span class="sl">🔳 QR corner</span><div class="seg corners" data-tv="qr"><button data-v="tl" aria-label="Top left">↖</button><button data-v="tr" aria-label="Top right">↗</button><button data-v="off" aria-label="Hide">Hide</button><button data-v="bl" aria-label="Bottom left">↙</button><button data-v="br" aria-label="Bottom right">↘</button></div></div>
+        <div class="set"><span class="sl">📏 QR size</span><div class="seg" data-tv="qs"><button data-v="s">S</button><button data-v="m">M</button><button data-v="l">L</button></div></div>
+        <div class="set"><span class="sl">☀️ Bright first</span><div class="seg" data-tv="qa"><button data-v="0">Off</button><button data-v="10">10s</button><button data-v="20">20s</button><button data-v="30">30s</button><button data-v="60">1m</button></div></div>
+        <div class="set"><span class="sl">☀️ Bright last</span><div class="seg" data-tv="qz"><button data-v="0">Off</button><button data-v="10">10s</button><button data-v="20">20s</button><button data-v="30">30s</button></div></div>
+        <div class="set"><span class="sl">🌗 Then fade to</span><div class="seg" data-tv="qo"><button data-v="100">Full</button><button data-v="70">70</button><button data-v="50">50</button><button data-v="30">30</button><button data-v="15">15</button><button data-v="0">Off</button></div></div>
+        <p class="mute sm">Between songs the QR is always bright. Faded QRs (under 90%) are hard to scan. M scans from 2–3 m on a 55" TV. Key Q changes size.</p>
+        <div class="set"><span class="sl">📜 Song bar</span><div class="seg" data-tv="bar"><button data-v="top" aria-label="Top">⬆ Top</button><button data-v="bottom" aria-label="Bottom">⬇ Bottom</button><button data-v="off">Hide</button></div></div>
+        <div class="set"><span class="sl">🃏 "Up next" card</span><div class="seg bin" data-tv="card"><button data-v="on"><span class="tdot"></span>On</button><button data-v="off"><span class="tdot"></span>Off</button></div></div>
         </details>
       </div>
     </div>
@@ -1097,7 +1107,7 @@ function render(){
   $('#offlineBanner').classList.toggle('hide',isHost||!offline);
   $('#endBtn').classList.toggle('hide',!adm||over);$('#remoteBtn').classList.toggle('hide',!isHost);$('#tvRemoteRow').classList.toggle('hide',isHost||!adm);$('#tvTog').setAttribute('aria-pressed',!!state.tvOn);$('#tvTogTxt').textContent=state.tvOn?'On':'Off';$('#remoteBadge').classList.toggle('hide',isHost||!adm);
   $('#addForm').classList.toggle('hide',over);$('#playerPanel').classList.toggle('hide',over);
-  if(adm){const idle=+state.rules.idle||0;$('#idleTxt').textContent=idle?'Checked when each song ends. Any tap on this screen, or anything a guest does (add, vote, join), counts as activity.':'The playlist will keep playing until the queue runs out.'}
+  if(adm){const idle=+state.rules.idle||0;$('#idleTxt').textContent=idle?'':''}
   const mayCtl=can(state,myId,'ctl')&&!over;
   $('#ctl').classList.toggle('hide',!mayCtl);
   $('#playBtn').disabled=!!state.setup;$('#playBtn').textContent=state.setup?'Waiting for host':state.away?'Keep playing':!(isHost?started:state.started)?'Start the show':!now?(state.queue.length?'Play next song':'Start the show'):(state.paused?'Play':'Pause');
@@ -1285,6 +1295,8 @@ $('#aliveTvYes').onclick=()=>hostAct({t:'alive'});
 window.addEventListener('hashchange',()=>{if(!$('#home').classList.contains('hide')){const m=location.hash.match(/^#room-([A-Z0-9]+)$/);if(m){jtab('guest');$('#joinCode').value=m[1];$('#joinName').focus()}}});
 $('#brbBtn').onclick=()=>{const me=state.members[myId];const away=!(me&&me.brb);send({t:'status',away});toast(away?'You’re marked Away. Your songs stay in the queue.':'Welcome back!')};
 $('#ptabs').onclick=e=>{const b=e.target.closest('button[data-p]');if(!b)return;ptab=b.dataset.p;render();window.scrollTo({top:$('#ptabs').offsetTop-8,behavior:'smooth'})};
+$('#qMsg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=$('#annIn');t.value=b.textContent;t.focus();t.dispatchEvent(new Event('input'))};
+$('#url').addEventListener('paste',()=>setTimeout(()=>{const v=$('#url').value.trim();if(/youtu\.?be/i.test(v)&&!document.querySelector('.trimadd').open&&$('#dup').classList.contains('hide'))$('#addForm').requestSubmit()},0));
 $('#tvTog').onclick=()=>hostAct({t:'tvmode',on:!(state&&state.tvOn)});
 $('#endedHome').onclick=()=>{location.hash='';location.reload()};
 $('#leave').onclick=()=>{
@@ -1367,7 +1379,7 @@ $('#queue').addEventListener('dragend',e=>e.target.closest('li')?.classList.remo
 $('#queue').addEventListener('dragover',e=>e.preventDefault());
 $('#queue').addEventListener('drop',e=>{e.preventDefault();const li=e.target.closest('li[data-id]');if(!li||!dragId)return;send({t:'move',id:dragId,to:state.queue.findIndex(q=>q.id===li.dataset.id)});dragId=null});
 document.querySelectorAll('.seg[data-key]').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;hostAct({t:'rule',k:g.dataset.key,v:b.dataset.v})});
-document.querySelectorAll('.seg[data-tv]').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;hostAct({t:'tvset',k:g.dataset.tv,v:b.dataset.v})});
+document.querySelectorAll('.seg[data-tv]').forEach(g=>g.onclick=e=>{let b=e.target.closest('button');if(!b)return;if(g.classList.contains('bin')&&b.getAttribute('aria-pressed')==='true')b=[...g.querySelectorAll('button')].find(x=>x!==b);hostAct({t:'tvset',k:g.dataset.tv,v:b.dataset.v})});
 applyTV();
 if(innerWidth<=860)$('#rulesBox').open=false;
 {const F=store.get('encore.fold',{});document.querySelectorAll('[data-fold]').forEach(p=>{const h=p.querySelector(':scope>h2');if(!h)return;h.classList.add('foldh');h.setAttribute('role','button');h.tabIndex=0;const on=p.id in F?F[p.id]:p.dataset.fold==='1'&&innerWidth<=860;p.classList.toggle('folded',on);h.setAttribute('aria-expanded',!on);const t=e=>{if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const f=!p.classList.contains('folded');p.classList.toggle('folded',f);h.setAttribute('aria-expanded',!f);const G=store.get('encore.fold',{});G[p.id]=f;store.set('encore.fold',G)};h.addEventListener('click',t);h.addEventListener('keydown',t)})}
