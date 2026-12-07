@@ -98,6 +98,12 @@ dialog#invite::backdrop{background:rgba(20,17,16,.6)}
 .invclose{position:absolute;top:8px;right:8px;margin:0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;max-width:90vw;z-index:9;transition:opacity .3s}
 .stack{display:grid;gap:24px}
+.ptabs{display:flex;margin:0 0 20px}.ptabs button{flex:1 1 0;font-size:17px;min-height:50px}
+.ptabs .n{background:var(--acc);color:#fff;border-radius:20px;padding:0 8px;font-size:13px;margin-left:6px}
+body[data-ptab=party] #tally,body[data-ptab=party] #settings,body[data-ptab=party] #hostAlerts,body[data-ptab=party] #coPanel{display:none!important}
+body[data-ptab=host] #addForm,body[data-ptab=host] #listPanel,body[data-ptab=host] #io,body[data-ptab=host] #upnext{display:none!important}
+body[data-ptab=host].guest #playerPanel{order:-1}
+body.tv #ptabs{display:none!important}
 .ended{text-align:center;padding:40px 20px}
 /* guest on phone: add box first, compact */
 @media(max-width:860px){body.guest #addForm{order:-1}}
@@ -218,7 +224,6 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
 <section id="room" class="hide">
   <div class="upnext hide" id="upnext" role="status"></div>
   <div class="alert hide" id="awayGuest"><p>The playlist paused because nobody has used KJ Party for a while. Still here?</p><button id="hereBtn">We’re still here, keep playing</button></div>
-  <div id="hostAlerts" aria-live="polite"></div>
   <div class="alert over hide" id="overBanner"><p id="overTxt"></p><div class="row"><button type="button" id="overExport">Export the list</button><button type="button" class="ghost hide" id="reopenBtn">Reopen the party</button></div></div>
   <div class="alert hide" id="offlineBanner"><p>The host is offline, so you’re looking at the copy saved on this phone. You can still view, sort and export the list.</p></div>
   <div class="tvbar" id="tvBar"><span class="pname tvp hide" id="tvPName"></span><span class="code" id="tvCode"></span><span class="lbl">Now</span><span class="tvnow" id="tvNow">Nothing yet</span><span class="lbl">Up next</span><ol id="tvNext"></ol><span class="tvalert hide" id="tvAlert"></span></div>
@@ -241,8 +246,11 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
     </div>
   </div>
 
+  <div class="seg ptabs hide" id="ptabs" role="tablist" aria-label="View"><button type="button" role="tab" data-p="party">Party</button><button type="button" role="tab" data-p="host" id="ptabHost">Host controls</button></div>
+  <div id="hostAlerts" aria-live="polite"></div>
   <div class="grid">
     <div class="stack" id="leftCol">
+      <div class="panel hide" id="coPanel"><h2>You’re a co-host</h2><p id="coTxt">You can add, delete, reorder, play and skip songs for everyone. Room rules and who gets controls stay with the host.</p></div>
       <div class="panel" id="playerPanel">
         <div class="stage" id="stage"><div id="player"></div><div class="ncard hide" id="ncard"><div class="ncl">Up next</div><div class="ncname" id="ncName"></div><div class="nct" id="ncTitle"></div><div class="ncc" id="ncCount"></div></div><div class="ncard hide" id="awayCard"><div class="ncl">Paused</div><div class="ncname" style="font-size:clamp(36px,6vw,90px)">Still singing?</div><div class="nct" id="awayTxt" style="font-size:clamp(15px,1.8vw,28px)"></div><button id="awayBtn" style="margin-top:14px;font-size:20px;padding:14px 26px;background:#ffd23f;color:#141110;border-color:#ffd23f">Keep the party going</button></div><div class="tvqr" id="tvQr"><div class="qr hide" id="qrBig"></div><div class="tvqrcode">Scan to join<br><span id="tvQrCode"></span></div></div><div class="idle" id="idle"><div><div class="qr hide" id="qrIdle" style="width:min(36vh,220px);margin:0 auto 14px"></div><h3 id="idleTitle">Queue is empty</h3><p style="color:#bbb">Scan the code or go to this page and join room <strong id="idleCode"></strong>.</p></div></div></div>
         <div id="nowInfo">
@@ -314,7 +322,7 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
         <div class="dup hide" id="dup"><p id="dupTxt"></p><div class="row"><button type="button" id="dupYes">Add anyway</button><button type="button" class="ghost" id="dupNo">Cancel</button></div></div>
         <p class="mute hide" id="noAdd">The host hasn't given you permission to add songs yet.</p>
       </form>
-      <div class="panel">
+      <div class="panel" id="listPanel">
         <div class="row" style="justify-content:space-between"><h2 id="listTitle">Up next</h2><span class="mute" id="count"></span></div>
         <div class="seg tabs" id="tabs" role="tablist"><button data-v="next">Up next</button><button data-v="sung">Sung</button><button data-v="all">All</button></div>
         <div class="row sortrow">
@@ -409,7 +417,7 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
       <li><b>Phone mirrored to the TV.</b> This works, but the phone has to stay on this page, and its notifications show on the TV. A laptop is better.</li>
     </ul>
     <h3>2. Run the party from your phone</h3>
-    <ul><li>On the TV screen, before TV mode, tap <b>Host remote (phone)</b> and scan that QR with your own phone. Your phone gets every host control, including TV mode on and off, while the TV just plays.</li><li>Don’t share the host remote code. Guests use the regular invite QR.</li></ul>
+    <ul><li>On the TV screen, before TV mode, tap <b>Host remote (phone)</b> and scan that QR with your own phone. Your phone gets every host control, including TV mode on and off, while the TV just plays.</li><li>Don’t share the host remote code. Guests use the regular invite QR.</li><li>On the remote, and on a co-host’s phone, tap <b>Party</b> for the normal guest view (add, vote, the list) and <b>Host controls</b> or <b>Co-host tools</b> for the rest. A red number on that tab means someone is waiting on you.</li><li>Co-hosts don’t get their own code. They join with the normal code, then you tap <b>Make co-host</b> next to their name, or approve their <b>Ask for controls</b> request.</li></ul>
     <h3>3. Get the room ready</h3>
     <ul>
       <li>Plug the laptop in and turn off sleep or the screensaver.</li>
@@ -468,7 +476,7 @@ try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&
 
 const tv=Object.assign({qr:'tr',bar:'top',card:'on',qs:'m',qa:'20',qz:'10',qo:'30'},store.get('encore.tv',{}));
 function applyTV(){const c=document.body.classList;['tl','tr','bl','br','off'].forEach(k=>c.remove('qr-'+k));['top','bottom','off'].forEach(k=>c.remove('bar-'+k));c.add('qr-'+tv.qr,'bar-'+tv.bar);['s','m','l'].forEach(k=>c.remove('qs-'+k));c.add('qs-'+tv.qs)}
-let adminKey=null;
+let adminKey=null,ptab='party';
 let lostAt=0,takingOver=false,offline=false,seenEnd=false,wasLive=false;
 function cacheRoom(){if(state&&role==='guest')store.set('encore.cache.'+code,{s:state,name:store.get('encore.name','')})}
 let role=null,code='',peer=null,conns=new Map(),hostConn=null,state=null,ytPlayer=null,ytReady=false,started=false,retry=0,closed=false;
@@ -773,7 +781,15 @@ function render(){
     $('#coBadge').classList.toggle('hide',!co);
     if(co)$('#coBadge').textContent=me.cohost.until?'Co-host · '+Math.max(1,Math.ceil((me.cohost.until-Date.now())/60e3))+' min left':'Co-host';
   }
+  const meCo=!isHost&&isCo(state.members[myId]),staff=adm||meCo;
+  if(!staff)ptab='party';
+  $('#ptabs').classList.toggle('hide',!staff);
+  if(staff)document.body.dataset.ptab=ptab;else delete document.body.dataset.ptab;
+  document.querySelectorAll('#ptabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===ptab));
+  $('#coPanel').classList.toggle('hide',!(meCo&&!adm));
   $('#hostAlerts').classList.toggle('hide',!adm);
+  {const n=adm?(state.requests||[]).filter(g=>state.members[g]).length+Object.keys(W).filter(g=>state.members[g]).length:0;
+   $('#ptabHost').innerHTML=(adm?'Host controls':'Co-host tools')+(n?`<span class="n">${n}</span>`:'');}
   if(adm){
     const reqs=(state.requests||[]).filter(g=>state.members[g]);
     const warns=Object.entries(W).filter(([g])=>state.members[g]);
@@ -815,17 +831,17 @@ function render(){
     $('#tvNow').innerHTML=now?`<b class="who">${esc(nameOf(now.by))}</b> ${esc(clean(now.title))}`:'Nothing yet';
     $('#tvNext').innerHTML=state.queue.slice(0,8).map(q=>`<li><b class="who">${esc(nameOf(q.by))}</b> ${esc(clean(q.title))}</li>`).join('')||'<li class="empty">Add a song from your phone</li>';
   }
-  $('#tally').classList.toggle('hide',!adm);
-  if(adm){
+  $('#tally').classList.toggle('hide',!staff);
+  if(staff){
     document.querySelectorAll('.seg[data-key]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',state.rules[g.dataset.key]===b.dataset.v)));
     document.querySelectorAll('.seg[data-tv]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',T[g.dataset.tv]===b.dataset.v)));
     const all=everySong().map(([st,q])=>[q,stats(q)]),tot=all.reduce((a,[,x])=>({f:a.f+x.f,l:a.l+x.l,d:a.d+x.d,r:a.r+x.rn}),{f:0,l:0,d:0,r:0});
-    $('#tally').classList.toggle('hide',!all.length);
     $('#tallyTot').textContent=`${tot.f} hearts · ${tot.l} likes · ${tot.d} dislikes · ${tot.r} star ratings`;
     const top=all.filter(([,x])=>x.f||x.l||x.d||x.rn).sort((a,b)=>b[1].combo-a[1].combo).slice(0,5);
     $('#tallyList').innerHTML=top.length?top.map(([q,x])=>`<li><span><b class="who">${esc(nameOf(q.by))}</b> ${esc(clean(q.title))}</span><span class="n">♥${x.f} · +${x.l} · −${x.d}${x.rn?' · ★'+x.avg.toFixed(1):''}</span></li>`).join(''):'<li class="mute">No votes yet. Guests can heart, like and rate songs from their phones.</li>';
     $('#expiresTxt').textContent='This room closes '+fmtTime(state.created+TTL)+'.';
     const ids=Object.keys(state.members),r=state.rules;
+    if(!adm){$('#members').innerHTML=`<li><strong>${esc(state.hostName)}</strong><span class="mute">Host</span></li>`+Object.entries(state.members).map(([id,m])=>`<li><span><span class="dot ${m.online?'on':''}"></span> ${esc(m.name)}${id===myId?' (you)':''}${isCo(m)?' <span class="tag2">Co-host</span>':''}</span></li>`).join('');return}
     $('#members').innerHTML=`<li><strong>${esc(state.hostName)}${isHost?' (you)':''}</strong><span class="mute">Host</span></li>`+(ids.length?ids.map(id=>{const m=state.members[id];const co=isCo(m);return `<li data-id="${esc(id)}"><span><span class="dot ${m.online?'on':''}"></span> ${esc(m.name)}${m.admin?' <span class="tag2">Host remote</span>':''}${id===myId?' (you)':''}${co?` <span class="tag2">Co-host${m.cohost.until?' until '+new Date(m.cohost.until).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):''}</span>`:''}</span><span class="row">${co?`<button class="ghost" data-act="revoke" style="font-size:14px;padding:6px 10px">Remove co-host</button>`:`<select data-act="make" aria-label="Make co-host" style="width:auto;min-height:40px;font-size:14px;padding:6px 8px"><option value="">Make co-host…</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hour</option><option value="0">Until I stop it</option></select>`}${r.add==='chosen'?`<label class="chk"><input type="checkbox" data-p="canAdd" ${m.canAdd?'checked':''}>Add</label>`:''}${r.edit==='chosen'?`<label class="chk"><input type="checkbox" data-p="canEdit" ${m.canEdit?'checked':''}>Delete & reorder</label>`:''}${r.ctl==='chosen'?`<label class="chk"><input type="checkbox" data-p="canCtl" ${m.canCtl?'checked':''}>Play/skip</label>`:''}</span></li>`}).join(''):'<li class="mute">No guests yet. Share the code!</li>');
   }
 }
@@ -875,6 +891,7 @@ $('#helpBtn').onclick=()=>openHelp();$('#helpHome').onclick=()=>openHelp('tv');
 const remoteUrl=()=>location.href.split('#')[0]+'#room-'+code+'-'+state.adminKey;
 $('#remoteBtn').onclick=()=>{makeQR($('#qrRemote'),remoteUrl());try{$('#remoteDlg').showModal()}catch{$('#remoteDlg').setAttribute('open','')}};
 $('#rmCopy').onclick=async()=>{try{await navigator.clipboard.writeText(remoteUrl());toast('Remote link copied. Open it on your phone.')}catch{toast(remoteUrl())}};
+$('#ptabs').onclick=e=>{const b=e.target.closest('button[data-p]');if(!b)return;ptab=b.dataset.p;render();window.scrollTo({top:$('#ptabs').offsetTop-8,behavior:'smooth'})};
 $('#tvOn').onclick=()=>hostAct({t:'tvmode',on:true});$('#tvOff').onclick=()=>hostAct({t:'tvmode',on:false});
 $('#endedHome').onclick=()=>{location.hash='';location.reload()};
 $('#leave').onclick=()=>{
