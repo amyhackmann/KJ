@@ -115,21 +115,25 @@ dialog#msgsDlg{border:2px solid var(--line);border-radius:16px;background:var(--
 .msgs li{padding:10px 0;border-top:1px dashed var(--line)}.msgs li:first-child{border-top:0}
 .tvann{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:8;background:#141110;color:#ffd23f;border:4px solid #ffd23f;border-radius:18px;padding:22px 34px;font:400 clamp(26px,4vw,60px)/1.15 "Archivo Black",sans-serif;text-align:center;max-width:86vw;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .tvann small{display:block;font:600 clamp(14px,1.6vw,24px) Inter,sans-serif;color:#f6efe4;margin-bottom:8px}
-body.guest[data-ptab=party] #annPanel{display:none!important}@media(max-width:860px){body[data-ptab=party] #annPanel{display:none!important}}
 body.tv #annBanner,body.tv #aliveCard{display:none!important}
 #msgsBtn .n{background:var(--acc);color:#fff;border-radius:20px;padding:0 8px;font-size:13px}
 .ideas li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line)}.ideas li:first-child{border-top:0}.ideas .btn{font-size:14px;min-height:40px;padding:6px 12px;flex:none}
 .idleqrs{display:flex;gap:clamp(16px,4vw,48px);justify-content:center;margin-bottom:8px}.iq{width:min(24vh,22vw,190px)}.iq .qr{width:100%}#idle.solo .iq:first-child{width:min(48vh,40vw,340px)}#idle.solo .iq:first-child .iql{margin-left:-50%;margin-right:-50%}#idle.solo .iq:first-child .qr{box-shadow:0 0 0 6px #2bb24c,0 0 36px 10px rgba(43,178,76,.75);animation:glow 2.4s ease-in-out infinite}#idle.solo .iq:first-child .iql{font-size:clamp(16px,2.4vw,28px);font-weight:700;margin-top:16px}
 @keyframes glow{50%{box-shadow:0 0 0 6px #2bb24c,0 0 60px 20px rgba(43,178,76,.9)}}
 .iql{font-size:clamp(12px,1.6vw,18px);line-height:1.3;margin-top:8px;color:#f6efe4}#idleHost .qr{outline:4px solid #ffd23f;outline-offset:3px}
-.ptabs{display:flex;margin:0 0 20px}.ptabs button{flex:1 1 0;font-size:17px;min-height:50px}
-.ptabs .n{background:var(--acc);color:#fff;border-radius:20px;padding:0 8px;font-size:13px;margin-left:6px}
-body.guest[data-ptab=party] #tally,body.guest[data-ptab=party] #settings,body.guest[data-ptab=party] #hostAlerts,body.guest[data-ptab=party] #coPanel{display:none!important}
-body.guest[data-ptab=host] #addForm,body.guest[data-ptab=host] #listPanel,body.guest[data-ptab=host] #io,body.guest[data-ptab=host] #upnext{display:none!important}
-@media(max-width:860px){body[data-ptab=party] #tally,body[data-ptab=party] #settings,body[data-ptab=party] #hostAlerts,body[data-ptab=party] #coPanel{display:none!important}
-body[data-ptab=host] #addForm,body[data-ptab=host] #listPanel,body[data-ptab=host] #io,body[data-ptab=host] #upnext{display:none!important}}
+.ptabs{margin:0 0 20px}
+body.guest[data-ptab=party] #annPanel,body.guest[data-ptab=party] #peoplePanel,body.guest[data-ptab=party] #tally,body.guest[data-ptab=party] #settings,body.guest[data-ptab=party] #coPanel{display:none!important}
+body.guest[data-ptab=people] #addForm,body.guest[data-ptab=people] #listPanel,body.guest[data-ptab=people] #io,body.guest[data-ptab=people] #upnext,body.guest[data-ptab=people] #ideasPanel,body.guest[data-ptab=people] #annPanel,body.guest[data-ptab=people] #tally,body.guest[data-ptab=people] #settings,body.guest[data-ptab=people] #coPanel,body.guest[data-ptab=people] #playerPanel{display:none!important}
+body.guest[data-ptab=msg] #addForm,body.guest[data-ptab=msg] #listPanel,body.guest[data-ptab=msg] #io,body.guest[data-ptab=msg] #upnext,body.guest[data-ptab=msg] #ideasPanel,body.guest[data-ptab=msg] #peoplePanel,body.guest[data-ptab=msg] #tally,body.guest[data-ptab=msg] #settings,body.guest[data-ptab=msg] #coPanel,body.guest[data-ptab=msg] #playerPanel,body.guest[data-ptab=msg] #hostAlerts{display:none!important}
+body.guest[data-ptab=host] #addForm,body.guest[data-ptab=host] #listPanel,body.guest[data-ptab=host] #io,body.guest[data-ptab=host] #upnext,body.guest[data-ptab=host] #ideasPanel,body.guest[data-ptab=host] #annPanel,body.guest[data-ptab=host] #peoplePanel,body.guest[data-ptab=host] #playerPanel,body.guest[data-ptab=host] #hostAlerts{display:none!important}
+@media(max-width:860px){body[data-ptab=party] #annPanel,body[data-ptab=party] #peoplePanel,body[data-ptab=party] #tally,body[data-ptab=party] #settings,body[data-ptab=party] #coPanel{display:none!important}
+body[data-ptab=people] #addForm,body[data-ptab=people] #listPanel,body[data-ptab=people] #io,body[data-ptab=people] #upnext,body[data-ptab=people] #ideasPanel,body[data-ptab=people] #annPanel,body[data-ptab=people] #tally,body[data-ptab=people] #settings,body[data-ptab=people] #coPanel,body[data-ptab=people] #playerPanel{display:none!important}
+body[data-ptab=msg] #addForm,body[data-ptab=msg] #listPanel,body[data-ptab=msg] #io,body[data-ptab=msg] #upnext,body[data-ptab=msg] #ideasPanel,body[data-ptab=msg] #peoplePanel,body[data-ptab=msg] #tally,body[data-ptab=msg] #settings,body[data-ptab=msg] #coPanel,body[data-ptab=msg] #playerPanel,body[data-ptab=msg] #hostAlerts{display:none!important}
+body[data-ptab=host] #addForm,body[data-ptab=host] #listPanel,body[data-ptab=host] #io,body[data-ptab=host] #upnext,body[data-ptab=host] #ideasPanel,body[data-ptab=host] #annPanel,body[data-ptab=host] #peoplePanel,body[data-ptab=host] #playerPanel,body[data-ptab=host] #hostAlerts{display:none!important}}
+body[data-ptab=host] #settings{order:-2}body[data-ptab=host] #tally{order:-1}
+.ptabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ptabs button{flex-direction:column;gap:0;font-size:12px;min-height:54px;padding:4px 2px;line-height:1.1;position:relative}.ptabs button i{font-style:normal;font-size:22px;line-height:1.1}.ptabs .n{position:absolute;top:2px;right:6px;margin:0}
+.ptabs .n{background:var(--acc);color:#fff;border-radius:20px;padding:0 7px;font-size:12px}
 @media(min-width:861px){body:not(.guest) #ptabs{display:none!important}}
-body[data-ptab=host].guest #playerPanel{order:-1}
 body.tv #ptabs{display:none!important}
 .ended{text-align:center;padding:40px 20px}
 /* guest on phone: add box first, compact */
@@ -170,7 +174,7 @@ body.tv #hostAlerts{display:none}
 .tvbar,.tvqr{display:none}
 body.tv{background:#000;color:#f6efe4;overflow:hidden}
 body.tv .wrap{max-width:none;padding:0;height:100vh}
-body.tv .top,body.tv #rightCol,body.tv #settings,body.tv .ctl,body.tv #nowInfo{display:none!important}
+body.tv .top,body.tv #rightCol,body.tv #settings,body.tv .ctl,body.tv #nowInfo,body.tv #annPanel,body.tv #peoplePanel,body.tv #tally,body.tv #coPanel,body.tv #hostAlerts,body.tv #ptabs,body.tv #setupPanel{display:none!important}
 body.tv #room{height:100vh;display:flex;flex-direction:column}
 body.tv.bar-bottom #room{flex-direction:column-reverse}
 body.tv .grid{display:block;flex:1;min-height:0}
@@ -231,7 +235,27 @@ dialog.sheet::backdrop{background:rgba(20,17,16,.55)}
 .sh-rx{gap:6px}.sh-rx .rxb{border-color:var(--line);padding:6px 12px}
 .sh-stars{margin:6px 0}.sh-stars .star{font-size:34px;min-width:46px;min-height:50px}
 .sh-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.sh-acts button{font-size:14px;padding:8px 12px;min-height:42px}
-@media(max-width:860px){.stack{gap:14px}.top{margin-bottom:12px;gap:8px}.ptabs{margin-bottom:12px}.ptabs button{min-height:42px}#hostAlerts .alert{margin-bottom:10px}h2{font-size:20px}.panel{padding:12px 14px;box-shadow:4px 4px 0 var(--line)}label{margin:8px 0 4px}.code{font-size:30px}#qrSmall{display:none}.upnext,.annb{margin-bottom:10px;padding:10px 12px;font-size:16px}.now{margin:4px 0 2px;font-size:16px}.ctl{margin-top:8px}.wrap{padding-top:12px}}
+@media(max-width:860px){.stack{gap:14px}.top{margin-bottom:12px;gap:8px}.ptabs{margin-bottom:12px}#hostAlerts .alert{margin-bottom:10px}h2{font-size:20px}.panel{padding:12px 14px;box-shadow:4px 4px 0 var(--line)}label{margin:8px 0 4px}.code{font-size:30px}#qrSmall{display:none}.upnext,.annb{margin-bottom:10px;padding:10px 12px;font-size:16px}.now{margin:4px 0 2px;font-size:16px}.ctl{margin-top:8px}.wrap{padding-top:12px}}
+
+.l1{align-items:center}
+.vbtn{flex:none;min-height:36px;min-width:44px;padding:2px 8px;border-radius:18px;border:2px solid var(--line);background:transparent;color:var(--ink);font-size:16px;gap:3px;margin-left:auto}
+.vbtn span{font-size:12px;font-weight:700}.vbtn:empty{display:none}
+.vbtn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.l1 .acts{display:flex;flex-wrap:nowrap;flex:none}.l1 .icon{min-width:34px;min-height:36px;padding:2px;font-size:16px}
+.song{padding:5px 0}.song img{width:56px}.song{grid-template-columns:auto 56px minmax(0,1fr)}
+@media(max-width:520px){.l1 .wide{display:none}.song{grid-template-columns:auto minmax(0,1fr)}}
+.onoff button{min-height:38px;padding:6px 14px}
+.seg[data-tv=card] button[data-v=on][aria-pressed=true]{background:#2bb24c;border-color:#1d7a34;color:#fff}
+/* live reactions */
+.rxpad{display:flex;align-items:center;gap:6px;margin-top:8px}.rxe{display:flex;flex:1 1 auto;gap:2px;overflow-x:auto;scrollbar-width:none}.rxpad .vbtn{margin-left:0}
+.rxe button{flex:1 0 auto;min-width:40px;min-height:44px;padding:0 4px;font-size:24px;background:transparent;border:2px solid transparent;border-radius:12px}
+.rxe button:active{transform:scale(1.25);border-color:var(--line)}
+body.tv .rxpad{display:none!important}
+#floats{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.fl{position:absolute;bottom:-60px;display:flex;flex-direction:column;align-items:center;animation:rise 3.4s ease-out forwards;will-change:transform,opacity}
+.fl b{font-size:38px;line-height:1;font-weight:400}.fl small{font:700 12px Inter,sans-serif;color:#fff;background:rgba(20,17,16,.7);border-radius:8px;padding:0 6px;margin-top:2px;white-space:nowrap}
+body.tv .fl b{font-size:clamp(48px,5vw,90px)}body.tv .fl small{font-size:clamp(14px,1.4vw,22px)}
+@keyframes rise{0%{transform:translate(0,0) scale(.6);opacity:0}10%{opacity:1;transform:translate(0,-8vh) scale(1.1)}50%{transform:translate(var(--dx),-40vh) scale(1)}100%{transform:translate(calc(var(--dx)*-1),-78vh) scale(.9);opacity:0}}
 </style>
 </head>
 <body>
@@ -288,6 +312,7 @@ dialog.sheet::backdrop{background:rgba(20,17,16,.55)}
   <div class="row" style="justify-content:center"><button class="hide" id="rejoin">Rejoin as a guest</button><button class="ghost" id="endedHome">Back to start</button></div>
 </section>
 
+<div id="floats" aria-hidden="true"></div>
 <section id="room" class="hide">
   <div class="upnext hide" id="upnext" role="status"></div>
   <div class="alert alivec hide" id="aliveCard"><p id="aliveTxt"></p><p class="mute" id="aliveCount"></p><div class="row"><button type="button" id="aliveYes"></button></div></div>
@@ -303,17 +328,17 @@ dialog.sheet::backdrop{background:rgba(20,17,16,.55)}
     </div>
     <div class="row">
       <span class="status"><span class="dot" id="dot"></span><span id="statusTxt">Connecting…</span></span>
-      <button class="ghost hide" id="remoteBtn">Host remote (phone)</button>
-      <span class="cobadge hide" id="remoteBadge">Host remote</span>
-      <button class="ghost" id="copyLink">Invite people</button>
-      <button class="hide" id="tvBtn">TV mode</button>
-      <button class="ghost hide" id="endBtn">End party</button>
-      <button class="ghost hide" id="brbBtn" aria-pressed="false"><span class="sdot s-on" id="brbDot"></span><span id="brbTxt">Active</span></button>
-      <button class="ghost hide" id="askBtn">Ask for controls</button>
+      <button class="ghost hide" id="remoteBtn" title="Host remote: control the party from your phone">📱 Remote</button>
+      <span class="cobadge hide" id="remoteBadge">📱 Host remote</span>
+      <button class="ghost" id="copyLink" title="Invite link and QR code">🔗 Invite</button>
+      <button class="hide" id="tvBtn" title="Full-screen TV mode">📺 TV mode</button>
+      <button class="ghost hide" id="endBtn" title="End the party">⏹ End</button>
+      <button class="ghost hide" id="brbBtn" aria-pressed="false"><span class="sdot s-on" id="brbDot"></span><span id="brbTxt">Here</span></button>
+      <button class="ghost hide" id="askBtn" title="Ask the host for controls">🙋 Ask host</button>
       <span class="cobadge hide" id="coBadge"></span>
-      <button class="ghost" id="msgsBtn" aria-haspopup="dialog">Messages</button>
-      <button class="ghost" id="helpBtn" aria-haspopup="dialog" aria-label="Help">Help</button>
-      <button class="ghost" id="leave">Leave</button>
+      <button class="ghost" id="msgsBtn" aria-haspopup="dialog" aria-label="Messages" title="Messages">💬</button>
+      <button class="ghost" id="helpBtn" aria-haspopup="dialog" aria-label="Help" title="Help">?</button>
+      <button class="ghost" id="leave" title="Leave the room">🚪 Leave</button>
     </div>
   </div>
 
@@ -325,11 +350,11 @@ dialog.sheet::backdrop{background:rgba(20,17,16,.55)}
     <p class="mute" style="margin:8px 0 0">Next: check the room rules under Host controls, then tap <b>Start the show</b> when songs are in.</p>
     <p><button type="submit">Save and open the room</button></p>
   </form>
-  <div class="seg ptabs hide" id="ptabs" role="tablist" aria-label="View"><button type="button" role="tab" data-p="party">Party</button><button type="button" role="tab" data-p="host" id="ptabHost">Host controls</button></div>
+  <div class="seg ptabs hide" id="ptabs" role="tablist" aria-label="View"><button type="button" role="tab" data-p="party"><i>🎤</i>Songs</button><button type="button" role="tab" data-p="people" id="ptabPeople"><i>👤</i>People</button><button type="button" role="tab" data-p="msg" id="ptabMsg"><i>💬</i>Message</button><button type="button" role="tab" data-p="host" id="ptabHost"><i>⚙️</i>Controls</button></div>
   <div id="hostAlerts" aria-live="polite"></div>
   <div class="grid">
     <div class="stack" id="leftCol">
-      <form class="panel hide" id="annPanel" data-fold="1">
+      <form class="panel hide" id="annPanel">
         <h2>Message everyone</h2>
         <textarea id="annIn" maxlength="140" rows="2" placeholder="Pops up on every phone, e.g. Pizza’s here!" style="min-height:56px"></textarea>
         <div class="row" style="justify-content:space-between;margin-top:8px"><label class="chk" style="margin:0"><input type="checkbox" id="annTv" checked>Also show on the TV</label><button type="submit">Send</button></div>
@@ -341,6 +366,7 @@ dialog.sheet::backdrop{background:rgba(20,17,16,.55)}
           <div class="nowcard hide" id="nowCard"><img id="nowImg" alt=""><div><div class="mute">Now playing</div><div class="now" id="nowTitle2"></div><div class="mute" id="nowBy2"></div></div></div>
           <div id="nowPlain"><div class="now" id="nowTitle">Nothing playing</div><div class="mute" id="nowBy"></div></div>
           <div id="nowRx"></div>
+          <div class="rxpad hide" id="rxPad" role="group" aria-label="Cheer the singer"></div>
         </div>
         <div class="row ctl" id="ctl">
           <button id="playBtn">Start the show</button>
@@ -348,7 +374,7 @@ dialog.sheet::backdrop{background:rgba(20,17,16,.55)}
         </div>
       </div>
 
-      <div class="panel hide" id="peoplePanel" data-fold="0"><h2 id="peopleTitle">People</h2><ul class="list members" id="members"></ul></div>
+      <div class="panel hide" id="peoplePanel"><h2 id="peopleTitle">People</h2><ul class="list members" id="members"></ul></div>
 
       <div class="panel hide" id="tally" data-fold="1">
         <h2>Crowd favorites</h2>
@@ -357,7 +383,13 @@ dialog.sheet::backdrop{background:rgba(20,17,16,.55)}
       </div>
 
       <div class="panel hide" id="settings">
-        <div class="hide" id="tvRemoteRow"><div class="row" style="margin:0 0 6px"><b>TV mode</b><span class="seg"><button type="button" id="tvOn">On</button><button type="button" class="ghost" id="tvOff">Off</button></span></div></div>
+        <div class="hide" id="tvRemoteRow"><div class="row" style="margin:0 0 6px"><b>TV mode</b><span class="seg onoff"><button type="button" id="tvOn">📺 On</button><button type="button" class="ghost" id="tvOff">Off</button></span></div></div>
+        <details class="sect" id="ideasCtl"><summary>Song ideas for guests</summary>
+          <p class="mute" style="margin:0">Show a random handful of karaoke favorites on everyone’s phone.</p>
+          <label for="packSel">Pack</label><select id="packSel"></select>
+          <div class="row" style="margin:10px 0 6px"><span class="mute">How many:</span><span class="seg" id="ideaN"><button type="button" data-n="1">1</button><button type="button" data-n="5">5</button><button type="button" data-n="10">10</button><button type="button" data-n="20">20</button></span></div>
+          <div class="row"><button type="button" class="ghost hide" id="ideasClear">Clear song ideas</button></div>
+        </details>
         <details class="sect" id="rulesBox" open><summary>Room rules</summary>
         <label>Who can add songs</label>
         <div class="seg" data-key="add"><button data-v="all">Everyone</button><button data-v="chosen">People I pick</button></div>
@@ -371,12 +403,6 @@ dialog.sheet::backdrop{background:rgba(20,17,16,.55)}
         <div class="seg" data-key="idle"><button data-v="30">30 min</button><button data-v="60">1 hour</button><button data-v="120">2 hours</button><button data-v="0">Never</button></div>
         <p class="mute" id="idleTxt"></p>
         <p class="mute">Start skip applies when a song has no start time of its own. Guests can always remove their own songs and set start and end times on them. <span id="expiresTxt"></span></p>
-        </details>
-        <details class="sect" id="ideasCtl"><summary>Song ideas for guests</summary>
-          <p class="mute" style="margin:0">Show a random handful of karaoke favorites on everyone’s phone.</p>
-          <label for="packSel">Pack</label><select id="packSel"></select>
-          <div class="row" style="margin:10px 0 6px"><span class="mute">How many:</span><span class="seg" id="ideaN"><button type="button" data-n="1">1</button><button type="button" data-n="5">5</button><button type="button" data-n="10">10</button><button type="button" data-n="20">20</button></span></div>
-          <div class="row"><button type="button" class="ghost hide" id="ideasClear">Clear song ideas</button></div>
         </details>
         <details class="sect" id="tvLayout"><summary>TV screen layout</summary><p class="mute" style="margin:4px 0 0">Where the join QR sits on the TV, how big it is, and the song bar.</p>
         <label>QR code corner</label>
@@ -512,7 +538,7 @@ dialog.sheet::backdrop{background:rgba(20,17,16,.55)}
       <li><b>Phone mirrored to the TV.</b> This works, but the phone has to stay on this page, and its notifications show on the TV. A laptop is better.</li>
     </ul>
     <h3>2. Run the party from your phone</h3>
-    <ul><li><b>Easiest:</b> on the TV, tap <b>Start on a TV</b>. Nothing to type there. Scan the yellow-bordered host code with your phone and fill in your name and party name on the phone. If nobody scans it within 15 minutes, the room closes.</li><li>The TV start screen shows two QR codes. Scan the one with the yellow border, <b>Host</b>, with your own phone first. It disappears once your phone connects, and each host code only works once. No camera handy? On your phone, type the room code plus HOST (for example ABCDE-HOST) in Join a room. That works until the first host joins. Anyone who scans an old host code or types the HOST code after that joins as a guest, and you get a request to make them a co-host. Need another? Tap <b>Host remote (phone)</b> on the TV screen. Your phone gets every host control, including TV mode on and off, while the TV just plays.</li><li>Don’t share the host remote code. Guests use the regular invite QR.</li><li>On the remote, and on a co-host’s phone, tap <b>Party</b> for the normal guest view (add, vote, the list) and <b>Host controls</b> or <b>Co-host tools</b> for the rest. A red number on that tab means someone is waiting on you.</li><li><b>Message everyone</b> (Host controls or Co-host tools): type a short note, like “Pizza’s here!”. It pops up on every phone with a buzz, and on the TV if you leave that box ticked. Guests can close it with ✕ and read it again under <b>Messages</b>.</li><li><b>Still having a party?</b> After 3 hours with nobody touching KJ Party, the TV bar flashes “Host action needed” and your phone asks you to confirm. If songs are still playing, that’s all: the video isn’t interrupted. Once the playlist stops, or after 4 hours with nobody touching it, the TV also shows a big “Still having a party?” card. If nobody answers within 15 minutes, the next co-host (or the guest who joined first) is asked to take over. If they don’t answer within 15 minutes either, the party ends. The list stays for export until the room closes.</li><li><b>Push back:</b> when an away singer is next, you get a card to push their song back 1 or 2 places. Their songs in the list also have <b>Push back</b> buttons.</li><li><b>Status dots:</b> green is active, amber is away (the guest tapped <b>Active</b> to switch to Away, or their phone has been offline 2+ minutes), grey means they left. If someone leaves with songs still queued, you get a card: <b>Remove all</b>, <b>Keep all</b> or <b>Keep some…</b> to tick the ones to keep.</li><li>Co-hosts don’t get their own code. They join with the normal code, then you tap <b>Make co-host</b> next to their name, or approve their <b>Ask for controls</b> request.</li></ul>
+    <ul><li><b>Easiest:</b> on the TV, tap <b>Start on a TV</b>. Nothing to type there. Scan the yellow-bordered host code with your phone and fill in your name and party name on the phone. If nobody scans it within 15 minutes, the room closes.</li><li>The TV start screen shows two QR codes. Scan the one with the yellow border, <b>Host</b>, with your own phone first. It disappears once your phone connects, and each host code only works once. No camera handy? On your phone, type the room code plus HOST (for example ABCDE-HOST) in Join a room. That works until the first host joins. Anyone who scans an old host code or types the HOST code after that joins as a guest, and you get a request to make them a co-host. Need another? Tap <b>📱 Remote</b> on the TV screen. Your phone gets every host control, including TV mode on and off, while the TV just plays.</li><li>Don’t share the host remote code. Guests use the regular invite QR.</li><li>On the remote, and on a co-host’s phone, tap <b>Party</b> for the normal guest view (add, vote, the list) and <b>Host controls</b> or <b>Co-host tools</b> for the rest. A red number on that tab means someone is waiting on you.</li><li><b>Message everyone</b> (Host controls or Co-host tools): type a short note, like “Pizza’s here!”. It pops up on every phone with a buzz, and on the TV if you leave that box ticked. Guests can close it with ✕ and read it again under <b>💬</b>.</li><li><b>Still having a party?</b> After 3 hours with nobody touching KJ Party, the TV bar flashes “Host action needed” and your phone asks you to confirm. If songs are still playing, that’s all: the video isn’t interrupted. Once the playlist stops, or after 4 hours with nobody touching it, the TV also shows a big “Still having a party?” card. If nobody answers within 15 minutes, the next co-host (or the guest who joined first) is asked to take over. If they don’t answer within 15 minutes either, the party ends. The list stays for export until the room closes.</li><li><b>Push back:</b> when an away singer is next, you get a card to push their song back 1 or 2 places. Their songs in the list also have <b>Push back</b> buttons.</li><li><b>Status dots:</b> green is active, amber is away (the guest tapped <b>Here</b> to switch to Away, or their phone has been offline 2+ minutes), grey means they left. If someone leaves with songs still queued, you get a card: <b>Remove all</b>, <b>Keep all</b> or <b>Keep some…</b> to tick the ones to keep.</li><li>Co-hosts don’t get their own code. They join with the normal code, then you tap <b>Make co-host</b> next to their name, or approve their <b>🙋 Ask host</b> request.</li></ul>
     <h3>3. Get the room ready</h3>
     <ul>
       <li>Plug the laptop in and turn off sleep or the screensaver.</li>
@@ -527,13 +553,13 @@ dialog.sheet::backdrop{background:rgba(20,17,16,.55)}
     <h3>Add a song</h3>
     <ul><li>Tap <b>Search YouTube for karaoke versions</b>, pick a video, tap <b>Share → Copy link</b>, come back and paste it into <b>Add a song</b>.</li><li>Want to skip a long intro? Open <b>Skip intro or outro</b> and set a start time, like 0:15.</li><li>If the song is already queued or was sung tonight, you'll get a heads-up first.</li></ul>
     <h3>During the party</h3>
-    <ul><li>A red banner says <b>You're up next</b> when it's almost your turn. Android phones also buzz.</li><li>Stepping out? Tap the green <b>Active</b> button to switch to <b>Away</b> (amber). Your songs stay in the queue, and the host can see you’re away. Tap it again when you’re back.</li><li>Not ready when you’re next? Tap <b>Push back 1</b> or <b>2</b> on your song to let others go first.</li><li>Tap the heart, thumbs up or thumbs down, and the stars, to rate any song. Use the tabs and <b>Sort by</b> to see the crowd's favorites.</li><li>Need to reorder or skip? Tap <b>Ask for controls</b>, and the host can say yes for a while.</li><li>You can always remove or retime your own songs with ✕ and ✂.</li></ul>
+    <ul><li>A red banner says <b>You're up next</b> when it's almost your turn. Android phones also buzz.</li><li>Stepping out? Tap the green <b>Active</b> button to switch to <b>Away</b> (amber). Your songs stay in the queue, and the host can see you’re away. Tap it again when you’re back.</li><li>Not ready when you’re next? Tap <b>Push back 1</b> or <b>2</b> on your song to let others go first.</li><li>Tap the heart, thumbs up or thumbs down, and the stars, to rate any song. Use the tabs and <b>Sort by</b> to see the crowd's favorites.</li><li>Need to reorder or skip? Tap <b>🙋 Ask host</b>, and the host can say yes for a while.</li><li>You can always remove or retime your own songs with ✕ and ✂.</li></ul>
     <h3>After the party</h3>
     <ul><li>Open the start page, then <b>Your recent rooms</b>, to view and export the list for 48 hours, even if the host has gone home (if the host let you add songs).</li></ul>
   </section>
   <section data-h="host">
     <h3>Start</h3>
-    <ul><li>Tap <b>Start a room</b>. Add a party name if you like. You get a room code and QR code automatically.</li><li>Tap <b>Invite people</b> to share it, then <b>TV mode</b> for the full-screen player.</li></ul>
+    <ul><li>Tap <b>Start a room</b>. Add a party name if you like. You get a room code and QR code automatically.</li><li>Tap <b>🔗 Invite</b> to share it, then <b>TV mode</b> for the full-screen player.</li></ul>
     <h3>TV mode keys (laptop keyboard)</h3>
     <ul><li><b>Space</b> pause or play · <b>N</b> next singer · <b>Q</b> QR size · <b>Esc</b> leave TV mode.</li><li>Choose the QR corner, size and fade, the song bar position and the "Up next" card under <b>TV screen layout</b> (tap to open it, below Room rules).</li></ul>
     <h3>Rules and co-hosts</h3>
@@ -698,6 +724,7 @@ const ADMIN_T=['rmsome','rmall','keepq','alive','ideas','setup','unadmin','rule'
 function hostAct(msg){if(role==='host')adminApply(myId,msg);else send(msg)}
 function apply(who,msg){
   const s=state;let ok=false;
+  if(msg.t==='react')return reactIn(who,msg.e);
   if(ADMIN_T.includes(msg.t))return (who===s.hostId||isAdm(s.members[who]))?adminApply(who,msg):false;
   if(s.ended&&msg.t!=='vote')return false;
   if(msg.t==='here'){resumeAway();return true}
@@ -726,6 +753,13 @@ function control(a){
   if(!ytReady)return;
   if(ytPlayer.getPlayerState()===1)ytPlayer.pauseVideo();else ytPlayer.playVideo();
 }
+/* live reactions: ephemeral, never stored */
+const REACTS=['❤️','👏','🎉','🔥','😂','🙌','😍','🤘','🎤','⭐'];const rxLast={};
+function reactIn(who,e){if(!REACTS.includes(e)||state.ended)return false;const now=Date.now();if(now-(rxLast[who]||0)<250)return true;rxLast[who]=now;state.lastAct=now;
+  const n=who===state.hostId?state.hostName:(state.members[who]?.name||'');floatRx(e,n);const msg={t:'rx',e,n};for(const c of conns.values())if(c.open)try{c.send(msg)}catch{};return true}
+function floatRx(e,n){const box=$('#floats');if(!box||box.childElementCount>=30||document.hidden)return;const el=document.createElement('span');el.className='fl';
+  const tvm=document.body.classList.contains('tv');const qr=(role==='host'?tv.qr:'')||'tr',left=tvm&&qr.includes('r');el.style.left=(tvm?(left?4+Math.random()*30:60+Math.random()*34):8+Math.random()*80)+'%';el.style.setProperty('--dx',(Math.random()*40-20).toFixed(0)+'px');el.style.animationDuration=(3+Math.random()*1.2).toFixed(2)+'s';
+  el.innerHTML=`<b>${esc(e)}</b>${n?`<small>${esc(n)}</small>`:''}`;box.appendChild(el);setTimeout(()=>el.remove(),4500)}
 /* co-host grants and activity warnings (host only) */
 const WIN=5*60e3,MAX_DEL=3,MAX_MOVE=10;const actLog={},warned={};
 function track(who,k){const now=Date.now(),l=(actLog[who]=(actLog[who]||[]).filter(x=>now-x.t<WIN));l.push({t:now,k});
@@ -766,7 +800,7 @@ function connectHost(name){
   hostConn=peer.connect(PREFIX+code,{reliable:true});
   const fail=setTimeout(()=>{if(!state)setStatus('Room not found. Check the code, or ask the host to keep their screen open.','bad')},9000);
   hostConn.on('open',()=>{clearTimeout(fail);retry=0;hostConn.send({t:'hello',id:myId,name,key:adminKey||undefined,host:wantHost||undefined});setStatus('Connected','on')});
-  hostConn.on('data',msg=>{if(msg.t==='state'){state=msg.s;offline=false;cacheRoom();if(state.ended&&!seenEnd){seenEnd=true;view.tab='all'}render()}else if(msg.t==='denied')toast("You don't have permission for that");else if(msg.t==='declined')toast('The host said not right now');else if(msg.t==='note'){toast(msg.text);setTimeout(()=>toast(msg.text),2700)}else if(msg.t==='closed'){closed=true;showEnded(msg.why||'The host’s room reached its 48-hour limit and closed.')}else if(msg.t==='takeover'&&msg.s){becomeHost(msg.s,msg.from,true)}});
+  hostConn.on('data',msg=>{if(msg.t==='state'){state=msg.s;offline=false;cacheRoom();if(state.ended&&!seenEnd){seenEnd=true;view.tab='all'}render()}else if(msg.t==='rx')floatRx(msg.e,msg.n);else if(msg.t==='denied')toast("You don't have permission for that");else if(msg.t==='declined')toast('The host said not right now');else if(msg.t==='note'){toast(msg.text);setTimeout(()=>toast(msg.text),2700)}else if(msg.t==='closed'){closed=true;showEnded(msg.why||'The host’s room reached its 48-hour limit and closed.')}else if(msg.t==='takeover'&&msg.s){becomeHost(msg.s,msg.from,true)}});
   hostConn.on('close',()=>guestRetry(name));
   hostConn.on('open',()=>{lostAt=0;offline=false;wasLive=true});
 }
@@ -939,9 +973,9 @@ function render(){
   }
   if(!isHost){
     const me=state.members[myId],co=isCo(me),pend=(state.requests||[]).includes(myId),full=co||(can(state,myId,'add')&&can(state,myId,'move')&&can(state,myId,'ctl'));
-    $('#askBtn').classList.toggle('hide',full||!!state.ended);$('#askBtn').disabled=pend;$('#askBtn').textContent=pend?'Request sent…':'Ask for controls';
+    $('#askBtn').classList.toggle('hide',full||!!state.ended);$('#askBtn').disabled=pend;$('#askBtn').textContent=pend?'🙋 Asked…':'🙋 Ask host';
     $('#coBadge').classList.toggle('hide',!co);
-    {const away=!!(me&&me.brb);$('#brbBtn').classList.toggle('hide',!me||!!state.ended);$('#brbBtn').setAttribute('aria-pressed',away);$('#brbDot').className='sdot '+(away?'s-away':'s-on');$('#brbTxt').textContent=away?'Away (tap when back)':'Active';}
+    {const away=!!(me&&me.brb);$('#brbBtn').classList.toggle('hide',!me||!!state.ended);$('#brbBtn').setAttribute('aria-pressed',away);$('#brbDot').className='sdot '+(away?'s-away':'s-on');$('#brbTxt').textContent=away?'Away':'Here';$('#brbBtn').title=away?'You show as away. Tap when you’re back.':'Tap if you step away';}
     if(co)$('#coBadge').textContent=me.cohost.until?'Co-host · '+Math.max(1,Math.ceil((me.cohost.until-Date.now())/60e3))+' min left':'Co-host';
   }
   const meCo=!isHost&&isCo(state.members[myId]),staff=adm||meCo;
@@ -952,7 +986,7 @@ function render(){
   $('#coPanel').classList.toggle('hide',!(meCo&&!adm));
   $('#hostAlerts').classList.toggle('hide',!adm);
   {const n=adm?(state.requests||[]).filter(g=>state.members[g]).length+Object.keys(W).filter(g=>state.members[g]).length+(state.leftAlerts||[]).filter(g=>state.members[g]&&state.queue.some(q=>q.by===g)).length:0;
-   $('#ptabHost').innerHTML=(adm?'Host controls':'Co-host tools')+(n?`<span class="n">${n}</span>`:'');}
+   $('#ptabPeople').innerHTML='<i>👤</i>People'+(n?`<span class="n">${n}</span>`:'');$('#ptabHost').innerHTML='<i>⚙️</i>'+(adm?'Controls':'Tools');}
   if(adm){
     const reqs=(state.requests||[]).filter(g=>state.members[g]);
     const warns=Object.entries(W).filter(([g])=>state.members[g]);
@@ -992,8 +1026,10 @@ function render(){
     const tag=st==='Sung'?'<span class="tag2">Sung</span>':st==='Now playing'?'<span class="tag2">Now</span>':'';
     const times=(q.start!=null||q.end)?`<div class="mute">${q.start!=null?'Starts '+fmtSec(q.start):''}${q.start!=null&&q.end?' · ':''}${q.end?'Ends '+fmtSec(q.end):''}</div>`:'';
     const sx=stats(q),me=(q.votes||{})[myId]||{},aw=awayTag(q.by),qid=esc(q.id);
-    return `<li class="song" draggable="${mv}" data-id="${qid}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${esc(q.vid)}/mqdefault.jpg"><div class="sb"><div class="l1"><span class="who${aw?' away':''}">${sdot(q.by)}${esc(nameOf(q.by))}${aw?` <span class="awt">· ${aw}</span>`:''}</span>${tag}<span class="t">${esc(clean(q.title))}</span></div><div class="l2"><div class="rx" data-id="${qid}"><button class="rxb heart ${me.f?'on':''}" data-a="f" aria-pressed="${!!me.f}" aria-label="Favorite">${ICON.heart}${sx.f||''}</button><button class="rxb ${me.v===1?'on':''}" data-a="like" aria-pressed="${me.v===1}" aria-label="Like">${ICON.up}${sx.l||''}</button><button class="rxb ${me.v===-1?'on':''}" data-a="dis" aria-pressed="${me.v===-1}" aria-label="Dislike">${ICON.down}${sx.d||''}</button></div><button class="rxb starb${me.r?' on':''}" data-a="sheet" aria-label="Rate and more">★${me.r?me.r:sx.rn?sx.avg.toFixed(1):''}</button><div class="acts">${mv?`<button class="icon wide" data-a="top" aria-label="Play next" title="Play next" ${qi?'':'disabled'}>⤒</button><button class="icon wide" data-a="up" aria-label="Move up" ${qi?'':'disabled'}>↑</button><button class="icon wide" data-a="down" aria-label="Move down" ${last?'disabled':''}>↓</button>`:''}${trim?`<button class="icon wide" data-a="trim" aria-label="Set start and end" title="Start and end times">✂</button>`:''}${rm?`<button class="icon" data-a="rm" aria-label="Remove">✕</button>`:''}<button class="icon" data-a="sheet" aria-label="More options">⋯</button></div></div>${times}${pbHtml(q,qi)}</div>${trimOpen===q.id&&trim?`<div class="trim"><label class="tlab">Start at<input data-f="start" value="${esc(fmtSec(q.start))}" placeholder="0:15" inputmode="numeric"></label><label class="tlab">End at<input data-f="end" value="${esc(fmtSec(q.end))}" placeholder="3:40" inputmode="numeric"></label><button data-a="trimSave">Save</button><button class="ghost" data-a="trimCancel">Cancel</button></div>`:''}</li>`}).join(''):`<li class="mute" style="padding:10px 0">${view.mine?'No hearted songs here yet.':view.tab==='sung'?'Nobody has sung yet.':'No songs yet.'}</li>`;
-  $('#nowRx').innerHTML=now?rxBar(now):'';
+    return `<li class="song" draggable="${mv}" data-id="${qid}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${esc(q.vid)}/mqdefault.jpg"><div class="sb"><div class="l1"><span class="who${aw?' away':''}">${sdot(q.by)}${esc(nameOf(q.by))}${aw?` <span class="awt">· ${aw}</span>`:''}</span>${tag}<span class="t">${esc(clean(q.title))}</span><button class="vbtn${(me.f||me.v||me.r)?' on':''}" data-a="sheet" aria-label="Vote and options" title="Vote, rate and more">${(me.f||me.v||me.r)?'♥':'♡'}<span>${(sx.f+sx.l+sx.rn)||''}</span></button><div class="acts">${mv?`<button class="icon wide" data-a="top" aria-label="Play next" title="Play next" ${qi?'':'disabled'}>⤒</button><button class="icon wide" data-a="up" aria-label="Move up" ${qi?'':'disabled'}>↑</button><button class="icon wide" data-a="down" aria-label="Move down" ${last?'disabled':''}>↓</button>`:''}${trim?`<button class="icon wide" data-a="trim" aria-label="Set start and end" title="Start and end times">✂</button>`:''}${rm?`<button class="icon" data-a="rm" aria-label="Remove">✕</button>`:''}</div></div>${times}${pbHtml(q,qi)}</div>${trimOpen===q.id&&trim?`<div class="trim"><label class="tlab">Start at<input data-f="start" value="${esc(fmtSec(q.start))}" placeholder="0:15" inputmode="numeric"></label><label class="tlab">End at<input data-f="end" value="${esc(fmtSec(q.end))}" placeholder="3:40" inputmode="numeric"></label><button data-a="trimSave">Save</button><button class="ghost" data-a="trimCancel">Cancel</button></div>`:''}</li>`}).join(''):`<li class="mute" style="padding:10px 0">${view.mine?'No hearted songs here yet.':view.tab==='sung'?'Nobody has sung yet.':'No songs yet.'}</li>`;
+  $('#nowRx').innerHTML='';
+  $('#rxPad').classList.toggle('hide',!now||!!state.ended);if(!$('#rxPad .rxe'))$('#rxPad').innerHTML='<span class="rxe">'+REACTS.map(e=>`<button type="button" data-e="${e}" aria-label="Send ${e}">${e}</button>`).join('')+'</span><button type="button" class="vbtn" id="nowVote" data-a="sheet" aria-label="Vote and rate this song"></button>';
+  if(now){const me=(now.votes||{})[myId]||{},x=stats(now),v=me.f||me.v||me.r;$('#nowVote').className='vbtn'+(v?' on':'');$('#nowVote').innerHTML=(v?'♥':'♡')+'<span>'+((x.f+x.l+x.rn)||'')+'</span>';$('#nowVote').dataset.id=now.id}
   if(sheetId&&$('#songSheet').open){const h=sheetHtml();if(h)$('#sheetBody').innerHTML=h;else closeSheet()}
   {const c=state.check,mine=c&&((c.stage==='host'&&adm)||(c.stage==='guest'&&c.who===myId&&!isHost));
    $('#tvNeed').classList.toggle('hide',!(isHost&&c));
@@ -1005,7 +1041,7 @@ function render(){
    aliveTick();}
   {const M=state.msgs||[],seen=store.get('encore.seen.'+code,[]),unread=M.filter(m=>!seen.includes(m.id)),last=unread.at(-1);
    $('#annPanel').classList.toggle('hide',!(adm||(!isHost&&isCo(state.members[myId])))||over);
-   $('#msgsBtn').classList.toggle('hide',!M.length);$('#msgsBtn').innerHTML='Messages'+(unread.length?` <span class="n">${unread.length}</span>`:'');
+   $('#msgsBtn').classList.toggle('hide',!M.length);$('#msgsBtn').innerHTML='💬'+(unread.length?` <span class="n">${unread.length}</span>`:'');
    $('#annBanner').classList.toggle('hide',!last||isHost&&document.body.classList.contains('tv'));
    if(last){$('#annWho').textContent='📣 '+last.by+' · '+new Date(last.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});$('#annTxt').textContent=last.text;$('#annBanner').dataset.id=last.id}
    $('#msgsList').innerHTML=M.slice().reverse().map(m=>`<li><div class="annw">${esc(m.by)} · ${esc(new Date(m.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))}</div>${esc(m.text)}</li>`).join('');
@@ -1157,6 +1193,7 @@ $('#dupNo').onclick=()=>{pending=null;$('#dup').classList.add('hide')};
 function rxClick(e){const b=e.target.closest('.rx button');if(!b)return false;if(offline&&role==='guest'){toast('The host is offline, so votes can’t be saved right now');return true}const id=b.closest('.rx').dataset.id,a=b.dataset.a;
   if(a==='f')send({t:'vote',id,k:'f'});else if(a==='like')send({t:'vote',id,k:'v',val:1});else if(a==='dis')send({t:'vote',id,k:'v',val:-1});else if(a==='r')send({t:'vote',id,k:'r',val:+b.dataset.v});return true}
 $('#nowRx').onclick=rxClick;
+let rxMine=0;$('#rxPad').onclick=e=>{if(e.target.closest('#nowVote')){openSheet($('#nowVote').dataset.id);return}const b=e.target.closest('button[data-e]');if(!b)return;const t=Date.now();if(t-rxMine<200)return;rxMine=t;try{navigator.vibrate&&navigator.vibrate(10)}catch{}if(role==='host')reactIn(myId,b.dataset.e);else if(hostConn&&hostConn.open)hostConn.send({t:'react',e:b.dataset.e})};
 function songAct(a,id,li){const i=state.queue.findIndex(q=>q.id===id);
   if(a==='sheet')return openSheet(id);
   if(a==='rm')send({t:'remove',id});
