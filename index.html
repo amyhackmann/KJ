@@ -127,6 +127,7 @@ summary.small{font-family:Inter,sans-serif;font-size:14px;font-weight:600;min-he
 .alert{background:var(--panel);border:2px solid var(--line);border-left:10px solid var(--acc);border-radius:12px;padding:12px 14px;box-shadow:4px 4px 0 var(--line)}
 .alert.req{border-left-color:#2bb24c}.alert p{margin:0 0 8px;font-weight:600}.alert .row button{font-size:14px;padding:8px 12px}
 body.tv #hostAlerts{display:none}
+.pname{font-family:"Archivo Black",sans-serif;font-size:clamp(18px,2.4vw,26px);color:var(--acc);line-height:1.1}.tvp{color:#f6efe4;font-size:clamp(16px,1.6vw,26px);flex:none}
 .cobadge{font-size:14px;font-weight:700;background:var(--hi);color:var(--hiink);border-radius:20px;padding:6px 12px}
 .tvalert{margin-left:auto;background:#e63946;color:#fff;border-radius:20px;padding:2px 12px;font-weight:700;flex:none}
 .tvbar,.tvqr{display:none}
@@ -180,8 +181,13 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
       <p class="mute">This screen becomes the player. Keep it open during the party.</p>
       <label for="hostName">Your name</label>
       <input id="hostName" maxlength="12" autocomplete="nickname" required placeholder="First name or nickname">
-      <label for="hostCode">Room code (optional)</label>
-      <input id="hostCode" maxlength="8" placeholder="Leave blank for a random one" autocapitalize="characters">
+      <label for="partyName">Party name (optional)</label>
+      <input id="partyName" maxlength="40" placeholder="e.g. Amy’s 40th, Friday 80s night">
+      <p class="mute" style="margin:6px 0 0">Shows on the TV and phones, and names your saved lists.</p>
+      <details class="trimadd"><summary class="small">Pick my own room code</summary>
+        <input id="hostCode" maxlength="8" placeholder="e.g. AMY40" autocapitalize="characters" aria-label="Custom room code">
+        <p class="mute">Optional. Otherwise you get a random 5-letter code, which is what guests type to join.</p>
+      </details>
       <p><button type="submit">Start a room</button></p>
     </form>
     <form class="panel ticket" id="joinForm">
@@ -209,11 +215,11 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
   <div id="hostAlerts" aria-live="polite"></div>
   <div class="alert over hide" id="overBanner"><p id="overTxt"></p><div class="row"><button type="button" id="overExport">Export the list</button><button type="button" class="ghost hide" id="reopenBtn">Reopen the party</button></div></div>
   <div class="alert hide" id="offlineBanner"><p>The host is offline, so you’re looking at the copy saved on this phone. You can still view, sort and export the list.</p></div>
-  <div class="tvbar" id="tvBar"><span class="code" id="tvCode"></span><span class="lbl">Now</span><span class="tvnow" id="tvNow">Nothing yet</span><span class="lbl">Up next</span><ol id="tvNext"></ol><span class="tvalert hide" id="tvAlert"></span></div>
+  <div class="tvbar" id="tvBar"><span class="pname tvp hide" id="tvPName"></span><span class="code" id="tvCode"></span><span class="lbl">Now</span><span class="tvnow" id="tvNow">Nothing yet</span><span class="lbl">Up next</span><ol id="tvNext"></ol><span class="tvalert hide" id="tvAlert"></span></div>
   <div class="top">
     <div class="codebox">
       <div class="qr hide" id="qrSmall" title="Scan to join"></div>
-      <div><div class="mute">Room code</div><div class="code" id="codeOut"></div></div>
+      <div><div class="pname hide" id="pName"></div><div class="mute">Room code</div><div class="code" id="codeOut"></div></div>
     </div>
     <div class="row">
       <span class="status"><span class="dot" id="dot"></span><span id="statusTxt">Connecting…</span></span>
@@ -333,6 +339,7 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
 <dialog id="invite" aria-labelledby="invTitle">
   <form method="dialog" class="invclose"><button class="icon" aria-label="Close">✕</button></form>
   <h2 id="invTitle">Invite people</h2>
+  <div class="pname hide" id="invPName" style="margin-top:4px"></div>
   <p class="mute">Scan with a phone camera, or share the link.</p>
   <div class="qr" id="qrInvite"></div>
   <div class="mute" style="margin-top:14px">Room code</div>
@@ -407,12 +414,12 @@ function can(s,who,act,item){
 }
 
 /* ---------- host ---------- */
-function hostStart(name,c){
+function hostStart(name,c,pn){
   role='host';code=c;
   state=store.get('encore.room.'+c,null);
   if(!state||state.hostId!==myId||!state.created||Date.now()-state.created>TTL)state={hostId:myId,hostName:name,created:Date.now(),rules:{add:'all',edit:'host',ctl:'host',skip:'0',idle:'60'},members:{},queue:[],now:null,played:[],paused:false};
   state.rules.ctl=state.rules.ctl||'host';state.rules.skip=state.rules.skip||'0';state.rules.idle=state.rules.idle||'60';state.lastAct=Date.now();state.away=false;state.played=state.played||[];
-  state.hostName=name;state.paused=false;for(const k in state.members)state.members[k].online=false;
+  state.hostName=name;if(pn)state.partyName=pn;state.paused=false;for(const k in state.members)state.members[k].online=false;
   enterRoom();openPeer(PREFIX+c);startHostTimers();
 }
 let timersOn=false;function startHostTimers(){if(timersOn)return;timersOn=true;setInterval(()=>{if(role==='host'&&state&&Date.now()-state.created>TTL)closeRoom()},30e3)}
@@ -666,6 +673,8 @@ function render(){
       +warns.map(([g,w])=>`<div class="alert" data-g="${esc(g)}"><p>${esc(state.members[g].name)} made ${w.d} deletion${w.d===1?'':'s'} of other people’s songs and ${w.m} move${w.m===1?'':'s'} in the last 5 minutes.</p><div class="row"><button class="red" data-act="revoke">Remove their controls</button><button class="ghost" data-act="ok">It’s fine</button></div></div>`).join('');
     const n=reqs.length+warns.length;$('#tvAlert').classList.toggle('hide',!n);$('#tvAlert').textContent=n+(n===1?' alert: exit TV mode to see it':' alerts: exit TV mode to see them');
   }
+  const pn=state.partyName||'';for(const id of ['#pName','#tvPName','#invPName']){$(id).textContent=pn;$(id).classList.toggle('hide',!pn)}
+  if(pn&&!$('#listName').value)$('#listName').placeholder=pn;document.title=pn?pn+' · KJ Party':'KJ Party: be your own Karaoke DJ';
   $('#awayGuest').classList.toggle('hide',isHost||!state.away||!!state.ended);
   const over=!!state.ended;
   $('#overBanner').classList.toggle('hide',!over);$('#reopenBtn').classList.toggle('hide',!isHost);
@@ -729,14 +738,14 @@ function showRecent(){
     else if(k.startsWith('encore.cache.')){const c=store.get(k,null);if(c&&c.s)rows.push({code:k.slice(13),s:c.s,host:false,name:c.name})}}}catch{}
   rows.sort((a,b)=>b.s.created-a.s.created);
   $('#recent').classList.toggle('hide',!rows.length);
-  $('#recentList').innerHTML=rows.map(r=>{const n=(r.s.played||[]).length+(r.s.now?1:0)+r.s.queue.length;return `<li><span><strong>${esc(r.code)}</strong> <span class="mute">${r.host?'You hosted':'Hosted by '+esc(r.s.hostName)} · ${n} song${n===1?'':'s'}${r.s.ended?' · party ended':''} · closes ${esc(fmtTime(r.s.created+TTL))}</span></span><button data-code="${esc(r.code)}" data-host="${r.host?1:0}">Open</button></li>`}).join('');
+  $('#recentList').innerHTML=rows.map(r=>{const n=(r.s.played||[]).length+(r.s.now?1:0)+r.s.queue.length;return `<li><span><strong>${esc(r.s.partyName?r.s.partyName+' · ':'')}${esc(r.code)}</strong> <span class="mute">${r.host?'You hosted':'Hosted by '+esc(r.s.hostName)} · ${n} song${n===1?'':'s'}${r.s.ended?' · party ended':''} · closes ${esc(fmtTime(r.s.created+TTL))}</span></span><button data-code="${esc(r.code)}" data-host="${r.host?1:0}">Open</button></li>`}).join('');
 }
 showRecent();
 $('#recentList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.code,n=store.get('encore.name','')||'Guest';
   if(b.dataset.host==='1')return hostStart(n,c);
   const cached=store.get('encore.cache.'+c,null);state=cached&&cached.s;offline=true;if(state&&state.ended){seenEnd=true;view.tab='all'}guestStart(cached&&cached.name||n,c);render()};
 const h=location.hash.match(/^#room-([A-Z0-9]+)$/);if(h){$('#joinCode').value=h[1];setTimeout(()=>$('#joinName').focus(),50)}
-$('#hostForm').onsubmit=e=>{e.preventDefault();const n=$('#hostName').value.trim();store.set('encore.name',n);hostStart(n,cleanCode($('#hostCode').value)||randCode())};
+$('#hostForm').onsubmit=e=>{e.preventDefault();const n=$('#hostName').value.trim();store.set('encore.name',n);hostStart(n,cleanCode($('#hostCode').value)||randCode(),$('#partyName').value.trim().slice(0,40))};
 $('#joinForm').onsubmit=e=>{e.preventDefault();const c=cleanCode($('#joinCode').value);if(c.length<3)return toast('Enter the room code');guestStart($('#joinName').value.trim(),c)};
 document.addEventListener('pointerdown',()=>{if(role==='host'&&state)state.lastAct=Date.now()},true);
 document.addEventListener('keydown',()=>{if(role==='host'&&state)state.lastAct=Date.now()},true);
@@ -761,7 +770,7 @@ $('#copyLink').onclick=()=>{const u=joinUrl();$('#invCode').textContent=code;$('
   $('#invShare').classList.toggle('hide',!navigator.share);
   try{$('#invite').showModal()}catch{$('#invite').setAttribute('open','')}};
 $('#invCopy').onclick=async()=>{const u=joinUrl();try{await navigator.clipboard.writeText(u);toast('Invite link copied')}catch{$('#invLink').select();toast('Select the link and copy it')}};
-$('#invShare').onclick=async()=>{try{await navigator.share({title:'KJ Party',text:'Join my KJ Party karaoke room! Code '+code,url:joinUrl()})}catch{}};
+$('#invShare').onclick=async()=>{try{await navigator.share({title:state&&state.partyName||'KJ Party',text:'Join '+(state&&state.partyName?state.partyName:'my KJ Party karaoke room')+'! Code '+code,url:joinUrl()})}catch{}};
 $('#invite').addEventListener('click',e=>{if(e.target.id==='invite')$('#invite').close()});
 $('#invLink').onfocus=e=>e.target.select();
 $('#tvBtn').onclick=()=>setTV(true);$('#tvExit').onclick=()=>setTV(false);
@@ -812,7 +821,7 @@ $('#hostAlerts').onclick=e=>{const b=e.target.closest('button');if(!b)return;con
   if(a[0]==='g')grant(g,+a.slice(1));else if(a==='no')decline(g);else if(a==='revoke')revoke(g);else if(a==='ok'){warned[g].open=false;render()}};
 $('#askBtn').onclick=()=>{send({t:'ask'});toast('Asked the host for controls')};
 const stamp=()=>new Date().toLocaleString([], {weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
-const listName=()=>$('#listName').value.trim()||'KJ Party room '+code;
+const listName=()=>$('#listName').value.trim()||(state&&state.partyName)||'KJ Party room '+code;
 const header=()=>`${listName()}\nExported ${stamp()} by ${nameOf(myId)}\n\n`;
 const fileSafe=t=>t.replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').slice(0,40)||'kjparty';
 $('#shareList').onclick=async()=>{
