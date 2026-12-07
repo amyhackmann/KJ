@@ -324,6 +324,24 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
 .steps{margin:6px 0 0;padding-left:20px;font-size:13px;color:var(--mute);line-height:1.35}.steps li{margin:2px 0}.steps1{margin:2px 0 0;font-size:13px}
 .pfx{display:flex;align-items:stretch;margin-top:4px;border:2px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}.pfx>span{display:flex;align-items:center;padding:0 6px 0 10px;flex:none;white-space:nowrap;font-weight:800;font-size:16px;color:var(--ink);background:var(--hi);color:var(--hiink)}
 #home .pfx input{border:0;margin:0;border-radius:0;min-width:0;padding-left:8px;flex:1;width:0}
+/* compact phone layout (Amy 2026-12-07) */
+@media(max-width:700px){
+.top{margin-bottom:8px;gap:6px;align-items:center}
+.codebox{gap:8px;align-items:baseline}.codebox>div{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.rclab{display:none}.code{font-size:26px!important}.pname{font-size:18px}
+.top .row{gap:5px;flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.top .row::-webkit-scrollbar{display:none}
+.top .row button{min-height:36px!important;min-width:40px;padding:4px 9px!important;font-size:16px!important;flex:none}
+.top .row .bl{display:none}#askBtn .bl{display:inline}
+.top .status{font-size:0;gap:0;flex:none;order:-1}.top .status .dot{margin-right:2px}
+.ptabs{margin-bottom:8px!important;gap:4px}.ptabs button{flex-direction:row;gap:4px;min-height:38px;font-size:13px}.ptabs button i{font-size:17px}
+.stack{gap:10px!important}.panel{padding:10px 12px!important}
+#playerPanel{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}#playerPanel .stage{flex:1 1 100%}
+#nowInfo{flex:1 1 0;min-width:0}#nowInfo .now{font-size:15px}.ctl{margin-top:0!important;flex:none;gap:6px}.ctl button{min-height:40px;padding:6px 12px;font-size:14px}
+#rxPad{flex:1 1 100%}
+.panel h2,#io summary{font-size:18px!important;margin-bottom:6px}#nowInfo.idle0 #nowPlain{display:none}#nowInfo.idle0{flex:0 0 0}#nowInfo.idle0~.ctl{flex:1 1 100%}.ctl button{flex:1}.grid{gap:10px!important}#nowInfo .now{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ptabs button{font-size:12px!important}#addForm p.mute{font-size:13px}.trimadd{margin-top:6px}
+.lhead .tabs{width:auto;margin:0}.lhead{flex-wrap:nowrap}.lhead .tabs button{min-height:32px;padding:3px 10px;font-size:13px}
+.sortrow{margin-top:6px}.sortrow select,.sortrow .chk{min-height:36px}
+}
 </style>
 </head>
 <body>
@@ -377,21 +395,21 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
   <div class="top">
     <div class="codebox">
       <div class="qr hide" id="qrSmall" title="Scan to join"></div>
-      <div><div class="pname hide" id="pName"></div><div class="mute">Room code</div><div class="code" id="codeOut"></div></div>
+      <div><div class="pname hide" id="pName"></div><div class="mute rclab">Room code</div><div class="code" id="codeOut"></div></div>
     </div>
     <div class="row">
       <span class="status"><span class="dot" id="dot"></span><span id="statusTxt">Connecting…</span></span>
-      <button class="ghost hide" id="remoteBtn" title="Host remote: control the party from your phone">📱 Remote</button>
+      <button class="ghost hide" id="remoteBtn" title="Host remote: control the party from your phone"aria-label="Remote">📱<span class="bl"> Remote</span></button>
       <span class="cobadge hide" id="remoteBadge">📱 Host remote</span>
-      <button class="ghost" id="copyLink" title="Invite link and QR code">🔗 Invite</button>
-      <button class="hide" id="tvBtn" title="Full-screen Karaoke Screen/TV">📺 Karaoke Screen/TV</button>
-      <button class="ghost hide" id="endBtn" title="End the party">⏹ End</button>
+      <button class="ghost" id="copyLink" title="Invite link and QR code"aria-label="Invite">🔗<span class="bl"> Invite</span></button>
+      <button class="hide" id="tvBtn" title="Full-screen Karaoke Screen/TV"aria-label="Karaoke Screen/TV">📺<span class="bl"> Karaoke Screen/TV</span></button>
+      <button class="ghost hide" id="endBtn" title="End the party"aria-label="End party">⏹<span class="bl"> End</span></button>
       <button class="ghost hide" id="brbBtn" aria-pressed="false"><span class="sdot s-on" id="brbDot"></span><span id="brbTxt">Here</span></button>
-      <button class="ghost hide" id="askBtn" title="Ask the host for controls">🙋 Ask host</button>
+      <button class="ghost hide" id="askBtn" title="Ask the host for controls"aria-label="Ask host">🙋<span class="bl"> Ask host</span></button>
       <span class="cobadge hide" id="coBadge"></span>
       <button class="ghost" id="msgsBtn" aria-haspopup="dialog" aria-label="Messages" title="Messages">💬</button>
       <button class="ghost" id="helpBtn" aria-haspopup="dialog" aria-label="Help" title="Help">?</button>
-      <button class="ghost" id="leave" title="Leave the room">🚪 Leave</button>
+      <button class="ghost" id="leave" title="Leave the room"aria-label="Leave">🚪<span class="bl"> Leave</span></button>
     </div>
   </div>
 
@@ -417,7 +435,7 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
       </form>
       <div class="panel hide" id="coPanel" data-fold="1"><h2>You’re a co-host</h2><p id="coTxt">You can add, delete, reorder, play and skip songs for everyone. Room rules and who gets controls stay with the host.</p></div>
       <div class="panel" id="playerPanel">
-        <div class="stage" id="stage"><div id="player"></div><div class="ncard hide" id="ncard"><div class="ncl">Up next</div><div class="ncname" id="ncName"></div><div class="nct" id="ncTitle"></div><div class="ncc" id="ncCount"></div></div><div class="ncard hide" id="awayCard"><div class="ncl">Paused</div><div class="ncname" style="font-size:clamp(36px,6vw,90px)">Still singing?</div><div class="nct" id="awayTxt" style="font-size:clamp(15px,1.8vw,28px)"></div><button id="awayBtn" style="margin-top:14px;font-size:20px;padding:14px 26px;background:#ffd23f;color:#141110;border-color:#ffd23f">Keep the party going</button></div><div class="tvqr" id="tvQr"><div class="qr hide" id="qrBig"></div><div class="tvqrcode"><b>KJ Party</b> · Guests scan to join<br>Room <span id="tvQrCode"></span></div></div><div class="idle" id="idle"><div class="iwrap"><div class="ititle">KJ Party</div><div class="irow"><div class="iq guestq"><div class="isub">🎤 Guests: scan to join</div><div class="qr hide" id="qrIdle"></div><div class="iql">Room <b class="rc"></b></div></div><div class="iq hostq hide" id="idleHost"><div class="isub hsub">⭐ Host: scan with your phone</div><div class="qr" id="qrIdleHost"></div><div class="iql">or open the site, tap <b>⭐ Host</b><br>and type <b class="rc"></b></div><div class="iql hide" id="setupCount"></div></div></div><h3 id="idleTitle">Queue is empty</h3><p class="ilink">Or open <b class="siteurl"></b> and enter room <strong id="idleCode"></strong></p></div></div><h3 id="idleTitle">Queue is empty</h3><p class="ilink">Or open <b class="siteurl"></b> and enter room <strong id="idleCode"></strong></p><div class="iq hide" id="idleHost"><div class="qr" id="qrIdleHost"></div><div><div class="iql"><b>⭐ Host</b>: scan this with your phone,<br>or open the site, tap <b>⭐ Host</b><br>and type room <b class="rc"></b></div><div class="iql hide" id="setupCount" style="color:#ffd23f;font-weight:700;margin-top:4px"></div></div></div></div></div></div>
+        <div class="stage" id="stage"><div id="player"></div><div class="ncard hide" id="ncard"><div class="ncl">Up next</div><div class="ncname" id="ncName"></div><div class="nct" id="ncTitle"></div><div class="ncc" id="ncCount"></div></div><div class="ncard hide" id="awayCard"><div class="ncl">Paused</div><div class="ncname" style="font-size:clamp(36px,6vw,90px)">Still singing?</div><div class="nct" id="awayTxt" style="font-size:clamp(15px,1.8vw,28px)"></div><button id="awayBtn" style="margin-top:14px;font-size:20px;padding:14px 26px;background:#ffd23f;color:#141110;border-color:#ffd23f">Keep the party going</button></div><div class="tvqr" id="tvQr"><div class="qr hide" id="qrBig"></div><div class="tvqrcode"><b>KJ Party</b> · Guests scan to join<br>Room <span id="tvQrCode"></span></div></div><div class="idle" id="idle"><div class="iwrap"><div class="ititle">KJ Party</div><div class="irow"><div class="iq guestq"><div class="isub">🎤 Guests: scan to join</div><div class="qr hide" id="qrIdle"></div><div class="iql">Room <b class="rc"></b></div></div><div class="iq hostq hide" id="idleHost"><div class="isub hsub">⭐ Host: scan with your phone</div><div class="qr" id="qrIdleHost"></div><div class="iql">or open the site, tap <b>⭐ Host</b><br>and type <b class="rc"></b></div><div class="iql hide" id="setupCount"></div></div></div><h3 id="idleTitle">Queue is empty</h3><p class="ilink">Or open <b class="siteurl"></b> and enter room <strong id="idleCode"></strong></p></div></div></div>
         <div id="nowInfo">
           <div class="nowcard hide" id="nowCard"><img id="nowImg" alt=""><div><div class="mute">Now playing</div><div class="now" id="nowTitle2"></div><div class="mute" id="nowBy2"></div></div></div>
           <div id="nowPlain"><div class="now" id="nowTitle">Nothing playing</div><div class="mute" id="nowBy"></div></div>
@@ -487,7 +505,7 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
           <input id="url" aria-label="YouTube link" placeholder="Paste a YouTube link" inputmode="url" autocomplete="off">
           <button type="submit">Add</button>
         </div>
-        <p class="mute" style="margin:6px 0 0">Need one? <a id="searchLink" href="https://www.youtube.com/results?search_query=karaoke" target="_blank" rel="noopener">Search YouTube for karaoke versions</a>, then tap Share, Copy link.</p>
+        <p class="mute" style="margin:6px 0 0">Need one? <a id="searchLink" href="https://www.youtube.com/results?search_query=karaoke" target="_blank" rel="noopener">Search YouTube karaoke</a>, copy the link.</p>
         <details class="trimadd"><summary class="small">Skip intro or outro (optional)</summary>
           <div class="row"><label class="tlab">Start at<input id="addStart" placeholder="0:15" inputmode="numeric"></label><label class="tlab">End at<input id="addEnd" placeholder="3:40" inputmode="numeric"></label></div>
           <p class="mute">Use minutes:seconds. A link with ?t= in it sets the start for you.</p>
@@ -1032,7 +1050,7 @@ function render(){
   if(isHost){$('#setupCount').classList.toggle('hide',!(state.setup&&!state.remoteUsed));}
   if(isHost){const show=!!state.setup&&!state.remoteUsed;$('#idleHost').classList.toggle('hide',!show);if(show&&render.rk!==state.adminKey){render.rk=state.adminKey;makeQR($('#qrIdleHost'),remoteUrl())}}
   $('#idleTitle').textContent=(isHost&&state.setup)?(state.remoteUsed?'The host is setting up on their phone…':'Waiting for the host to scan the ⭐ code'):now?(started?'Playing':'Ready when the host is'):(state.queue.length?'Ready when the host is':'Queue is empty');
-  $('#nowTitle').textContent=now?nameOf(now.by)+' · '+clean(now.title):state.away?'Paused: is anyone still here?':'Nothing playing';
+  $('#nowTitle').textContent=now?nameOf(now.by)+' · '+clean(now.title):state.away?'Paused: is anyone still here?':'Nothing playing';$('#nowInfo').classList.toggle('idle0',!now&&!state.away);
   $('#nowBy').textContent='';
   $('#nowCard').classList.toggle('hide',isHost||!now);$('#nowPlain').classList.toggle('hide',!isHost&&!!now);
   if(now&&!isHost){$('#nowImg').src='https://i.ytimg.com/vi/'+encodeURIComponent(now.vid)+'/mqdefault.jpg';$('#nowTitle2').textContent=nameOf(now.by)+' · '+clean(now.title);$('#nowBy2').textContent=(state.paused?' · paused':'')}
