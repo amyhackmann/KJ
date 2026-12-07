@@ -254,7 +254,7 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
   <div class="alert hide" id="awayGuest"><p>The playlist paused because nobody has used KJ Party for a while. Still here?</p><button id="hereBtn">We’re still here, keep playing</button></div>
   <div class="alert over hide" id="overBanner"><p id="overTxt"></p><div class="row"><button type="button" id="overExport">Export the list</button><button type="button" class="ghost hide" id="reopenBtn">Reopen the party</button></div></div>
   <div class="alert hide" id="offlineBanner"><p>The host is offline, so you’re looking at the copy saved on this phone. You can still view, sort and export the list.</p></div>
-  <div class="tvbar" id="tvBar"><span class="pname tvp hide" id="tvPName"></span><span class="code" id="tvCode"></span><span class="lbl">Now</span><span class="tvnow" id="tvNow">Nothing yet</span><span class="lbl">Up next</span><ol id="tvNext"></ol><span class="tvalert hide" id="tvAlert"></span><span class="tvneed hide" id="tvNeed">Host needs action</span></div>
+  <div class="tvbar" id="tvBar"><span class="pname tvp hide" id="tvPName"></span><span class="code" id="tvCode"></span><span class="lbl">Now</span><span class="tvnow" id="tvNow">Nothing yet</span><span class="lbl">Up next</span><ol id="tvNext"></ol><span class="tvalert hide" id="tvAlert"></span><span class="tvneed hide" id="tvNeed">Host action needed</span></div>
   <div class="top">
     <div class="codebox">
       <div class="qr hide" id="qrSmall" title="Scan to join"></div>
@@ -471,7 +471,7 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
       <li><b>Phone mirrored to the TV.</b> This works, but the phone has to stay on this page, and its notifications show on the TV. A laptop is better.</li>
     </ul>
     <h3>2. Run the party from your phone</h3>
-    <ul><li><b>Easiest:</b> on the TV, tap <b>Start on a TV</b>. Nothing to type there. Scan the yellow-bordered host code with your phone and fill in your name and party name on the phone. If nobody scans it within 15 minutes, the room closes.</li><li>The TV start screen shows two QR codes. Scan the one with the yellow border, <b>Host</b>, with your own phone first. It disappears once your phone connects, and each host code only works once. No camera handy? On your phone, type the room code plus HOST (for example ABCDE-HOST) in Join a room. That works until the first host joins. Anyone who scans an old host code or types the HOST code after that joins as a guest, and you get a request to make them a co-host. Need another? Tap <b>Host remote (phone)</b> on the TV screen. Your phone gets every host control, including TV mode on and off, while the TV just plays.</li><li>Don’t share the host remote code. Guests use the regular invite QR.</li><li>On the remote, and on a co-host’s phone, tap <b>Party</b> for the normal guest view (add, vote, the list) and <b>Host controls</b> or <b>Co-host tools</b> for the rest. A red number on that tab means someone is waiting on you.</li><li><b>Message everyone</b> (Host controls or Co-host tools): type a short note, like “Pizza’s here!”. It pops up on every phone with a buzz, and on the TV if you leave that box ticked. Guests can close it with ✕ and read it again under <b>Messages</b>.</li><li><b>Still having a party?</b> After 3 hours with no activity, your phone and the TV ask you to confirm, and the TV bar flashes “Host needs action”. If nobody answers within 15 minutes, the next co-host (or the guest who joined first) is asked to take over. If they don’t answer within 15 minutes either, the party ends. The list stays for export until the room closes.</li><li>Co-hosts don’t get their own code. They join with the normal code, then you tap <b>Make co-host</b> next to their name, or approve their <b>Ask for controls</b> request.</li></ul>
+    <ul><li><b>Easiest:</b> on the TV, tap <b>Start on a TV</b>. Nothing to type there. Scan the yellow-bordered host code with your phone and fill in your name and party name on the phone. If nobody scans it within 15 minutes, the room closes.</li><li>The TV start screen shows two QR codes. Scan the one with the yellow border, <b>Host</b>, with your own phone first. It disappears once your phone connects, and each host code only works once. No camera handy? On your phone, type the room code plus HOST (for example ABCDE-HOST) in Join a room. That works until the first host joins. Anyone who scans an old host code or types the HOST code after that joins as a guest, and you get a request to make them a co-host. Need another? Tap <b>Host remote (phone)</b> on the TV screen. Your phone gets every host control, including TV mode on and off, while the TV just plays.</li><li>Don’t share the host remote code. Guests use the regular invite QR.</li><li>On the remote, and on a co-host’s phone, tap <b>Party</b> for the normal guest view (add, vote, the list) and <b>Host controls</b> or <b>Co-host tools</b> for the rest. A red number on that tab means someone is waiting on you.</li><li><b>Message everyone</b> (Host controls or Co-host tools): type a short note, like “Pizza’s here!”. It pops up on every phone with a buzz, and on the TV if you leave that box ticked. Guests can close it with ✕ and read it again under <b>Messages</b>.</li><li><b>Still having a party?</b> After 3 hours with nobody touching KJ Party, the TV bar flashes “Host action needed” and your phone asks you to confirm. If songs are still playing, that’s all: the video isn’t interrupted. Once the playlist stops, or after 4 hours with nobody touching it, the TV also shows a big “Still having a party?” card. If nobody answers within 15 minutes, the next co-host (or the guest who joined first) is asked to take over. If they don’t answer within 15 minutes either, the party ends. The list stays for export until the room closes.</li><li>Co-hosts don’t get their own code. They join with the normal code, then you tap <b>Make co-host</b> next to their name, or approve their <b>Ask for controls</b> request.</li></ul>
     <h3>3. Get the room ready</h3>
     <ul>
       <li>Plug the laptop in and turn off sleep or the screensaver.</li>
@@ -549,7 +549,7 @@ function toSec(v){v=String(v||'').trim();if(!v)return null;if(/^\d+$/.test(v))re
 const fmtSec=n=>n==null?'':Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 function ytStart(u){try{const x=new URL(String(u).trim());const t=x.searchParams.get('t')||x.searchParams.get('start');return t?toSec(t.replace(/s$/,'s')):null}catch{return null}}
 function ytId(u){u=String(u).trim();if(/^[\w-]{11}$/.test(u))return u;try{const x=new URL(u);if(x.hostname.endsWith('youtu.be'))return x.pathname.slice(1,12);if(x.searchParams.get('v'))return x.searchParams.get('v').slice(0,11);const m=x.pathname.match(/\/(embed|shorts|live)\/([\w-]{11})/);if(m)return m[2]}catch{}return null}
-const SETUP_MS=15*60e3,ALIVE_AFTER=3*3600e3,ALIVE_WAIT=15*60e3;
+const SETUP_MS=15*60e3,ALIVE_AFTER=3*3600e3,ALIVE_WAIT=15*60e3,ALIVE_CAP=4*3600e3;
 const randCode=()=>Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');
 const cleanCode=c=>c.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
 const joinUrl=()=>location.href.split('#')[0]+'#room-'+code;
@@ -573,15 +573,21 @@ function can(s,who,act,item){
 function hostStart(name,c,pn){
   role='host';code=c;
   state=store.get('encore.room.'+c,null);
-  if(!state||state.hostId!==myId||!state.created||Date.now()-state.created>TTL)state={hostId:myId,hostName:name,created:Date.now(),rules:{add:'all',edit:'host',ctl:'host',skip:'0',idle:'60'},members:{},queue:[],now:null,played:[],paused:false};
-  state.adminKey=state.adminKey||uid();state.rules.ctl=state.rules.ctl||'host';state.rules.skip=state.rules.skip||'0';state.rules.idle=state.rules.idle||'60';state.lastAct=Date.now();state.away=false;state.played=state.played||[];
+  if(!state||state.hostId!==myId||!state.created||Date.now()-state.created>TTL)state={hostId:myId,hostName:name,created:Date.now(),rules:{add:'all',edit:'host',ctl:'host',skip:'0',idle:'0'},members:{},queue:[],now:null,played:[],paused:false};
+  state.adminKey=state.adminKey||uid();state.rules.ctl=state.rules.ctl||'host';state.rules.skip=state.rules.skip||'0';state.rules.idle=state.rules.idle||'0';state.lastAct=Date.now();state.away=false;state.played=state.played||[];
   state.hostName=name;if(pn)state.partyName=pn;state.paused=false;for(const k in state.members)state.members[k].online=false;
   enterRoom();openPeer(PREFIX+c);startHostTimers();
 }
 function checkAlive(){
   if(role!=='host'||!state||closed||state.ended||state.setup)return;
-  const c=state.check,t=Date.now();
-  if(!c){if(t-(state.lastAct||t)>ALIVE_AFTER){state.check={stage:'host',until:t+ALIVE_WAIT};broadcast()}return}
+  const c=state.check,t=Date.now(),playing=!!(started&&state.now&&!state.paused&&!state.away);
+  if(!c){if(t-(state.lastAct||t)>ALIVE_AFTER){state.check={stage:'host',until:t+ALIVE_WAIT,soft:playing};broadcast()}return}
+  if(c.stage==='host'){
+    const capped=t-(state.lastAct||t)>ALIVE_CAP;
+    if(playing&&!capped){if(!c.soft){c.soft=true;broadcast()}return}
+    if(capped&&c.soft){c.soft=false;c.until=t+ALIVE_WAIT;broadcast();return}
+    if(c.soft){c.soft=false;c.until=t+ALIVE_WAIT;broadcast();return}
+  }
   if(t<c.until)return;
   if(c.stage==='host'){const who=(state.succ||[]).find(id=>state.members[id]&&state.members[id].online&&!state.members[id].admin);
     if(who){state.check={stage:'guest',who,until:t+ALIVE_WAIT};broadcast();return}}
@@ -915,10 +921,10 @@ function render(){
   $('#nowRx').innerHTML=now?rxBar(now):'';
   {const c=state.check,mine=c&&((c.stage==='host'&&adm)||(c.stage==='guest'&&c.who===myId&&!isHost));
    $('#tvNeed').classList.toggle('hide',!(isHost&&c));
-   $('#aliveTv').classList.toggle('hide',!(isHost&&c&&document.body.classList.contains('tv')));
+   $('#aliveTv').classList.toggle('hide',!(isHost&&c&&!c.soft&&document.body.classList.contains('tv')));
    if(c)$('#aliveTv small').textContent=c.stage==='host'?'No activity for 3 hours':'Waiting for '+nameOf(c.who)+' to take over';
    $('#aliveCard').classList.toggle('hide',!mine);
-   if(mine){$('#aliveTxt').textContent=c.stage==='host'?'Still having a party? Nothing has happened for 3 hours.':'The host isn’t answering. Want to take over running the party?';$('#aliveYes').textContent=c.stage==='host'?'Yes, keep going':'Take over as host';}
+   if(mine){$('#aliveTxt').textContent=c.stage==='host'?(c.soft?'Your playlist has played for 3 hours without anyone touching KJ Party. Still there? The TV shows “Host action needed” until you tap.':'Still having a party? Nothing has happened for 3 hours.'):'The host isn’t answering. Want to take over running the party?';$('#aliveYes').textContent=c.stage==='host'?'Yes, keep going':'Take over as host';}
    aliveTick();}
   {const M=state.msgs||[],seen=store.get('encore.seen.'+code,[]),unread=M.filter(m=>!seen.includes(m.id)),last=unread.at(-1);
    $('#annPanel').classList.toggle('hide',!(adm||(!isHost&&isCo(state.members[myId])))||over);
@@ -1013,7 +1019,7 @@ $('#annPanel').onsubmit=e=>{e.preventDefault();const t=$('#annIn').value.trim();
 const markSeen=ids=>{const k='encore.seen.'+code,s0=store.get(k,[]);store.set(k,[...new Set(s0.concat(ids))].slice(-40));render()};
 $('#annX').onclick=()=>markSeen((state.msgs||[]).map(m=>m.id));
 $('#msgsBtn').onclick=()=>{markSeen((state.msgs||[]).map(m=>m.id));try{$('#msgsDlg').showModal()}catch{$('#msgsDlg').setAttribute('open','')}};
-function aliveTick(){const c=state&&state.check;if(!c)return;const left=Math.max(0,c.until-Date.now()),mm=Math.floor(left/60e3)+':'+String(Math.floor(left/1e3)%60).padStart(2,'0');
+function aliveTick(){const c=state&&state.check;if(!c)return;if(c.soft){$('#aliveCount').textContent='Songs keep playing. If nobody taps by the 4-hour mark, or the playlist ends, the TV asks everyone.';return}const left=Math.max(0,c.until-Date.now()),mm=Math.floor(left/60e3)+':'+String(Math.floor(left/1e3)%60).padStart(2,'0');
   const nxt=c.stage==='host'?'Otherwise a guest is asked to take over in ':'Otherwise the party ends in ';$('#aliveCount').textContent=nxt+mm+'.';$('#aliveTvCount').textContent=(c.stage==='host'?'Tap below or answer on your phone. ':'')+nxt+mm;}
 setInterval(aliveTick,1000);
 $('#aliveYes').onclick=()=>{const c=state.check;if(!c)return;if(c.stage==='guest'&&c.who===myId)send({t:'takehost'});else hostAct({t:'alive'})};
