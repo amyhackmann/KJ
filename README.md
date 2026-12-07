@@ -6,4 +6,4 @@ Shared YouTube karaoke rooms. The host opens the page on the TV or laptop and st
 
 Single static page (`index.html`). Rooms sync browser-to-browser through PeerJS's free public server; the host's screen must stay open. Rooms close 48 hours after they start, and nothing is stored on a server.
 
-Live at https://amyhackmann.github.io/kjparty/ (custom domain kj.amyhackmannconsulting.com coming)
+Live at https://amyhackmann.github.io/KJ/ (custom domain kj.amyhackmannconsulting.com once DNS is set up)

@@ -19,7 +19,7 @@ PICTURE: the player and the setlist themselves, front and centre.
 COLOUR and TYPE: stage-light yellow field, black ink, one hot red; night = black stage, yellow light. Archivo Black + Inter.
 LAYOUT: home = two tickets; host = player + setlist (TV mode = full-bleed stage + sidebar); guest = one thumb-friendly column.
 */
-:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#141110);--panel:light-dark(#fffaf0,#211c19);--ink:light-dark(#141110,#f6efe4);--mute:light-dark(#5c5246,#a89d8f);--line:light-dark(#141110,#3a322c);--acc:#e63946;--hi:light-dark(#141110,#ffd23f);--hiink:light-dark(#ffd23f,#141110)}
+:root{color-scheme:light;--bg:light-dark(#ffd23f,#141110);--panel:light-dark(#fffaf0,#211c19);--ink:light-dark(#141110,#f6efe4);--mute:light-dark(#5c5246,#a89d8f);--line:light-dark(#141110,#3a322c);--acc:#e63946;--hi:light-dark(#141110,#ffd23f);--hiink:light-dark(#ffd23f,#141110)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
@@ -271,55 +271,67 @@ body.tv .fl b{font-size:clamp(48px,5vw,90px)}body.tv .fl small{font-size:clamp(1
 .mto{font-weight:600;color:var(--mute)}
 .annb.atme{border-color:var(--acc);background:light-dark(#ffe9ea,#3a1d20)}
 .msgs .rpl{font-size:13px;min-height:32px;padding:2px 10px;margin-top:4px}
+
+/* compact home */
+#home.hero{gap:12px;max-width:560px;margin:0 auto}
+.hhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.hhead h1{font-size:clamp(36px,10vw,56px)}.hhead .tag{margin:2px 0 0;font-size:clamp(16px,4.4vw,22px)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:12px 14px;min-height:96px;border-radius:14px;box-shadow:4px 4px 0 var(--line);white-space:normal}
+.tile i{font-style:normal;font-size:26px;line-height:1}.tile b{font-size:16px;line-height:1.15}.tile small{font-weight:500;font-size:12px;line-height:1.25;opacity:.85}
+.tile.ghost{background:var(--panel);color:var(--ink)}
+.joinbox{padding:12px 14px}
+.jtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}.jtabs button{min-height:44px;font-size:15px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#home label{margin:6px 0 0;font-size:13px}#home label input{margin-top:4px;min-height:44px;padding:8px 12px}
+#home button.wide{width:100%;margin-top:10px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.foot{text-align:center;margin:0}
+.past li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--line);white-space:nowrap}.past li:first-child{border-top:0}
+.past .pinfo{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;font-size:14px}.past .pinfo b{font-size:15px;letter-spacing:.04em}
+.past button{min-height:36px;padding:4px 10px;font-size:13px;flex:none}
+dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);padding:20px;width:min(94vw,520px);box-shadow:8px 8px 0 var(--line)}dialog#pastDlg::backdrop{background:rgba(20,17,16,.6)}
+/* TV start screen: big green guest code, small host code */
+.idleqrs{flex-direction:column;align-items:center;gap:1.4vh;margin:0}
+.iq{width:auto}
+.iq.guestq .qr{width:min(46vh,34vw,360px);box-shadow:0 0 0 6px #2bb24c,0 0 36px 10px rgba(43,178,76,.75);animation:glow 2.4s ease-in-out infinite}
+.iq.guestq .iql{font-size:clamp(16px,2.6vh,30px);font-weight:700;margin-top:2.2vh}
+#idleHost{position:absolute;right:2.5vw;bottom:3vh;display:flex;align-items:center;gap:12px;text-align:left;background:rgba(255,210,63,.08);border:2px solid #ffd23f;border-radius:14px;padding:10px 14px}
+#idleHost .qr{width:min(15vh,12vw,130px);outline:0}#idleHost .iql{margin:0;font-size:clamp(12px,1.8vh,18px)}
+#idle h3{font-size:clamp(16px,2.6vh,28px);margin-top:1.4vh}#idle .ilink{color:#bbb;margin:.6vh 0 0;font-size:clamp(13px,2vh,20px)}
+.hc{font-family:"Archivo Black",sans-serif;letter-spacing:.04em}
 </style>
 </head>
 <body>
 <main class="wrap">
 
 <section id="home" class="hero">
-  <div>
-    <div class="row" style="justify-content:space-between;align-items:flex-start"><h1>KJ Party</h1><button class="ghost" id="helpHome" aria-haspopup="dialog">Help</button></div>
-    <p class="tag">Be your own Karaoke DJ</p>
-    <p>Start a room on the TV or laptop, share the code, and everyone queues YouTube songs from their phones. You decide who can add, delete, reorder and control playback. Rooms close after 48 hours.</p>
+  <div class="hhead"><div><h1>KJ Party</h1><p class="tag">Be your own Karaoke DJ</p></div><button class="ghost" id="helpHome" aria-haspopup="dialog">Help</button></div>
+  <div class="tiles">
+    <button type="button" class="tile" id="tvStart"><i>📺</i><b>Karaoke Screen/TV</b><small>Open on the TV. Guests and host scan from there.</small></button>
+    <button type="button" class="tile ghost" id="pastBtn"><i>🕘</i><b>Past rooms</b><small id="pastN">None yet</small></button>
   </div>
-  <div class="panel hide" id="recent">
-    <h2>Your recent rooms</h2>
-    <p class="mute">Rooms you hosted or joined in the last 48 hours. Open one to view, sort and export its list, even if the party’s over.</p>
-    <ul class="list members" id="recentList"></ul>
-  </div>
-  <div class="tickets">
-    <form class="panel ticket" id="hostForm">
-      <h2>Host a room</h2>
-      <p class="mute">This screen becomes the player. Keep it open during the party.</p>
-      <label for="hostName">Your name</label>
-      <input id="hostName" maxlength="12" autocomplete="nickname" required placeholder="First name or nickname">
-      <label for="partyName">Party name (optional)</label>
-      <input id="partyName" maxlength="40" placeholder="e.g. Amy’s 40th, Friday 80s night">
-      <p class="mute" style="margin:6px 0 0">Shows on the TV and phones, and names your saved lists.</p>
-      <details class="trimadd"><summary class="small">Pick my own room code</summary>
-        <input id="hostCode" maxlength="8" placeholder="e.g. AMY40" autocapitalize="characters" aria-label="Custom room code">
-        <p class="mute">Optional. Otherwise you get a random 5-letter code, which is what guests type to join.</p>
-      </details>
-      <p><button type="submit">Start a room</button></p>
+  <div class="panel joinbox">
+    <div class="seg jtabs" role="tablist" aria-label="How are you joining?"><button type="button" role="tab" data-j="guest" id="jGuest">🎤 Join as guest</button><button type="button" role="tab" data-j="host" id="jHost">⭐ Host</button></div>
+    <form id="joinForm">
+      <h2 class="vh">Join a room</h2><p class="mute hide" id="joinNote"></p>
+      <div class="frow"><label>Your name<input id="joinName" maxlength="12" autocomplete="nickname" required placeholder="First name"></label><label>Room code<input id="joinCode" maxlength="14" required inputmode="numeric" autocomplete="off" placeholder="12345"></label></div>
+      <button type="submit" class="wide">Join the party</button>
     </form>
-    <div class="panel ticket" id="tvTicket">
-      <h2>Start on a TV</h2>
-      <p class="mute">No typing on the TV. Open KJ Party on the TV (or the laptop plugged into it), tap the button, then scan the host code with your phone and fill in the details there.</p>
-      <p class="mute">If nobody scans the host code within 15 minutes, the room closes.</p>
-      <p><button type="button" id="tvStart">Start on this TV</button></p>
-    </div>
-    <form class="panel ticket" id="joinForm">
-      <h2>Join a room</h2>
-      <p class="mute">Got a code from the host, or scanned the QR on the TV? Pop in your name. Hosting from the TV? Type the room code plus HOST, like ABCDE-HOST.</p>
-      <label for="joinCode">Room code</label>
-      <input id="joinCode" maxlength="14" required autocapitalize="characters">
-      <label for="joinName">Your name</label>
-      <input id="joinName" maxlength="12" autocomplete="nickname" required placeholder="First name or nickname">
-      <p class="mute" style="margin:6px 0 0">Up to 12 letters. This shows on the TV before your song.</p>
-      <p><button type="submit">Join</button></p>
+    <form id="hostForm" class="hide">
+      <div class="frow"><label>Your name<input id="hostName" maxlength="12" autocomplete="nickname" required placeholder="First name"></label><label>Room code on the TV<input id="hostCode" maxlength="14" autocapitalize="none" autocomplete="off" placeholder="Optional"></label></div>
+      <label>Party name (optional)<input id="partyName" maxlength="40" placeholder="e.g. Amy’s 40th"></label>
+      <button type="submit" class="wide" id="hostGo">Start a room on this screen</button>
+      <p class="mute" id="hostHint" style="margin:6px 0 0">This screen plays the videos. Hosting from a TV? Open <b>Karaoke Screen/TV</b> there and type its room code above.</p>
     </form>
   </div>
+  <p class="mute foot">Free, no sign-up. Rooms and lists last 48 hours.</p>
 </section>
+<dialog id="pastDlg" aria-labelledby="pastTitle">
+  <form method="dialog" class="invclose"><button class="icon" aria-label="Close">✕</button></form>
+  <h2 id="pastTitle">Past rooms</h2>
+  <p class="mute" style="margin:4px 0 8px">Rooms on this device from the last 48 hours. Open one to see, sort and export its list, even after the party.</p>
+  <ul class="list past" id="recentList"></ul>
+</dialog>
 
 <section id="ended" class="hide panel ended">
   <h2>This room has closed</h2>
@@ -379,7 +391,7 @@ body.tv .fl b{font-size:clamp(48px,5vw,90px)}body.tv .fl small{font-size:clamp(1
       </form>
       <div class="panel hide" id="coPanel" data-fold="1"><h2>You’re a co-host</h2><p id="coTxt">You can add, delete, reorder, play and skip songs for everyone. Room rules and who gets controls stay with the host.</p></div>
       <div class="panel" id="playerPanel">
-        <div class="stage" id="stage"><div id="player"></div><div class="ncard hide" id="ncard"><div class="ncl">Up next</div><div class="ncname" id="ncName"></div><div class="nct" id="ncTitle"></div><div class="ncc" id="ncCount"></div></div><div class="ncard hide" id="awayCard"><div class="ncl">Paused</div><div class="ncname" style="font-size:clamp(36px,6vw,90px)">Still singing?</div><div class="nct" id="awayTxt" style="font-size:clamp(15px,1.8vw,28px)"></div><button id="awayBtn" style="margin-top:14px;font-size:20px;padding:14px 26px;background:#ffd23f;color:#141110;border-color:#ffd23f">Keep the party going</button></div><div class="tvqr" id="tvQr"><div class="qr hide" id="qrBig"></div><div class="tvqrcode">Scan to join<br><span id="tvQrCode"></span></div></div><div class="idle" id="idle"><div><div class="idleqrs"><div class="iq"><div class="qr hide" id="qrIdle"></div><div class="iql">Guests: scan to join<br>Room <b class="rc"></b></div></div><div class="iq hide" id="idleHost"><div class="qr" id="qrIdleHost"></div><div class="iql">Host: scan with <b>your</b> phone, or type<br><b><span class="rc"></span>-HOST</b> to join</div><div class="iql hide" id="setupCount" style="color:#ffd23f;font-weight:700"></div></div></div><h3 id="idleTitle">Queue is empty</h3><p style="color:#bbb">Or go to this page and join room <strong id="idleCode"></strong>.</p></div></div></div>
+        <div class="stage" id="stage"><div id="player"></div><div class="ncard hide" id="ncard"><div class="ncl">Up next</div><div class="ncname" id="ncName"></div><div class="nct" id="ncTitle"></div><div class="ncc" id="ncCount"></div></div><div class="ncard hide" id="awayCard"><div class="ncl">Paused</div><div class="ncname" style="font-size:clamp(36px,6vw,90px)">Still singing?</div><div class="nct" id="awayTxt" style="font-size:clamp(15px,1.8vw,28px)"></div><button id="awayBtn" style="margin-top:14px;font-size:20px;padding:14px 26px;background:#ffd23f;color:#141110;border-color:#ffd23f">Keep the party going</button></div><div class="tvqr" id="tvQr"><div class="qr hide" id="qrBig"></div><div class="tvqrcode">Scan to join<br><span id="tvQrCode"></span></div></div><div class="idle" id="idle"><div><div class="idleqrs"><div class="iq guestq"><div class="qr hide" id="qrIdle"></div><div class="iql">Scan to join · Room <b class="rc"></b></div></div></div><h3 id="idleTitle">Queue is empty</h3><p class="ilink">Or open <b class="siteurl"></b> and enter room <strong id="idleCode"></strong></p><div class="iq hide" id="idleHost"><div class="qr" id="qrIdleHost"></div><div><div class="iql"><b>⭐ Host</b>: scan this,<br>or type <b class="hc"></b></div><div class="iql hide" id="setupCount" style="color:#ffd23f;font-weight:700;margin-top:4px"></div></div></div></div></div></div>
         <div id="nowInfo">
           <div class="nowcard hide" id="nowCard"><img id="nowImg" alt=""><div><div class="mute">Now playing</div><div class="now" id="nowTitle2"></div><div class="mute" id="nowBy2"></div></div></div>
           <div id="nowPlain"><div class="now" id="nowTitle">Nothing playing</div><div class="mute" id="nowBy"></div></div>
@@ -530,8 +542,8 @@ body.tv .fl b{font-size:clamp(48px,5vw,90px)}body.tv .fl small{font-size:clamp(1
   <form method="dialog" class="invclose"><button class="icon" aria-label="Close">✕</button></form>
   <h2 id="rmTitle">Control this TV from your phone</h2>
   <p>Scan this with <b>your own phone</b>. It gets every host control: rules, co-hosts, alerts, TV layout, play and skip, End party. This screen keeps playing on the TV.</p>
-  <div class="qr" id="qrRemote" style="width:min(64vw,240px);margin:12px auto 6px"></div><div class="mute" style="margin-bottom:12px">Room <b class="rc" style="font-size:20px;letter-spacing:.06em;color:var(--ink)"></b></div>
-  <p class="mute">Each host code works once, then a new one replaces it. Don’t share it. It’s different from the guest invite code. Guests use “Invite people”.</p>
+  <div class="qr" id="qrRemote" style="width:min(64vw,240px);margin:12px auto 6px"></div><div class="mute" style="margin-bottom:12px">No camera? On your phone tap <b>⭐ Host</b> and type <b class="hc" style="font-size:20px;color:var(--ink)"></b><br>(works while this box is open)</div>
+  <p class="mute">Each scan works once. Don’t share it: it gives full control. Guests use 🔗 Invite.</p>
   <div class="row" style="justify-content:center"><button type="button" id="rmCopy">Copy remote link</button></div>
 </dialog>
 <dialog id="endDlg" aria-labelledby="endTitle">
@@ -556,7 +568,7 @@ body.tv .fl b{font-size:clamp(48px,5vw,90px)}body.tv .fl small{font-size:clamp(1
       <li><b>Phone mirrored to the TV.</b> This works, but the phone has to stay on this page, and its notifications show on the TV. A laptop is better.</li>
     </ul>
     <h3>2. Run the party from your phone</h3>
-    <ul><li><b>Easiest:</b> on the TV, tap <b>Start on a TV</b>. Nothing to type there. Scan the yellow-bordered host code with your phone and fill in your name and party name on the phone. If nobody scans it within 15 minutes, the room closes.</li><li>The TV start screen shows two QR codes. Scan the one with the yellow border, <b>Host</b>, with your own phone first. It disappears once your phone connects, and each host code only works once. No camera handy? On your phone, type the room code plus HOST (for example ABCDE-HOST) in Join a room. That works until the first host joins. Anyone who scans an old host code or types the HOST code after that joins as a guest, and you get a request to make them a co-host. Need another? Tap <b>📱 Remote</b> on the TV screen. Your phone gets every host control, including TV mode on and off, while the TV just plays.</li><li>Don’t share the host remote code. Guests use the regular invite QR.</li><li>On the remote, and on a co-host’s phone, tap <b>Party</b> for the normal guest view (add, vote, the list) and <b>Host controls</b> or <b>Co-host tools</b> for the rest. A red number on that tab means someone is waiting on you.</li><li><b>💬 Message</b>: pick who it goes to: <b>Everyone</b>, a group (Co-hosts, Next 3 singers, Away, Here now) or tap people’s names. Type <b>@</b> to mention someone; they get a stronger buzz and a highlighted alert, and are added if the message was private. Private messages (🔒) only reach the people picked. Only messages to Everyone can also pop up on the TV. Guests can tap <b>↩ Reply</b> to answer you privately.</li><li><b>Still having a party?</b> After 3 hours with nobody touching KJ Party, the TV bar flashes “Host action needed” and your phone asks you to confirm. If songs are still playing, that’s all: the video isn’t interrupted. Once the playlist stops, or after 4 hours with nobody touching it, the TV also shows a big “Still having a party?” card. If nobody answers within 15 minutes, the next co-host (or the guest who joined first) is asked to take over. If they don’t answer within 15 minutes either, the party ends. The list stays for export until the room closes.</li><li><b>Push back:</b> when an away singer is next, you get a card to push their song back 1 or 2 places. Their songs in the list also have <b>Push back</b> buttons.</li><li><b>Status dots:</b> green is active, amber is away (the guest tapped <b>Here</b> to switch to Away, or their phone has been offline 2+ minutes), grey means they left. If someone leaves with songs still queued, you get a card: <b>Remove all</b>, <b>Keep all</b> or <b>Keep some…</b> to tick the ones to keep.</li><li>Co-hosts don’t get their own code. They join with the normal code, then you tap <b>Make co-host</b> next to their name, or approve their <b>🙋 Ask host</b> request.</li></ul>
+    <ul><li><b>Easiest:</b> on the TV, tap <b>📺 Karaoke Screen/TV</b>. Nothing to type there. The big green code is for guests. Scan the small ⭐ Host code in the corner with your own phone, or on your phone tap <b>⭐ Host</b> and type the room code. Fill in your party name there. If nobody scans it within 15 minutes, the room closes.</li><li>The Karaoke Screen shows a big green guest QR and a small ⭐ Host QR. It disappears once your phone connects, and each host code only works once. No camera handy? On your phone tap <b>⭐ Host</b> and type the room code shown on the TV (or type host plus the code, like host12345, anywhere you enter a code). That works until the first host joins. Anyone who scans an old host code or types the host code after that joins as a guest, and you get a request to make them a co-host. Need another? Tap <b>📱 Remote</b> on the TV screen. Your phone gets every host control, including TV mode on and off, while the TV just plays.</li><li>Don’t share the host remote code. Guests use the regular invite QR.</li><li>On the remote, and on a co-host’s phone, tap <b>Party</b> for the normal guest view (add, vote, the list) and <b>Host controls</b> or <b>Co-host tools</b> for the rest. A red number on that tab means someone is waiting on you.</li><li><b>💬 Message</b>: pick who it goes to: <b>Everyone</b>, a group (Co-hosts, Next 3 singers, Away, Here now) or tap people’s names. Type <b>@</b> to mention someone; they get a stronger buzz and a highlighted alert, and are added if the message was private. Private messages (🔒) only reach the people picked. Only messages to Everyone can also pop up on the TV. Guests can tap <b>↩ Reply</b> to answer you privately.</li><li><b>Still having a party?</b> After 3 hours with nobody touching KJ Party, the TV bar flashes “Host action needed” and your phone asks you to confirm. If songs are still playing, that’s all: the video isn’t interrupted. Once the playlist stops, or after 4 hours with nobody touching it, the TV also shows a big “Still having a party?” card. If nobody answers within 15 minutes, the next co-host (or the guest who joined first) is asked to take over. If they don’t answer within 15 minutes either, the party ends. The list stays for export until the room closes.</li><li><b>Push back:</b> when an away singer is next, you get a card to push their song back 1 or 2 places. Their songs in the list also have <b>Push back</b> buttons.</li><li><b>Status dots:</b> green is active, amber is away (the guest tapped <b>Here</b> to switch to Away, or their phone has been offline 2+ minutes), grey means they left. If someone leaves with songs still queued, you get a card: <b>Remove all</b>, <b>Keep all</b> or <b>Keep some…</b> to tick the ones to keep.</li><li>Co-hosts don’t get their own code. They join with the normal code, then you tap <b>Make co-host</b> next to their name, or approve their <b>🙋 Ask host</b> request.</li></ul>
     <h3>3. Get the room ready</h3>
     <ul>
       <li>Plug the laptop in and turn off sleep or the screensaver.</li>
@@ -644,7 +656,10 @@ const fmtSec=n=>n==null?'':Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 function ytStart(u){try{const x=new URL(String(u).trim());const t=x.searchParams.get('t')||x.searchParams.get('start');return t?toSec(t.replace(/s$/,'s')):null}catch{return null}}
 function ytId(u){u=String(u).trim();if(/^[\w-]{11}$/.test(u))return u;try{const x=new URL(u);if(x.hostname.endsWith('youtu.be'))return x.pathname.slice(1,12);if(x.searchParams.get('v'))return x.searchParams.get('v').slice(0,11);const m=x.pathname.match(/\/(embed|shorts|live)\/([\w-]{11})/);if(m)return m[2]}catch{}return null}
 const SETUP_MS=15*60e3,ALIVE_AFTER=3*3600e3,ALIVE_WAIT=15*60e3,ALIVE_CAP=4*3600e3;
-const randCode=()=>Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');
+const randCode=()=>String(10000+Math.floor(Math.random()*90000));
+const SITE=(location.host+location.pathname).replace(/index\.html$/,'').replace(/\/$/,'');
+/* '12345', 'host12345', '12345host', '12345-HOST' -> {code, host} */
+function parseCode(v){let c=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''),host=false;if(c.length>=7&&c.startsWith('HOST')){c=c.slice(4);host=true}else if(c.length>=7&&c.endsWith('HOST')){c=c.slice(0,-4);host=true}return {code:cleanCode(c),host}}
 const cleanCode=c=>c.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
 const joinUrl=()=>location.href.split('#')[0]+'#room-'+code;
 const fmtTime=t=>new Date(t).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'});
@@ -729,7 +744,7 @@ function adminApply(who,msg){
     case 'warnok':if(warned[id]){warned[id].open=false;broadcast()}return true;
     case 'end':if(!s.ended)endParty();return true;
     case 'reopen':if(s.ended)reopenParty();return true;
-    case 'tvmode':setTV(!!msg.on);return true;
+    case 'tvmode':setTV(!!msg.on,true);return true;
     case 'ideas':{const P=window.KJ_PACKS||{},n=Math.min(20,Math.max(0,+msg.n||0));if(!n){s.ideas=[];broadcast();return true}
       const key=String(msg.pack||'');let pool=key==='__all'?Object.values(P).join('\n'):(P[key]||'');pool=[...new Set(pool.split('\n').map(l=>l.trim()).filter(l=>l.includes('|')))];
       for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
@@ -802,7 +817,7 @@ function onGuest(conn){
   let gid=null;
   conn.on('data',msg=>{
     if(!msg||typeof msg!=='object'||closed)return;
-    if(msg.t==='hello'){state.lastAct=Date.now();gid=String(msg.id).slice(0,20);conns.set(gid,conn);const m=state.members[gid]||{canAdd:false,canEdit:false,canCtl:false};if(msg.host&&!msg.key&&!m.admin){if(!state.remoteUsed)msg.key=state.adminKey;else msg.key='used'}
+    if(msg.t==='hello'){state.lastAct=Date.now();gid=String(msg.id).slice(0,20);conns.set(gid,conn);const m=state.members[gid]||{canAdd:false,canEdit:false,canCtl:false};if(msg.host&&!msg.key&&!m.admin){if(!state.remoteUsed||remoteOpen)msg.key=state.adminKey;else msg.key='used'}
       if(msg.key&&!m.admin&&msg.key!==state.adminKey&&!isCo(m)){state.requests=state.requests||[];if(!state.requests.includes(gid))state.requests.push(gid);setTimeout(()=>{try{conn.send({t:'note',text:'Someone is already hosting this room, so you joined as a guest. We asked the host to make you a co-host.'})}catch{};toast(String(msg.name||'A guest').slice(0,12)+' scanned an old host code and is asking to co-host');render()},300)}
       m.left=false;m.leftAt=0;m.keepOk=false;state.leftAlerts=(state.leftAlerts||[]).filter(x=>x!==gid);
       if(msg.key&&state.adminKey&&msg.key===state.adminKey&&!m.admin){m.admin=true;state.remoteUsed=true;state.adminKey=uid();try{$('#remoteDlg').close()}catch{};setTimeout(()=>{toast('Host remote connected');render()},300)}m.joinedAt=m.joinedAt||Date.now();{const nm=String(msg.name||'Guest').trim().slice(0,12)||'Guest';m.name=m.admin&&nm.toLowerCase()===String(state.hostName||'').toLowerCase()?nm:uniqName(nm,gid)}m.online=true;state.members[gid]=m;broadcast();toast(m.name+' joined');return}
@@ -983,11 +998,12 @@ function render(){
   if(!state||closed)return;
   const isHost=role==='host',now=state.now,adm=isHost||isAdm(state.members[myId]),T=isHost?tv:(state.tv||{}),W=isHost?Object.fromEntries(Object.entries(warned).filter(([,w])=>w.open)):(state.warns||{});
   $('#idle').classList.toggle('hide',!!(isHost&&((now&&started)||state.away)));
+  if(pendingSetup&&adm&&!isHost){const ps=pendingSetup;pendingSetup=null;if(state.setup)setTimeout(()=>{hostAct({t:'setup',name:ps.name,party:ps.party});toast('You’re the host. Party is open.')},50)}
   $('#setupPanel').classList.toggle('hide',!(adm&&!isHost&&state.setup));
   if(adm&&!isHost&&state.setup&&!render.suFilled){render.suFilled=1;$('#suName').value=(state.members[myId]&&state.members[myId].name)||'';}
-  if(isHost){$('#idle').classList.toggle('solo',!!state.remoteUsed);$('#setupCount').classList.toggle('hide',!(state.setup&&!state.remoteUsed));}
+  if(isHost){$('#setupCount').classList.toggle('hide',!(state.setup&&!state.remoteUsed));}
   if(isHost){const show=!state.remoteUsed;$('#idleHost').classList.toggle('hide',!show);if(show&&render.rk!==state.adminKey){render.rk=state.adminKey;makeQR($('#qrIdleHost'),remoteUrl())}}
-  $('#idleTitle').textContent=(isHost&&state.setup)?(state.remoteUsed?'The host is setting up on their phone…':'Host: scan the yellow-bordered code to set up'):now?(started?'Playing':'Ready when the host is'):(state.queue.length?'Ready when the host is':'Queue is empty');
+  $('#idleTitle').textContent=(isHost&&state.setup)?(state.remoteUsed?'The host is setting up on their phone…':'Waiting for the host to scan the ⭐ code'):now?(started?'Playing':'Ready when the host is'):(state.queue.length?'Ready when the host is':'Queue is empty');
   $('#nowTitle').textContent=now?nameOf(now.by)+' · '+clean(now.title):state.away?'Paused: is anyone still here?':'Nothing playing';
   $('#nowBy').textContent='';
   $('#nowCard').classList.toggle('hide',isHost||!now);$('#nowPlain').classList.toggle('hide',!isHost&&!!now);
@@ -1111,36 +1127,45 @@ function makeQR(el,text){try{if(typeof qrcode==='undefined')return;const q=qrcod
 function enterRoom(){
   $('#home').classList.add('hide');$('#room').classList.remove('hide');
   document.querySelectorAll('.rc').forEach(e=>e.textContent=code);
-  $('#codeOut').textContent=$('#tvCode').textContent=$('#tvQrCode').textContent=$('#idleCode').textContent=code;
+  $('#codeOut').textContent=$('#tvCode').textContent=$('#tvQrCode').textContent=$('#idleCode').textContent=code;document.querySelectorAll('.hc').forEach(e=>e.textContent='host'+code.toLowerCase());document.querySelectorAll('.siteurl').forEach(e=>e.textContent=SITE);
   location.hash='room-'+code;
   document.body.classList.toggle('guest',role==='guest');
   if(role==='host'){loadYT();$('#tvBtn').classList.remove('hide');makeQR($('#qrSmall'));makeQR($('#qrBig'));makeQR($('#qrIdle'));render()}
   else{$('#stage').classList.add('hide');$('#tvBtn').classList.add('hide')}
 }
 function showEnded(why){$('#room').classList.add('hide');$('#home').classList.add('hide');document.body.classList.remove('tv');$('#endedWhy').textContent=why;$('#ended').classList.remove('hide')}
-function setTV(on){document.body.classList.toggle('tv',on);$('#tvExit').classList.toggle('hide',!on);if(on){document.documentElement.requestFullscreen?.().catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+function setTV(on,fromRemote){if(!on&&state&&state.tvLock&&!fromRemote){toast('Only the host can leave TV mode: ⚙️ Controls → TV mode Off on their phone');return}if(!on&&state&&fromRemote&&state.tvLock){state.tvLock=false;save()}document.body.classList.toggle('tv',on);$('#tvExit').classList.toggle('hide',!on||!!(state&&state.tvLock));if(on){document.documentElement.requestFullscreen?.().catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
 
 /* ---------- events ---------- */
 $('#hostName').value=$('#joinName').value=store.get('encore.name','');
-function showRecent(){
-  const rows=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k)continue;
-    if(k.startsWith('encore.room.')){const r=store.get(k,null);if(r&&r.hostId===myId)rows.push({code:k.slice(12),s:r,host:true})}
-    else if(k.startsWith('encore.cache.')){const c=store.get(k,null);if(c&&c.s)rows.push({code:k.slice(13),s:c.s,host:false,name:c.name})}}}catch{}
-  rows.sort((a,b)=>b.s.created-a.s.created);
-  $('#recent').classList.toggle('hide',!rows.length);
-  $('#recentList').innerHTML=rows.map(r=>{const n=(r.s.played||[]).length+(r.s.now?1:0)+r.s.queue.length;return `<li><span><strong>${esc(r.s.partyName?r.s.partyName+' · ':'')}${esc(r.code)}</strong> <span class="mute">${r.host?'You hosted':'Hosted by '+esc(r.s.hostName)} · ${n} song${n===1?'':'s'}${r.s.ended?' · party ended':''} · closes ${esc(fmtTime(r.s.created+TTL))}</span></span><button data-code="${esc(r.code)}" data-host="${r.host?1:0}">Open</button></li>`}).join('');
-}
+function pastRows(){const rows=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k)continue;
+    if(k.startsWith('encore.room.')){const r=store.get(k,null);if(r&&r.hostId===myId&&r.created&&Date.now()-r.created<TTL)rows.push({code:k.slice(12),s:r,host:true})}
+    else if(k.startsWith('encore.cache.')){const c=store.get(k,null);if(c&&c.s&&Date.now()-c.s.created<TTL)rows.push({code:k.slice(13),s:c.s,host:false,name:c.name})}}}catch{}
+  return rows.sort((a,b)=>b.s.created-a.s.created)}
+function showRecent(){const rows=pastRows();$('#pastN').textContent=rows.length?rows.length+(rows.length===1?' room':' rooms')+' · last 48 hours':'None yet';
+  $('#recentList').innerHTML=rows.length?rows.map(r=>{const n=(r.s.played||[]).length+(r.s.now?1:0)+r.s.queue.length;return `<li><span class="pinfo"><b>${esc(r.code)}</b> ${esc(r.s.partyName||'')} <span class="mute">· ${r.host?'⭐ you hosted':'🎤 '+esc(r.s.hostName)} · ${n} song${n===1?'':'s'}${r.s.ended?' · ended':''}</span></span><button data-code="${esc(r.code)}" data-host="${r.host?1:0}" data-act="open">Open</button><button class="ghost icon" data-code="${esc(r.code)}" data-host="${r.host?1:0}" data-act="forget" aria-label="Remove from this device" title="Remove from this device">🗑</button></li>`}).join(''):'<li class="mute">No rooms yet. They show here for 48 hours.</li>';}
 showRecent();
-$('#recentList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.code,n=store.get('encore.name','')||'Guest';
+$('#pastBtn').onclick=()=>{showRecent();try{$('#pastDlg').showModal()}catch{$('#pastDlg').setAttribute('open','')}};
+$('#recentList').onclick=e=>{const b=e.target.closest('button[data-code]');if(!b)return;const c=b.dataset.code,n=store.get('encore.name','')||'Guest';
+  if(b.dataset.act==='forget'){if(b.dataset.host==='1')store.del('encore.room.'+c);store.del('encore.cache.'+c);showRecent();toast('Removed from this device');return}
+  try{$('#pastDlg').close()}catch{}
   if(b.dataset.host==='1')return hostStart(n,c);
   const cached=store.get('encore.cache.'+c,null);state=cached&&cached.s;offline=true;if(state&&state.ended){seenEnd=true;view.tab='all'}guestStart(cached&&cached.name||n,c);render()};
+let pendingSetup=null;
+function jtab(t){store.set('encore.jtab',t);$('#joinForm').classList.toggle('hide',t!=='guest');$('#hostForm').classList.toggle('hide',t!=='host');document.querySelectorAll('.jtabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.j===t))}
+document.querySelector('.jtabs').onclick=e=>{const b=e.target.closest('button[data-j]');if(b){jtab(b.dataset.j);(b.dataset.j==='host'?$('#hostName'):$('#joinName')).focus()}};
+jtab(store.get('encore.jtab','guest'));
+const hostHint=()=>{const tvc=parseCode($('#hostCode').value).code;$('#hostGo').textContent=tvc?'Join room '+tvc+' as host':'Start a room on this screen';$('#hostHint').classList.toggle('hide',!!tvc)};
+$('#hostCode').addEventListener('input',hostHint);
 const h=location.hash.match(/^#room-([A-Z0-9]+)(?:-([a-z0-9]+))?$/);
 const resumeHost=h&&!h[2]&&(()=>{const r=store.get('encore.room.'+h[1],null);return r&&r.hostId===myId&&r.created&&Date.now()-r.created<TTL?r:null})();
 if(resumeHost){setTimeout(()=>{hostStart(resumeHost.hostName||'Host',h[1],resumeHost.partyName||'');if(state.setup&&!state.remoteUsed)setupTimer();toast('Welcome back. Your room is open again.')},0)}
 else if(h&&!h[2]&&store.get('encore.cache.'+h[1],null)&&store.get('encore.name','')){setTimeout(()=>guestStart(store.get('encore.name',''),h[1]),0)}
-else if(h){$('#joinCode').value=h[1];if(h[2]){adminKey=h[2];$('#joinForm h2').textContent='Connect your host remote';$('#joinForm .mute').textContent='Enter your name. This phone will get full host controls for room '+h[1]+'.'}setTimeout(()=>$('#joinName').focus(),50)}
-$('#hostForm').onsubmit=e=>{e.preventDefault();const n=$('#hostName').value.trim();store.set('encore.name',n);hostStart(n,cleanCode($('#hostCode').value)||randCode(),$('#partyName').value.trim().slice(0,40))};
-$('#joinForm').onsubmit=e=>{e.preventDefault();let c=$('#joinCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length>=7&&c.endsWith('HOST')){c=c.slice(0,-4);wantHost=true}c=cleanCode(c);if(c.length<3)return toast('Enter the room code');guestStart($('#joinName').value.trim(),c)};
+else if(h){jtab('guest');$('#joinCode').value=h[1];if(h[2]){adminKey=h[2];$('#joinNote').textContent='⭐ Host remote for room '+h[1]+': enter your name and this phone gets every host control.';$('#joinNote').classList.remove('hide');$('#joinForm button[type=submit]').textContent='Connect as host'}setTimeout(()=>$('#joinName').focus(),50)}
+$('#hostForm').onsubmit=e=>{e.preventDefault();const n=$('#hostName').value.trim(),pn=$('#partyName').value.trim().slice(0,40),tvc=parseCode($('#hostCode').value).code;store.set('encore.name',n);$('#joinName').value=n;
+  if(tvc){if(tvc.length<3)return toast('Check the room code on the TV');wantHost=true;pendingSetup={name:n,party:pn};return guestStart(n,tvc)}
+  hostStart(n,randCode(),pn)};
+$('#joinForm').onsubmit=e=>{e.preventDefault();const pc=parseCode($('#joinCode').value);if(pc.host)wantHost=true;if(pc.code.length<3)return toast('Enter the room code');store.set('encore.name',$('#joinName').value.trim());guestStart($('#joinName').value.trim(),pc.code)};
 document.addEventListener('pointerdown',()=>{if(role==='host'&&state)state.lastAct=Date.now()},true);
 document.addEventListener('keydown',()=>{if(role==='host'&&state)state.lastAct=Date.now()},true);
 $('#awayBtn').onclick=()=>resumeAway();
@@ -1155,10 +1180,10 @@ function openHelp(tab){tab=tab||(role==='host'?'host':role==='guest'?'guest':'tv
   if(!$('#helpDlg').open){try{$('#helpDlg').showModal()}catch{$('#helpDlg').setAttribute('open','')}}}
 $('#helpTabs').onclick=e=>{const b=e.target.closest('button');if(b)openHelp(b.dataset.v)};
 $('#helpBtn').onclick=()=>openHelp();$('#helpHome').onclick=()=>openHelp('tv');
-$('#remoteBtn').onclick=()=>{makeQR($('#qrRemote'),remoteUrl());try{$('#remoteDlg').showModal()}catch{$('#remoteDlg').setAttribute('open','')}};
+let remoteOpen=false;$('#remoteBtn').onclick=()=>{makeQR($('#qrRemote'),remoteUrl());remoteOpen=true;try{$('#remoteDlg').showModal()}catch{$('#remoteDlg').setAttribute('open','')}};$('#remoteDlg').addEventListener('close',()=>{remoteOpen=false});
 $('#rmCopy').onclick=async()=>{try{await navigator.clipboard.writeText(remoteUrl());toast('Remote link copied. Open it on your phone.')}catch{toast(remoteUrl())}};
 $('#setupPanel').onsubmit=e=>{e.preventDefault();const n=$('#suName').value.trim();if(n)store.set('encore.name',n);hostAct({t:'setup',name:n,party:$('#suParty').value.trim()});toast('Saved. Your party is open.')};
-$('#tvStart').onclick=()=>{hostStart('Host',randCode(),'');state.setup=Date.now()+SETUP_MS;state.remoteUsed=false;save();render();setTV(true);setupTimer()};
+$('#tvStart').onclick=()=>{hostStart('Host',randCode(),'');state.setup=Date.now()+SETUP_MS;state.remoteUsed=false;state.tvLock=true;save();render();setTV(true);setupTimer()};
 function setupTimer(){
   const tick=()=>{if(closed||!state||role!=='host'||!state.setup||state.remoteUsed){clearInterval(t);if(state)$('#setupCount').classList.add('hide');return}
     const left=state.setup-Date.now();if(left<=0){clearInterval(t);closeRoom('No host joined within 15 minutes, so the room closed. Start again any time.');return}
@@ -1205,7 +1230,7 @@ function aliveTick(){const c=state&&state.check;if(!c)return;if(c.soft){$('#aliv
 setInterval(aliveTick,1000);
 $('#aliveYes').onclick=()=>{const c=state.check;if(!c)return;if(c.stage==='guest'&&c.who===myId)send({t:'takehost'});else hostAct({t:'alive'})};
 $('#aliveTvYes').onclick=()=>hostAct({t:'alive'});
-window.addEventListener('hashchange',()=>{if(!$('#home').classList.contains('hide')){const m=location.hash.match(/^#room-([A-Z0-9]+)$/);if(m){$('#joinCode').value=m[1];$('#joinName').focus()}}});
+window.addEventListener('hashchange',()=>{if(!$('#home').classList.contains('hide')){const m=location.hash.match(/^#room-([A-Z0-9]+)$/);if(m){jtab('guest');$('#joinCode').value=m[1];$('#joinName').focus()}}});
 $('#brbBtn').onclick=()=>{const me=state.members[myId];const away=!(me&&me.brb);send({t:'status',away});toast(away?'You’re marked Away. Your songs stay in the queue.':'Welcome back!')};
 $('#ptabs').onclick=e=>{const b=e.target.closest('button[data-p]');if(!b)return;ptab=b.dataset.p;render();window.scrollTo({top:$('#ptabs').offsetTop-8,behavior:'smooth'})};
 $('#tvOn').onclick=()=>hostAct({t:'tvmode',on:true});$('#tvOff').onclick=()=>hostAct({t:'tvmode',on:false});
