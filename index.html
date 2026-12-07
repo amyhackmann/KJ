@@ -281,7 +281,7 @@ body.tv .fl b{font-size:clamp(48px,5vw,90px)}body.tv .fl small{font-size:clamp(1
 .tile.ghost{background:var(--panel);color:var(--ink)}
 .joinbox{padding:12px 14px}
 .jtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}.jtabs button{min-height:44px;font-size:15px}
-.frow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.frow.one{grid-template-columns:1fr}
 #home label{margin:6px 0 0;font-size:13px}#home label input{margin-top:4px;min-height:44px;padding:8px 12px}
 #home button.wide{width:100%;margin-top:10px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -318,6 +318,12 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
 #idle .isub{white-space:nowrap}
 @container (max-height:380px){#idle h3,#idle .ilink,#idle .hostq .iql:not(#setupCount){display:none}#idle .guestq .qr{width:min(44cqh,34cqw)}#idle .hostq .qr{width:min(32cqh,24cqw)}#idle .ititle{font-size:9cqh}#idle .isub{font-size:max(9px,4.5cqh)}#idle .iql{font-size:max(9px,4.5cqh)}}
 @container (max-aspect-ratio:1/1){#idle .ititle{font-size:6cqh}#idle h3{display:none}#idle .irow{flex-direction:column;align-items:center;gap:2cqh}#idle .guestq .qr{width:min(30cqh,62cqw)}#idle .iql{font-size:clamp(11px,3.6cqw,18px);margin-top:1cqh}#idle .hostq{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2cqw;max-width:92cqw}#idle .hostq .isub{width:100%;text-align:center;margin-bottom:1cqh}#idle .hostq .qr{width:min(14cqh,28cqw)}#idle .hostq .iql{margin:0;text-align:left}#idle .isub{font-size:clamp(12px,4.6cqw,24px)}}
+@media (max-height:760px){.tile{min-height:0;flex-direction:row;align-items:center;gap:8px;padding:8px 12px}.tile small{display:none}.tile i{font-size:22px}.hhead h1{font-size:34px}.hhead .tag{font-size:15px}.foot{display:none}.jtabs button{min-height:40px}#home .steps{font-size:13px;margin:4px 0}#home .steps li{margin:1px 0}#home label{margin-top:4px}}
+@media (max-height:680px){#home input{min-height:40px;padding-top:6px;padding-bottom:6px}.hmode button{min-height:34px}#home .steps li:last-child{display:none}}
+.hmode{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 2px}.hmode button{min-height:40px;font-size:13px;padding:6px 8px;background:transparent;color:var(--ink)}.hmode button[aria-pressed=true]{background:#2bb24c;border-color:#1d7a34;color:#fff}
+.steps{margin:6px 0 0;padding-left:20px;font-size:13px;color:var(--mute);line-height:1.35}.steps li{margin:2px 0}.steps1{margin:2px 0 0;font-size:13px}
+.pfx{display:flex;align-items:stretch;margin-top:4px;border:2px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}.pfx>span{display:flex;align-items:center;padding:0 4px 0 10px;font-weight:800;font-size:16px;color:var(--ink);background:var(--hi);color:var(--hiink)}
+#home .pfx input{border:0;margin:0;border-radius:0;min-width:0;padding-left:8px}
 </style>
 </head>
 <body>
@@ -332,16 +338,16 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
   <div class="panel joinbox">
     <div class="seg jtabs" role="tablist" aria-label="How are you joining?"><button type="button" role="tab" data-j="guest" id="jGuest">🎤 Join as guest</button><button type="button" role="tab" data-j="host" id="jHost">⭐ Host</button></div>
     <form id="joinForm">
-      <h2 class="vh">Join a room</h2><p class="mute hide" id="joinNote"></p>
+      <h2 class="vh">Join a room</h2><p class="mute steps1" id="joinHelp">Scan the green code on the Karaoke Screen/TV, or type the room number it shows.</p><p class="mute hide" id="joinNote"></p>
       <div class="frow"><label>Your name<input id="joinName" maxlength="12" autocomplete="nickname" required placeholder="First name"></label><label>Room code<input id="joinCode" maxlength="14" required inputmode="numeric" autocomplete="off" placeholder="12345"></label></div>
       <button type="submit" class="wide">Join the party</button>
     </form>
     <form id="hostForm" class="hide">
-      <div class="frow"><label>Your name<input id="hostName" maxlength="12" autocomplete="nickname" required placeholder="First name"></label><label>Room code<input id="hostCode" maxlength="14" autocapitalize="none" autocomplete="off" inputmode="numeric" placeholder="12345"></label></div>
+      <div class="seg hmode" role="radiogroup" aria-label="Where will the videos play?"><button type="button" data-m="tv" id="hmTv">📺 With a Karaoke Screen/TV</button><button type="button" data-m="here" id="hmHere">📱 Just this device</button></div>
+      <ol class="steps" id="hostSteps"></ol>
+      <div class="frow"><label>Your name<input id="hostName" maxlength="12" autocomplete="nickname" required placeholder="First name"></label><label id="hostCodeLab">Room number<span class="pfx"><span>Host-</span><input id="hostCode" maxlength="14" autocomplete="off" inputmode="numeric" pattern="[0-9]*" placeholder="12345"></span></label></div>
       <label>Party name (optional)<input id="partyName" maxlength="40" placeholder="e.g. Amy’s 40th"></label>
-      <button type="submit" class="wide" id="hostGo">⭐ Host this room</button>
-      <p class="mute" id="hostHint" style="margin:6px 0 0">Type the room code shown on the <b>Karaoke Screen/TV</b>. Your phone becomes the host remote.</p>
-      <button type="button" class="alt" id="hostHere">No Karaoke Screen/TV? Host and play videos on this device</button>
+      <button type="submit" class="wide" id="hostGo">⭐ Host the party</button>
     </form>
   </div>
   <p class="mute foot">Free, no sign-up. Rooms and lists last 48 hours.</p>
@@ -562,7 +568,7 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
   <form method="dialog" class="invclose"><button class="icon" aria-label="Close">✕</button></form>
   <h2 id="rmTitle">Control the Karaoke Screen/TV from your phone</h2>
   <p>Scan this with <b>your own phone</b>. It gets every host control: rules, co-hosts, alerts, Karaoke Screen/TV layout, play and skip, End party. This screen keeps playing on the Karaoke Screen/TV.</p>
-  <div class="qr" id="qrRemote" style="width:min(64vw,240px);margin:12px auto 6px"></div><div class="mute" style="margin-bottom:12px">No camera? On your phone tap <b>⭐ Host</b> and type <b class="hc" style="font-size:20px;color:var(--ink)"></b><br>(works while this box is open)</div>
+  <div class="qr" id="qrRemote" style="width:min(64vw,240px);margin:12px auto 6px"></div><div class="mute" style="margin-bottom:12px">No camera? On your phone open the site, tap <b>⭐ Host</b> and type <b class="rc" style="font-size:20px;color:var(--ink)"></b> after Host-<br>(works while this box is open)</div>
   <p class="mute">Each scan works once. Don’t share it: it gives full control. Guests use 🔗 Invite.</p>
   <div class="row" style="justify-content:center"><button type="button" id="rmCopy">Copy remote link</button></div>
 </dialog>
@@ -609,7 +615,7 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
   </section>
   <section data-h="host">
     <h3>Start</h3>
-    <ul><li>Tap <b>Start a room</b>. Add a party name if you like. You get a room code and QR code automatically.</li><li>Tap <b>🔗 Invite</b> to share it, then <b>📺 Karaoke Screen/TV</b> for the full-screen player.</li></ul>
+    <ul><li><b>Host with a Karaoke Screen/TV:</b> open the site on the TV and tap <b>📺 Karaoke Screen/TV</b>. On your phone, scan the yellow Host code, or open the site, tap <b>⭐ Host</b>, pick <b>📺 With a Karaoke Screen/TV</b> and type the room number after <b>Host-</b>. Then type your name and party name.</li><li><b>Host on one device:</b> tap <b>⭐ Host</b>, pick <b>📱 Just this device</b>, type your name (and party name), tap <b>⭐ Start my party</b>. That device plays the videos.</li><li>Tap <b>🔗 Invite</b> to share the room with guests.</li></ul>
     <h3>Karaoke Screen/TV keys (laptop keyboard)</h3>
     <ul><li><b>Space</b> pause or play · <b>N</b> next singer · <b>Q</b> QR size · <b>Esc</b> leave Karaoke Screen/TV mode.</li><li>Choose the QR corner, size and fade, the song bar position and the "Up next" card under <b>Karaoke Screen/TV layout</b> (tap to open it, below Room rules).</li></ul>
     <h3>Rules and co-hosts</h3>
@@ -805,6 +811,7 @@ function apply(who,msg){
   return ok;
 }
 function control(a){
+  if(a!=='skip'&&started&&!state.now&&!cardTimer){next();return}
   if(state&&state.setup){toast('Waiting for the host to join and set up the party');return}
   if(a==='skip'){started=true;next();return}
   if(!started){started=true;if(!state.now)next();else{playNow();render()}return}
@@ -838,7 +845,7 @@ function onGuest(conn){
   let gid=null;
   conn.on('data',msg=>{
     if(!msg||typeof msg!=='object'||closed)return;
-    if(msg.t==='hello'){state.lastAct=Date.now();gid=String(msg.id).slice(0,20);conns.set(gid,conn);const m=state.members[gid]||{canAdd:false,canEdit:false,canCtl:false};if(msg.host&&!msg.key&&!m.admin){if(!state.remoteUsed||remoteOpen)msg.key=state.adminKey;else msg.key='used'}
+    if(msg.t==='hello'){state.lastAct=Date.now();gid=String(msg.id).slice(0,20);conns.set(gid,conn);const m=state.members[gid]||{canAdd:false,canEdit:false,canCtl:false};if(msg.host&&!msg.key&&!m.admin){if((state.setup&&!state.remoteUsed)||remoteOpen)msg.key=state.adminKey;else msg.key='used'}
       if(msg.key&&!m.admin&&msg.key!==state.adminKey&&!isCo(m)){state.requests=state.requests||[];if(!state.requests.includes(gid))state.requests.push(gid);setTimeout(()=>{try{conn.send({t:'note',text:'Someone is already hosting this room, so you joined as a guest. We asked the host to make you a co-host.'})}catch{};toast(String(msg.name||'A guest').slice(0,12)+' scanned an old host code and is asking to co-host');render()},300)}
       m.left=false;m.leftAt=0;m.keepOk=false;state.leftAlerts=(state.leftAlerts||[]).filter(x=>x!==gid);
       if(msg.key&&state.adminKey&&msg.key===state.adminKey&&!m.admin){m.admin=true;state.remoteUsed=true;state.adminKey=uid();try{$('#remoteDlg').close()}catch{};setTimeout(()=>{toast('Host remote connected');render()},300)}m.joinedAt=m.joinedAt||Date.now();{const nm=String(msg.name||'Guest').trim().slice(0,12)||'Guest';m.name=m.admin&&nm.toLowerCase()===String(state.hostName||'').toLowerCase()?nm:uniqName(nm,gid)}m.online=true;state.members[gid]=m;broadcast();toast(m.name+' joined');return}
@@ -1023,7 +1030,7 @@ function render(){
   $('#setupPanel').classList.toggle('hide',!(adm&&!isHost&&state.setup));
   if(adm&&!isHost&&state.setup&&!render.suFilled){render.suFilled=1;$('#suName').value=(state.members[myId]&&state.members[myId].name)||'';}
   if(isHost){$('#setupCount').classList.toggle('hide',!(state.setup&&!state.remoteUsed));}
-  if(isHost){const show=!state.remoteUsed;$('#idleHost').classList.toggle('hide',!show);if(show&&render.rk!==state.adminKey){render.rk=state.adminKey;makeQR($('#qrIdleHost'),remoteUrl())}}
+  if(isHost){const show=!!state.setup&&!state.remoteUsed;$('#idleHost').classList.toggle('hide',!show);if(show&&render.rk!==state.adminKey){render.rk=state.adminKey;makeQR($('#qrIdleHost'),remoteUrl())}}
   $('#idleTitle').textContent=(isHost&&state.setup)?(state.remoteUsed?'The host is setting up on their phone…':'Waiting for the host to scan the ⭐ code'):now?(started?'Playing':'Ready when the host is'):(state.queue.length?'Ready when the host is':'Queue is empty');
   $('#nowTitle').textContent=now?nameOf(now.by)+' · '+clean(now.title):state.away?'Paused: is anyone still here?':'Nothing playing';
   $('#nowBy').textContent='';
@@ -1075,7 +1082,7 @@ function render(){
   if(adm){const idle=+state.rules.idle||0;$('#idleTxt').textContent=idle?'Checked when each song ends. Any tap on this screen, or anything a guest does (add, vote, join), counts as activity.':'The playlist will keep playing until the queue runs out.'}
   const mayCtl=can(state,myId,'ctl')&&!over;
   $('#ctl').classList.toggle('hide',!mayCtl);
-  $('#playBtn').disabled=!!state.setup;$('#playBtn').textContent=state.setup?'Waiting for host':state.away?'Keep playing':!(isHost?started:state.started)?'Start the show':(state.paused?'Play':'Pause');
+  $('#playBtn').disabled=!!state.setup;$('#playBtn').textContent=state.setup?'Waiting for host':state.away?'Keep playing':!(isHost?started:state.started)?'Start the show':!now?(state.queue.length?'Play next song':'Start the show'):(state.paused?'Play':'Pause');
   $('#skipBtn').disabled=!!state.setup||(!now&&!state.queue.length);
   $('#settings').classList.toggle('hide',!adm);
   const mayAdd=can(state,myId,'add'),mayMove=can(state,myId,'move')&&!over;
@@ -1176,16 +1183,22 @@ let pendingSetup=null;
 function jtab(t){store.set('encore.jtab',t);$('#joinForm').classList.toggle('hide',t!=='guest');$('#hostForm').classList.toggle('hide',t!=='host');document.querySelectorAll('.jtabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.j===t))}
 document.querySelector('.jtabs').onclick=e=>{const b=e.target.closest('button[data-j]');if(b){jtab(b.dataset.j);(b.dataset.j==='host'?$('#hostName'):$('#joinName')).focus()}};
 jtab(store.get('encore.jtab','guest'));
-const hostHint=()=>{const tvc=parseCode($('#hostCode').value).code;$('#hostGo').textContent=tvc?'⭐ Host room '+tvc:'⭐ Host this room'};
-$('#hostCode').addEventListener('input',hostHint);
+let hmode=store.get('encore.hmode','tv');
+const HSTEPS={tv:['On the TV or laptop, open this site and tap <b>📺 Karaoke Screen/TV</b>.','Type the number it shows after <b>Host-</b> below, plus your name.','Tap <b>Host the party</b>. Your phone becomes the remote; the TV plays the videos.'],
+  here:['Type your name (and a party name if you like).','Tap <b>Start my party</b>. This device plays the videos, so connect it to a TV or speaker if you can.','Guests join with the room number it shows. You control everything here.']};
+function hostMode(m){hmode=m;store.set('encore.hmode',m);document.querySelectorAll('.hmode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));$('#hostSteps').innerHTML=HSTEPS[m].map(x=>`<li>${x}</li>`).join('');$('#hostCodeLab').classList.toggle('hide',m!=='tv');$('#hostCode').required=m==='tv';$('#hostForm .frow').classList.toggle('one',m!=='tv');hostHint()}
+const hostHint=()=>{const tvc=parseCode($('#hostCode').value).code;$('#hostGo').textContent=hmode==='here'?'⭐ Start my party':tvc?'⭐ Host the party in room '+tvc:'⭐ Host the party'};
+$('#hostCode').addEventListener('input',()=>{const v=$('#hostCode').value,d=v.replace(/\D/g,'').slice(0,6);if(d!==v)$('#hostCode').value=d;hostHint()});
+document.querySelector('.hmode').onclick=e=>{const b=e.target.closest('button[data-m]');if(b)hostMode(b.dataset.m)};
+hostMode(hmode);
 const h=location.hash.match(/^#room-([A-Z0-9]+)(?:-([a-z0-9]+))?$/);
 const resumeHost=h&&!h[2]&&(()=>{const r=store.get('encore.room.'+h[1],null);return r&&r.hostId===myId&&r.created&&Date.now()-r.created<TTL?r:null})();
 if(resumeHost){setTimeout(()=>{hostStart(resumeHost.hostName||'Host',h[1],resumeHost.partyName||'');if(state.tvLock)setTV(true);if(state.setup&&!state.remoteUsed)setupTimer();toast('Welcome back. Your room is open again.')},0)}
 else if(h&&!h[2]&&store.get('encore.cache.'+h[1],null)&&store.get('encore.name','')){setTimeout(()=>guestStart(store.get('encore.name',''),h[1]),0)}
 else if(h){jtab('guest');$('#joinCode').value=h[1];if(h[2]){adminKey=h[2];$('#joinNote').textContent='⭐ Host remote for room '+h[1]+': enter your name and this phone gets every host control.';$('#joinNote').classList.remove('hide');$('#joinForm button[type=submit]').textContent='Connect as host'}setTimeout(()=>$('#joinName').focus(),50)}
-$('#hostForm').onsubmit=e=>{e.preventDefault();const n=$('#hostName').value.trim(),pn=$('#partyName').value.trim().slice(0,40),tvc=parseCode($('#hostCode').value).code;store.set('encore.name',n);$('#joinName').value=n;
-  if(tvc.length<3)return toast('Type the room code shown on the Karaoke Screen/TV');wantHost=true;pendingSetup={name:n,party:pn};return guestStart(n,tvc)};
-$('#hostHere').onclick=()=>{const n=$('#hostName').value.trim();if(!n){$('#hostName').focus();return toast('Type your name first')}store.set('encore.name',n);hostStart(n,randCode(),$('#partyName').value.trim().slice(0,40))};
+$('#hostForm').onsubmit=e=>{e.preventDefault();const n=$('#hostName').value.trim(),pn=$('#partyName').value.trim().slice(0,40),tvc=parseCode($('#hostCode').value).code;if(!n){$('#hostName').focus();return toast('Type your name first')}store.set('encore.name',n);$('#joinName').value=n;
+  if(hmode==='here')return hostStart(n,randCode(),pn);
+  if(tvc.length<3){$('#hostCode').focus();return toast('Type the room number shown on the Karaoke Screen/TV')}wantHost=true;pendingSetup={name:n,party:pn};return guestStart(n,tvc)};
 $('#joinForm').onsubmit=e=>{e.preventDefault();const pc=parseCode($('#joinCode').value);if(pc.host)wantHost=true;if(pc.code.length<3)return toast('Enter the room code');store.set('encore.name',$('#joinName').value.trim());guestStart($('#joinName').value.trim(),pc.code)};
 document.addEventListener('pointerdown',()=>{if(role==='host'&&state)state.lastAct=Date.now()},true);
 document.addEventListener('keydown',()=>{if(role==='host'&&state)state.lastAct=Date.now()},true);
