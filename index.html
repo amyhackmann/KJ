@@ -332,7 +332,7 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
 .top .row{gap:5px;flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}.top .row::-webkit-scrollbar{display:none}
 .top .row button{min-height:36px!important;min-width:40px;padding:4px 9px!important;font-size:16px!important;flex:none}
 .top .row .bl{display:none}#askBtn .bl{display:inline}
-.top .status{font-size:0;gap:0;flex:none;order:-1}.top .status .dot{margin-right:2px}
+.top .status .dot{margin-right:2px}
 .ptabs{margin-bottom:8px!important;gap:4px}.ptabs button{flex-direction:row;gap:4px;min-height:38px;font-size:13px}.ptabs button i{font-size:17px}
 .stack{gap:10px!important}.panel{padding:10px 12px!important}
 #playerPanel{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}#playerPanel .stage{flex:1 1 100%}
@@ -365,6 +365,17 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
 .chk input[type=checkbox]:checked{background:#2bb24c;border-color:#1d7a34}.chk input[type=checkbox]:checked::after{left:15px}
 .chk input[type=checkbox]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .tvchip input[type=checkbox]{width:30px;height:18px}.tvchip input[type=checkbox]::after{width:12px;height:12px}.tvchip input[type=checkbox]:checked::after{left:13px}
+/* labelled toolbar + live status (Amy 2026-12-07: every icon explains itself) */
+.status.on #statusTxt{display:none}.status.on{background:#e3f7e8;color:#145c28;border:1.5px solid #2bb24c;border-radius:20px;padding:1px 9px 1px 7px;font-size:12px;font-weight:800;gap:5px;align-self:center}
+.status.bad,.status.wait{font-size:12px;font-weight:700}.status.bad{color:#b3261e}
+@media(max-width:700px){
+.top .row{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));overflow:visible!important;gap:4px!important}
+.top .row button,.top .row .cobadge{flex-direction:column;gap:1px;min-height:46px!important;padding:3px 2px!important;font-size:18px!important;line-height:1.1;min-width:0}
+.top .row .bl{display:block!important;font-size:10.5px;font-weight:700;white-space:nowrap}
+#remoteBadge{display:flex;align-items:center;justify-content:center;border-radius:10px}#remoteBadge.hide{display:none!important}
+#brbBtn .sdot{width:14px;height:14px}
+.status.wait #statusTxt,.status.bad #statusTxt{display:inline}
+}
 </style>
 </head>
 <body>
@@ -418,21 +429,20 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
   <div class="top">
     <div class="codebox">
       <div class="qr hide" id="qrSmall" title="Scan to join"></div>
-      <div><div class="pname hide" id="pName"></div><div class="mute rclab">Room code</div><div class="code" id="codeOut"></div></div>
+      <div><div class="pname hide" id="pName"></div><div class="mute rclab">Room code</div><div class="code" id="codeOut"></div><span class="status" id="statusBox"><span class="dot" id="dot"></span><span id="statusShort"></span><span id="statusTxt">Connecting…</span></span></div>
     </div>
     <div class="row">
-      <span class="status"><span class="dot" id="dot"></span><span id="statusTxt">Connecting…</span></span>
-      <button class="ghost hide" id="remoteBtn" title="Host remote: control the party from your phone"aria-label="Remote">📱<span class="bl"> Remote</span></button>
-      <span class="cobadge hide" id="remoteBadge" title="Host remote">📱<span class="bl"> Host remote</span></span>
-      <button class="ghost" id="copyLink" title="Invite link and QR code"aria-label="Invite">🔗<span class="bl"> Invite</span></button>
-      <button class="hide" id="tvBtn" title="Full-screen Karaoke Screen/TV"aria-label="Karaoke Screen/TV">📺<span class="bl"> Karaoke Screen/TV</span></button>
-      <button class="ghost hide" id="endBtn" title="End the party"aria-label="End party">⏹<span class="bl"> End</span></button>
-      <button class="ghost hide" id="brbBtn" aria-pressed="false"><span class="sdot s-on" id="brbDot"></span><span id="brbTxt">Here</span></button>
-      <button class="ghost hide" id="askBtn" title="Ask the host for controls"aria-label="Ask host">🙋<span class="bl"> Ask host</span></button>
+      <button class="ghost hide" id="remoteBtn" title="Host remote: control the party from your phone"aria-label="Remote">📱<span class="bl">Remote</span></button>
+      <span class="cobadge hide" id="remoteBadge" title="Host remote">📱<span class="bl">You’re host</span></span>
+      <button class="ghost" id="copyLink" title="Invite link and QR code"aria-label="Invite">🔗<span class="bl">Invite</span></button>
+      <button class="hide" id="tvBtn" title="Full-screen Karaoke Screen/TV"aria-label="Karaoke Screen/TV">📺<span class="bl">TV mode</span></button>
+      <button class="ghost hide" id="endBtn" title="End the party"aria-label="End party">🏁<span class="bl">End party</span></button>
+      <button class="ghost hide" id="brbBtn" aria-pressed="false"><span class="sdot s-on" id="brbDot"></span><span id="brbTxt" class="bl">Here</span></button>
+      <button class="ghost hide" id="askBtn" title="Ask the host for controls"aria-label="Ask host">🙋<span class="bl">Ask host</span></button>
       <span class="cobadge hide" id="coBadge"></span>
-      <button class="ghost" id="msgsBtn" aria-haspopup="dialog" aria-label="Messages" title="Messages">💬</button>
-      <button class="ghost" id="helpBtn" aria-haspopup="dialog" aria-label="Help" title="Help">?</button>
-      <button class="ghost" id="leave" title="Leave the room"aria-label="Leave">🚪<span class="bl"> Leave</span></button>
+      <button class="ghost" id="msgsBtn" aria-haspopup="dialog" aria-label="Messages" title="Messages">💬<span class="bl">Messages</span></button>
+      <button class="ghost" id="helpBtn" aria-haspopup="dialog" aria-label="Help" title="Help">❓<span class="bl">Help</span></button>
+      <button class="ghost" id="leave" title="Leave the room"aria-label="Leave">🚪<span class="bl">Leave</span></button>
     </div>
   </div>
 
@@ -449,7 +459,7 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
   <div class="grid">
     <div class="stack" id="leftCol">
       <form class="panel hide" id="annPanel">
-        <h2>Message</h2>
+        <h2>💬 Send a message</h2>
         <div class="tolab">To</div>
         <div class="tochips" id="toGroups" role="group" aria-label="Send to"></div>
         <div class="tochips" id="toPeople" role="group" aria-label="Or pick people"></div>
@@ -482,11 +492,11 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
 
       <div class="panel hide" id="settings">
         <div class="hide" id="tvRemoteRow"><div class="row" style="margin:0 0 6px"><b>Karaoke Screen/TV mode</b><button type="button" class="tog" id="tvTog" aria-pressed="false"><span class="tdot"></span><span id="tvTogTxt">Off</span></button></div></div>
-        <details class="sect" id="ideasCtl"><summary>Song ideas for guests</summary>
+        <details class="sect" id="ideasCtl"><summary>💡 Song ideas for guests</summary>
           <p class="mute sm">Random karaoke favorites on every phone. Pick a pack, then how many.</p>
           <div class="set"><select id="packSel" aria-label="Pack" style="flex:1;min-width:0"></select><span class="seg" id="ideaN"><button type="button" data-n="1">1</button><button type="button" data-n="5">5</button><button type="button" data-n="10">10</button><button type="button" data-n="20">20</button></span><button type="button" class="ghost hide" id="ideasClear" aria-label="Clear song ideas">✕</button></div>
         </details>
-        <details class="sect" id="rulesBox" open><summary>Room rules</summary>
+        <details class="sect" id="rulesBox" open><summary>🛡️ Room rules: who can do what</summary>
         <div class="set"><span class="sl">➕ Add songs</span><div class="seg" data-key="add"><button data-v="all">All</button><button data-v="chosen">Picked</button></div></div>
         <div class="set"><span class="sl">✂️ Delete &amp; move</span><div class="seg" data-key="edit"><button data-v="all">All</button><button data-v="chosen">Picked</button><button data-v="host">Me</button></div></div>
         <div class="set"><span class="sl">⏯️ Play &amp; skip</span><div class="seg" data-key="ctl"><button data-v="all">All</button><button data-v="chosen">Picked</button><button data-v="host">Me</button></div></div>
@@ -495,7 +505,7 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
         <p class="mute sm hide" id="idleTxt"></p>
         <p class="mute sm"><b>Picked</b> = people you choose in 👤 People. Auto-pause waits for no taps from anyone. <span id="expiresTxt"></span></p>
         </details>
-        <details class="sect" id="tvLayout"><summary>Karaoke Screen/TV layout</summary>
+        <details class="sect" id="tvLayout"><summary>📺 Karaoke Screen/TV layout</summary>
         <div class="set"><span class="sl">🔳 QR corner</span><div class="seg corners" data-tv="qr"><button data-v="tl" aria-label="Top left">↖</button><button data-v="tr" aria-label="Top right">↗</button><button data-v="off" aria-label="Hide">Hide</button><button data-v="bl" aria-label="Bottom left">↙</button><button data-v="br" aria-label="Bottom right">↘</button></div></div>
         <div class="set"><span class="sl">📏 QR size</span><div class="seg" data-tv="qs"><button data-v="s">S</button><button data-v="m">M</button><button data-v="l">L</button></div></div>
         <div class="set"><span class="sl">☀️ Bright first</span><div class="seg" data-tv="qa"><button data-v="0">Off</button><button data-v="10">10s</button><button data-v="20">20s</button><button data-v="30">30s</button><button data-v="60">1m</button></div></div>
@@ -510,7 +520,7 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
 
     <div class="stack" id="rightCol">
       <form class="panel" id="addForm" data-fold="0">
-        <h2>Add a song</h2>
+        <h2>➕ Add a song</h2>
                 <div class="row">
           <input id="url" aria-label="YouTube link" placeholder="Paste a YouTube link" inputmode="url" autocomplete="off">
           <button type="submit">Add</button>
@@ -538,7 +548,7 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
         <ol class="list ideas" id="ideasList"></ol>
       </div>
       <details class="panel" id="io">
-        <summary>Import or export the list</summary>
+        <summary>📤 Save or load the song list</summary>
         <div id="exportBox">
         <p class="mute">Exports follow the song list view above: the tab, sort and "My hearts only" you picked.</p>
         <label for="listName">List name</label>
@@ -643,7 +653,7 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
   </section>
   <section data-h="host">
     <h3>Start</h3>
-    <ul><li><b>Host with a Karaoke Screen/TV:</b> open the site on the TV and tap <b>📺 Karaoke Screen/TV</b>. On your phone, scan the yellow Host code, or open the site, tap <b>⭐ Host</b>, pick <b>📺 With a Karaoke Screen/TV</b> and type the room number after <b>Host-</b>. Then type your name and party name.</li><li><b>Host on one device:</b> tap <b>⭐ Host</b>, pick <b>📱 Just this device</b>, type your name (and party name), tap <b>⭐ Start my party</b>. That device plays the videos.</li><li>Tap <b>🔗 Invite</b> to share the room with guests.</li><li>Top buttons on phones: 📱 Remote · 🔗 Invite · 📺 Karaoke Screen/TV · ⏹ End party · ? Help · 🚪 Leave.</li></ul>
+    <ul><li><b>Host with a Karaoke Screen/TV:</b> open the site on the TV and tap <b>📺 Karaoke Screen/TV</b>. On your phone, scan the yellow Host code, or open the site, tap <b>⭐ Host</b>, pick <b>📺 With a Karaoke Screen/TV</b> and type the room number after <b>Host-</b>. Then type your name and party name.</li><li><b>Host on one device:</b> tap <b>⭐ Host</b>, pick <b>📱 Just this device</b>, type your name (and party name), tap <b>⭐ Start my party</b>. That device plays the videos.</li><li>Tap <b>🔗 Invite</b> to share the room with guests.</li><li>The green <b>● Live</b> tag next to the room number means guests can reach you. If it turns red, keep this screen open and it reconnects by itself.</li><li>Top buttons: 📱 Remote · 🔗 Invite · 📺 TV mode · 🏁 End party · ❓ Help · 🚪 Leave.</li></ul>
     <h3>Karaoke Screen/TV keys (laptop keyboard)</h3>
     <ul><li><b>Space</b> pause or play · <b>N</b> next singer · <b>Q</b> QR size · <b>Esc</b> leave Karaoke Screen/TV mode.</li><li>Choose the QR corner, size and fade, the song bar position and the "Up next" card under <b>Karaoke Screen/TV layout</b> (tap to open it, below Room rules).</li></ul>
     <h3>Rules and co-hosts</h3>
@@ -704,7 +714,8 @@ function cacheRoom(){if(state&&role==='guest')store.set('encore.cache.'+code,{s:
 let role=null,code='',peer=null,conns=new Map(),hostConn=null,state=null,ytPlayer=null,ytReady=false,started=false,retry=0,closed=false;
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add('hide'),2600)}
-function setStatus(txt,cls){$('#statusTxt').textContent=txt;$('#dot').className='dot '+(cls||'')}
+function mayAddHint(){return state&&state.ended?'No songs.':'🎶 No songs yet. Paste a YouTube link in ➕ Add a song'+(role==='host'||isAdm(state.members[myId])?', or tap 🔗 Invite so guests can add theirs.':'.')}
+function setStatus(txt,cls){$('#statusTxt').textContent=txt;$('#dot').className='dot '+(cls||'');$('#statusShort').textContent=cls==='on'?'Live':'';$('#statusBox').className='status '+(cls||'wait');$('#statusBox').title=txt}
 function toSec(v){v=String(v||'').trim();if(!v)return null;if(/^\d+$/.test(v))return +v;const m=v.match(/^(\d+):(\d{1,2})$/);if(m)return +m[1]*60+ +m[2];const h=v.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/);if(h&&(h[1]||h[2]||h[3]))return (+h[1]||0)*3600+(+h[2]||0)*60+(+h[3]||0);return NaN}
 const fmtSec=n=>n==null?'':Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 function ytStart(u){try{const x=new URL(String(u).trim());const t=x.searchParams.get('t')||x.searchParams.get('start');return t?toSec(t.replace(/s$/,'s')):null}catch{return null}}
@@ -1060,7 +1071,7 @@ function render(){
   if(isHost){$('#setupCount').classList.toggle('hide',!(state.setup&&!state.remoteUsed));}
   if(isHost){const show=!!state.setup&&!state.remoteUsed;$('#idleHost').classList.toggle('hide',!show);if(show&&render.rk!==state.adminKey){render.rk=state.adminKey;makeQR($('#qrIdleHost'),remoteUrl())}}
   $('#idleTitle').textContent=(isHost&&state.setup)?(state.remoteUsed?'The host is setting up on their phone…':'Waiting for the host to scan the ⭐ code'):now?(started?'Playing':'Ready when the host is'):(state.queue.length?'Ready when the host is':'Queue is empty');
-  $('#nowTitle').textContent=now?nameOf(now.by)+' · '+clean(now.title):state.away?'Paused: is anyone still here?':'Nothing playing';$('#nowInfo').classList.toggle('idle0',!now&&!state.away);
+  $('#nowTitle').textContent=now?nameOf(now.by)+' · '+clean(now.title):state.away?'Paused: is anyone still here?':'🎤 The show hasn’t started yet';$('#nowInfo').classList.toggle('idle0',!now&&!state.away);
   $('#nowBy').textContent='';
   $('#nowCard').classList.toggle('hide',isHost||!now);$('#nowPlain').classList.toggle('hide',!isHost&&!!now);
   if(now&&!isHost){$('#nowImg').src='https://i.ytimg.com/vi/'+encodeURIComponent(now.vid)+'/mqdefault.jpg';$('#nowTitle2').textContent=nameOf(now.by)+' · '+clean(now.title);$('#nowBy2').textContent=(state.paused?' · paused':'')}
@@ -1073,9 +1084,9 @@ function render(){
   }
   if(!isHost){
     const me=state.members[myId],co=isCo(me),pend=(state.requests||[]).includes(myId),full=co||(can(state,myId,'add')&&can(state,myId,'move')&&can(state,myId,'ctl'));
-    $('#askBtn').classList.toggle('hide',full||!!state.ended);$('#askBtn').disabled=pend;$('#askBtn').textContent=pend?'🙋 Asked…':'🙋 Ask host';
+    $('#askBtn').classList.toggle('hide',full||!!state.ended);$('#askBtn').disabled=pend;$('#askBtn').innerHTML=pend?'🙋<span class="bl">Asked…</span>':'🙋<span class="bl">Ask host</span>';
     $('#coBadge').classList.toggle('hide',!co);
-    {const away=!!(me&&me.brb);$('#brbBtn').classList.toggle('hide',!me||!!state.ended);$('#brbBtn').setAttribute('aria-pressed',away);$('#brbDot').className='sdot '+(away?'s-away':'s-on');$('#brbTxt').textContent=away?'Away':'Here';$('#brbBtn').title=away?'You show as away. Tap when you’re back.':'Tap if you step away';}
+    {const away=!!(me&&me.brb);$('#brbBtn').classList.toggle('hide',!me||!!state.ended);$('#brbBtn').setAttribute('aria-pressed',away);$('#brbDot').className='sdot '+(away?'s-away':'s-on');$('#brbTxt').textContent=away?'Away':'I’m here';$('#brbBtn').title=away?'You show as away. Tap when you’re back.':'Tap if you step away';}
     if(co)$('#coBadge').textContent=me.cohost.until?'Co-host · '+Math.max(1,Math.ceil((me.cohost.until-Date.now())/60e3))+' min left':'Co-host';
   }
   const meCo=!isHost&&isCo(state.members[myId]),staff=adm||meCo;
@@ -1126,7 +1137,7 @@ function render(){
     const tag=st==='Sung'?'<span class="tag2">Sung</span>':st==='Now playing'?'<span class="tag2">Now</span>':'';
     const times=(q.start!=null||q.end)?`<div class="mute">${q.start!=null?'Starts '+fmtSec(q.start):''}${q.start!=null&&q.end?' · ':''}${q.end?'Ends '+fmtSec(q.end):''}</div>`:'';
     const sx=stats(q),me=(q.votes||{})[myId]||{},aw=awayTag(q.by),qid=esc(q.id);
-    return `<li class="song" draggable="${mv}" data-id="${qid}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${esc(q.vid)}/mqdefault.jpg"><div class="sb"><div class="l1"><span class="who${aw?' away':''}">${sdot(q.by)}${esc(nameOf(q.by))}${aw?` <span class="awt">· ${aw}</span>`:''}</span>${tag}<span class="t">${esc(clean(q.title))}</span><button class="vbtn${(me.f||me.v||me.r)?' on':''}" data-a="sheet" aria-label="Vote and options" title="Vote, rate and more">${(me.f||me.v||me.r)?'♥':'♡'}<span>${(sx.f+sx.l+sx.rn)||''}</span></button><div class="acts">${mv?`<button class="icon wide" data-a="top" aria-label="Play next" title="Play next" ${qi?'':'disabled'}>⤒</button><button class="icon wide" data-a="up" aria-label="Move up" ${qi?'':'disabled'}>↑</button><button class="icon wide" data-a="down" aria-label="Move down" ${last?'disabled':''}>↓</button>`:''}${trim?`<button class="icon wide" data-a="trim" aria-label="Set start and end" title="Start and end times">✂</button>`:''}${rm?`<button class="icon" data-a="rm" aria-label="Remove">✕</button>`:''}</div></div>${times}${pbHtml(q,qi)}</div>${trimOpen===q.id&&trim?`<div class="trim"><label class="tlab">Start at<input data-f="start" value="${esc(fmtSec(q.start))}" placeholder="0:15" inputmode="numeric"></label><label class="tlab">End at<input data-f="end" value="${esc(fmtSec(q.end))}" placeholder="3:40" inputmode="numeric"></label><button data-a="trimSave">Save</button><button class="ghost" data-a="trimCancel">Cancel</button></div>`:''}</li>`}).join(''):`<li class="mute" style="padding:10px 0">${view.mine?'No hearted songs here yet.':view.tab==='sung'?'Nobody has sung yet.':'No songs yet.'}</li>`;
+    return `<li class="song" draggable="${mv}" data-id="${qid}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${esc(q.vid)}/mqdefault.jpg"><div class="sb"><div class="l1"><span class="who${aw?' away':''}">${sdot(q.by)}${esc(nameOf(q.by))}${aw?` <span class="awt">· ${aw}</span>`:''}</span>${tag}<span class="t">${esc(clean(q.title))}</span><button class="vbtn${(me.f||me.v||me.r)?' on':''}" data-a="sheet" aria-label="Vote and options" title="Vote, rate and more">${(me.f||me.v||me.r)?'♥':'♡'}<span>${(sx.f+sx.l+sx.rn)||''}</span></button><div class="acts">${mv?`<button class="icon wide" data-a="top" aria-label="Play next" title="Play next" ${qi?'':'disabled'}>⤒</button><button class="icon wide" data-a="up" aria-label="Move up" ${qi?'':'disabled'}>↑</button><button class="icon wide" data-a="down" aria-label="Move down" ${last?'disabled':''}>↓</button>`:''}${trim?`<button class="icon wide" data-a="trim" aria-label="Set start and end" title="Start and end times">✂</button>`:''}${rm?`<button class="icon" data-a="rm" aria-label="Remove">✕</button>`:''}</div></div>${times}${pbHtml(q,qi)}</div>${trimOpen===q.id&&trim?`<div class="trim"><label class="tlab">Start at<input data-f="start" value="${esc(fmtSec(q.start))}" placeholder="0:15" inputmode="numeric"></label><label class="tlab">End at<input data-f="end" value="${esc(fmtSec(q.end))}" placeholder="3:40" inputmode="numeric"></label><button data-a="trimSave">Save</button><button class="ghost" data-a="trimCancel">Cancel</button></div>`:''}</li>`}).join(''):`<li class="mute" style="padding:10px 0">${view.mine?'No hearted songs here yet.':view.tab==='sung'?'Nobody has sung yet.':(mayAddHint())}</li>`;
   $('#nowRx').innerHTML='';
   $('#rxPad').classList.toggle('hide',!now||!!state.ended);if(!$('#rxPad .rxe'))$('#rxPad').innerHTML='<span class="rxe">'+REACTS.map(e=>`<button type="button" data-e="${e}" aria-label="Send ${e}">${e}</button>`).join('')+'</span><button type="button" class="vbtn" id="nowVote" data-a="sheet" aria-label="Vote and rate this song"></button>';
   if(now){const me=(now.votes||{})[myId]||{},x=stats(now),v=me.f||me.v||me.r;$('#nowVote').className='vbtn'+(v?' on':'');$('#nowVote').innerHTML=(v?'♥':'♡')+'<span>'+((x.f+x.l+x.rn)||'')+'</span>';$('#nowVote').dataset.id=now.id}
@@ -1163,7 +1174,7 @@ function render(){
     $('#tvNow').innerHTML=now?`<b class="who">${esc(nameOf(now.by))}</b> ${esc(clean(now.title))}`:'Nothing yet';
     $('#tvNext').innerHTML=state.queue.slice(0,8).map(q=>`<li>${whoHtml(q.by)} ${esc(clean(q.title))}</li>`).join('')||'<li class="empty">Add a song from your phone</li>';
   }
-  $('#peoplePanel').classList.toggle('hide',!staff);$('#peopleTitle').textContent='People ('+(1+Object.values(state.members).filter(m=>!m.left).length)+')';
+  $('#peoplePanel').classList.toggle('hide',!staff);$('#peopleTitle').textContent='👤 People ('+(1+Object.values(state.members).filter(m=>!m.left).length)+')';
   if(!staff)$('#tally').classList.add('hide');
   if(staff){
     document.querySelectorAll('.seg[data-key]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',state.rules[g.dataset.key]===b.dataset.v)));
