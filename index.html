@@ -87,6 +87,9 @@ dialog#leaveDlg{border:2px solid var(--line);border-radius:16px;background:var(-
 dialog#endDlg{border:2px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);padding:24px;width:min(92vw,440px);box-shadow:8px 8px 0 var(--line)}dialog#endDlg::backdrop{background:rgba(20,17,16,.6)}
 .alert.over{border-left-color:#ffd23f;background:#141110;color:#f6efe4}.alert.over button{background:#ffd23f;color:#141110;border-color:#ffd23f}.alert.over button.ghost{background:transparent;color:#f6efe4;border-color:#f6efe4}
 #overBanner,#offlineBanner,#awayGuest{margin-bottom:16px}
+dialog#helpDlg{border:2px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);padding:22px;width:min(94vw,640px);max-height:88vh;box-shadow:8px 8px 0 var(--line)}dialog#helpDlg::backdrop{background:rgba(20,17,16,.6)}
+#helpDlg h2{padding-right:44px}#helpDlg h3{margin:18px 0 6px}#helpTabs{margin:14px 0 4px}
+.helpbody{overflow:auto}.helpbody ul{padding-left:20px;margin:6px 0}.helpbody li{margin:6px 0}.helpbody p{margin:8px 0}
 dialog#invite{border:2px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);padding:24px;width:min(92vw,420px);box-shadow:8px 8px 0 var(--line);text-align:center}
 dialog#invite::backdrop{background:rgba(20,17,16,.6)}
 #qrInvite{width:min(70vw,260px);margin:12px auto 0}
@@ -168,7 +171,7 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
 
 <section id="home" class="hero">
   <div>
-    <h1>KJ Party</h1>
+    <div class="row" style="justify-content:space-between;align-items:flex-start"><h1>KJ Party</h1><button class="ghost" id="helpHome" aria-haspopup="dialog">Help</button></div>
     <p class="tag">Be your own Karaoke DJ</p>
     <p>Start a room on the TV or laptop, share the code, and everyone queues YouTube songs from their phones. You decide who can add, delete, reorder and control playback. Rooms close after 24 hours.</p>
   </div>
@@ -230,6 +233,7 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
       <button class="ghost hide" id="endBtn">End party</button>
       <button class="ghost hide" id="askBtn">Ask for controls</button>
       <span class="cobadge hide" id="coBadge"></span>
+      <button class="ghost" id="helpBtn" aria-haspopup="dialog" aria-label="Help">Help</button>
       <button class="ghost" id="leave">Leave</button>
     </div>
   </div>
@@ -377,6 +381,60 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
   <p>Playback stops and nobody can add, move or delete songs. Everyone can still rate songs, sort the list and export it until the room closes <strong id="endWhen"></strong>.</p>
   <p class="mute">Keep this screen open, or come back to it later from "Your recent rooms", so guests can reconnect. Every phone also keeps its own copy for exporting.</p>
   <div class="row" style="justify-content:center;margin-top:14px"><button type="button" class="red" id="endYes">End the party</button><button type="button" class="ghost" id="endNo">Keep singing</button></div>
+</dialog>
+<dialog id="helpDlg" aria-labelledby="helpTitle">
+  <form method="dialog" class="invclose"><button class="icon" aria-label="Close">✕</button></form>
+  <h2 id="helpTitle">How KJ Party works</h2>
+  <div class="seg" id="helpTabs" role="tablist"><button data-v="tv">TV setup</button><button data-v="guest">Guests</button><button data-v="host">Hosts &amp; co-hosts</button><button data-v="fix">Problems</button></div>
+  <div class="helpbody">
+  <section data-h="tv">
+    <h3>1. Pick the screen that plays the videos</h3>
+    <p>The <b>host screen is the player</b>. Whatever device starts the room plays the videos, so put that device on the TV. Pick one:</p>
+    <ul>
+      <li><b>Laptop + HDMI cable (most reliable).</b> Plug the laptop into the TV, open KJ Party, tap <b>Start a room</b>, then <b>TV mode</b>.</li>
+      <li><b>Cast or mirror a laptop.</b> Chrome: menu ⋮ → <b>Cast</b> → pick your Chromecast or Google TV. Mac: <b>Screen Mirroring</b> to an Apple TV or AirPlay TV. Windows: press <b>Windows + K</b>. Then open TV mode.</li>
+      <li><b>Smart TV browser.</b> Open the TV's web browser, go to this site and start the room there. This works on many TVs, but typing with a remote is slow and some older TV browsers can't play the videos.</li>
+      <li><b>Phone mirrored to the TV.</b> This works, but the phone has to stay on this page, and its notifications show on the TV. A laptop is better.</li>
+    </ul>
+    <h3>2. Get the room ready</h3>
+    <ul>
+      <li>Plug the laptop in and turn off sleep or the screensaver.</li>
+      <li>Sound comes from whatever plays the video, so turn up the TV or soundbar. Karaoke mics are separate; a Bluetooth karaoke speaker or mic set works alongside.</li>
+      <li>Tap <b>Start the show</b> once. Browsers need one tap before they play sound.</li>
+      <li>Don't use the YouTube app's own Cast button. It plays one video and skips the KJ Party queue.</li>
+    </ul>
+  </section>
+  <section data-h="guest">
+    <h3>Join</h3>
+    <ul><li>Point your phone camera at the QR code on the TV, or open this site and type the <b>room code</b>.</li><li>Enter a first name or nickname (up to 12 letters). It shows on the TV before your song.</li></ul>
+    <h3>Add a song</h3>
+    <ul><li>Tap <b>Search YouTube for karaoke versions</b>, pick a video, tap <b>Share → Copy link</b>, come back and paste it into <b>Add a song</b>.</li><li>Want to skip a long intro? Open <b>Skip intro or outro</b> and set a start time, like 0:15.</li><li>If the song is already queued or was sung tonight, you'll get a heads-up first.</li></ul>
+    <h3>During the party</h3>
+    <ul><li>A red banner says <b>You're up next</b> when it's almost your turn. Android phones also buzz.</li><li>Tap the heart, thumbs up or thumbs down, and the stars, to rate any song. Use the tabs and <b>Sort by</b> to see the crowd's favorites.</li><li>Need to reorder or skip? Tap <b>Ask for controls</b>, and the host can say yes for a while.</li><li>You can always remove or retime your own songs with ✕ and ✂.</li></ul>
+    <h3>After the party</h3>
+    <ul><li>Open the start page, then <b>Your recent rooms</b>, to view and export the list for 24 hours, even if the host has gone home (if the host let you add songs).</li></ul>
+  </section>
+  <section data-h="host">
+    <h3>Start</h3>
+    <ul><li>Tap <b>Start a room</b>. Add a party name if you like. You get a room code and QR code automatically.</li><li>Tap <b>Send invite link / QR code</b> to share it, then <b>TV mode</b> for the full-screen player.</li></ul>
+    <h3>TV mode keys (laptop keyboard)</h3>
+    <ul><li><b>Space</b> pause or play · <b>N</b> next singer · <b>Q</b> QR size · <b>Esc</b> leave TV mode.</li><li>Choose the QR corner, size and fade, the song bar position and the "Up next" card under <b>Room rules → TV mode layout</b>.</li></ul>
+    <h3>Rules and co-hosts</h3>
+    <ul><li><b>Room rules</b> set who can add, delete and reorder, and play and skip: everyone, people you pick, or only you.</li><li>Guests can <b>ask for controls</b>. Approve them for 15 min, 30 min, 1 hour or until you stop it. Co-hosts can do everything except change the rules.</li><li>If someone deletes or reorders a lot, a red card lets you remove their controls in one tap.</li></ul>
+    <h3>Keeping it tidy</h3>
+    <ul><li><b>Skip the start of every song</b> cuts long intros room-wide.</li><li>If nobody touches KJ Party for an hour (you can change this), it pauses between songs and asks "Still singing?"</li><li><b>End party</b> stops playback but keeps rating and export open. <b>Leave</b> lets you hand the room to someone else or close it. If your screen dies, a co-host takes over after about 30 seconds.</li><li>Rooms close 24 hours after they start.</li></ul>
+  </section>
+  <section data-h="fix">
+    <ul>
+      <li><b>A video won't play.</b> Some uploaders block playing on other sites. KJ Party skips it automatically. Pick a different karaoke version of the song.</li>
+      <li><b>No sound, or the first song doesn't start.</b> Tap <b>Start the show</b> on the host screen, and check the TV volume.</li>
+      <li><b>Guests can't join.</b> The host screen must stay open on this page. Check the code. Some work, school or hotel wifi blocks the direct connection KJ Party uses. Try switching the phone to mobile data or to another wifi.</li>
+      <li><b>The QR code won't scan.</b> Make it Large, set it to full strength, or move closer. Typing the room code always works.</li>
+      <li><b>My phone fell asleep.</b> Just open it again. It reconnects by itself.</li>
+      <li><b>There are ads.</b> They come from YouTube. A YouTube Premium account signed in on the host screen usually removes them.</li>
+    </ul>
+  </section>
+  </div>
 </dialog>
 <div class="toast hide" id="toast"></div>
 
@@ -768,6 +826,12 @@ $('#endBtn').onclick=()=>{$('#endWhen').textContent=fmtTime(state.created+TTL);t
 $('#endYes').onclick=()=>{$('#endDlg').close();endParty()};$('#endNo').onclick=()=>$('#endDlg').close();
 $('#reopenBtn').onclick=()=>reopenParty();
 $('#overExport').onclick=()=>{$('#io').open=true;$('#io').scrollIntoView({behavior:'smooth'})};
+function openHelp(tab){tab=tab||(role==='host'?'host':role==='guest'?'guest':'tv');
+  document.querySelectorAll('#helpTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===tab));
+  document.querySelectorAll('.helpbody section').forEach(x=>x.classList.toggle('hide',x.dataset.h!==tab));
+  if(!$('#helpDlg').open){try{$('#helpDlg').showModal()}catch{$('#helpDlg').setAttribute('open','')}}}
+$('#helpTabs').onclick=e=>{const b=e.target.closest('button');if(b)openHelp(b.dataset.v)};
+$('#helpBtn').onclick=()=>openHelp();$('#helpHome').onclick=()=>openHelp('tv');
 $('#endedHome').onclick=()=>{location.hash='';location.reload()};
 $('#leave').onclick=()=>{
   if(role!=='host'||!state){location.hash='';return location.reload()}
