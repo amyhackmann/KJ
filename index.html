@@ -811,11 +811,12 @@ function parseImport(txt){
   for(const line of String(txt).split(/\r?\n/)){
     const m=line.match(/(?:https?:\/\/)?(?:www\.|m\.|music\.)?(?:youtube\.com\/(?:watch\?[^\s",]*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/);
     if(!m)continue;
+    const tok=(line.slice(m.index).match(/^[^\s",]+/)||[m[0]])[0],start=ytStart(/^https?:/.test(tok)?tok:'https://'+tok);
     let title='';
     const cells=line.match(/("([^"]|"")*"|[^,]+)/g);
     if(cells&&cells.length>=3&&/youtu/.test(line)&&line.includes(',')){const t=cells.map(x=>x.replace(/^"|"$/g,'').replace(/""/g,'"').trim()).find(x=>x&&!/^\d+$/.test(x)&&!/youtu/.test(x)&&!/^(sung|queued|now playing|status)$/i.test(x));if(t)title=t}
-    else{const t=line.replace(m[0],'').replace(/^\s*\d+[.)]\s*/,'').replace(/\((sung|queued|now playing)[^)]*\)/i,'').replace(/[-–|:]\s*$/,'').trim();if(t&&t.length>1)title=t}
-    out.push({vid:m[1],title});
+    else{const t=line.replace(tok,'').replace(/^\s*\d+[.)]\s*/,'').replace(/\((sung|queued|now playing)[^)]*\)/i,'').replace(/[-–|:]\s*$/,'').trim();if(t&&t.length>1)title=t}
+    out.push({vid:m[1],title,start:start||null});
   }
   /* list format puts the link on the line after the title */
   const lines=String(txt).split(/\r?\n/);
