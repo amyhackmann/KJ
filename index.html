@@ -8,7 +8,7 @@
 <meta property="og:title" content="KJ Party: be your own Karaoke DJ">
 <meta property="og:description" content="Join my karaoke room and add songs from your phone.">
 <meta property="og:url" content="https://kj.amyhackmannconsulting.com/">
-<meta name="description" content="KJ Party: be your own Karaoke DJ. Start a room on the TV, guests queue YouTube karaoke songs from their phones.">
+<meta name="description" content="KJ Party: be your own Karaoke DJ. Start a room on the Karaoke Screen/TV, guests queue YouTube karaoke songs from their phones.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -299,6 +299,9 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
 #idleHost .qr{width:min(15vh,12vw,130px);outline:0}#idleHost .iql{margin:0;font-size:clamp(12px,1.8vh,18px)}
 #idle h3{font-size:clamp(16px,2.6vh,28px);margin-top:1.4vh}#idle .ilink{color:#bbb;margin:.6vh 0 0;font-size:clamp(13px,2vh,20px)}
 .hc{font-family:"Archivo Black",sans-serif;letter-spacing:.04em}
+.ititle{font-family:"Archivo Black",Impact,sans-serif;color:#ffd23f;font-size:clamp(28px,6vh,64px);line-height:1}.isub{color:#f6efe4;font-weight:700;font-size:clamp(15px,2.6vh,28px);margin-bottom:1.6vh}
+#idle .idleqrs .iq.guestq .qr{width:min(40vh,30vw,320px)}
+#home .alt{background:none;border:0;color:var(--ink);text-decoration:underline;font-weight:600;font-size:14px;min-height:40px;padding:4px;margin-top:4px;width:100%}
 </style>
 </head>
 <body>
@@ -307,7 +310,7 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
 <section id="home" class="hero">
   <div class="hhead"><div><h1>KJ Party</h1><p class="tag">Be your own Karaoke DJ</p></div><button class="ghost" id="helpHome" aria-haspopup="dialog">Help</button></div>
   <div class="tiles">
-    <button type="button" class="tile" id="tvStart"><i>📺</i><b>Karaoke Screen/TV</b><small>Open on the TV. Guests and host scan from there.</small></button>
+    <button type="button" class="tile" id="tvStart"><i>📺</i><b>Karaoke Screen/TV</b><small>Open on the Karaoke Screen/TV. Guests and host scan from there.</small></button>
     <button type="button" class="tile ghost" id="pastBtn"><i>🕘</i><b>Past rooms</b><small id="pastN">None yet</small></button>
   </div>
   <div class="panel joinbox">
@@ -318,10 +321,11 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
       <button type="submit" class="wide">Join the party</button>
     </form>
     <form id="hostForm" class="hide">
-      <div class="frow"><label>Your name<input id="hostName" maxlength="12" autocomplete="nickname" required placeholder="First name"></label><label>Room code on the TV<input id="hostCode" maxlength="14" autocapitalize="none" autocomplete="off" placeholder="Optional"></label></div>
+      <div class="frow"><label>Your name<input id="hostName" maxlength="12" autocomplete="nickname" required placeholder="First name"></label><label>Room code<input id="hostCode" maxlength="14" autocapitalize="none" autocomplete="off" inputmode="numeric" placeholder="12345"></label></div>
       <label>Party name (optional)<input id="partyName" maxlength="40" placeholder="e.g. Amy’s 40th"></label>
-      <button type="submit" class="wide" id="hostGo">Start a room on this screen</button>
-      <p class="mute" id="hostHint" style="margin:6px 0 0">This screen plays the videos. Hosting from a TV? Open <b>Karaoke Screen/TV</b> there and type its room code above.</p>
+      <button type="submit" class="wide" id="hostGo">⭐ Host this room</button>
+      <p class="mute" id="hostHint" style="margin:6px 0 0">Type the room code shown on the <b>Karaoke Screen/TV</b>. Your phone becomes the host remote.</p>
+      <button type="button" class="alt" id="hostHere">No Karaoke Screen/TV? Host and play videos on this device</button>
     </form>
   </div>
   <p class="mute foot">Free, no sign-up. Rooms and lists last 48 hours.</p>
@@ -358,7 +362,7 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
       <button class="ghost hide" id="remoteBtn" title="Host remote: control the party from your phone">📱 Remote</button>
       <span class="cobadge hide" id="remoteBadge">📱 Host remote</span>
       <button class="ghost" id="copyLink" title="Invite link and QR code">🔗 Invite</button>
-      <button class="hide" id="tvBtn" title="Full-screen TV mode">📺 TV mode</button>
+      <button class="hide" id="tvBtn" title="Full-screen Karaoke Screen/TV">📺 Karaoke Screen/TV</button>
       <button class="ghost hide" id="endBtn" title="End the party">⏹ End</button>
       <button class="ghost hide" id="brbBtn" aria-pressed="false"><span class="sdot s-on" id="brbDot"></span><span id="brbTxt">Here</span></button>
       <button class="ghost hide" id="askBtn" title="Ask the host for controls">🙋 Ask host</button>
@@ -371,7 +375,7 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
 
   <form class="panel hide" id="setupPanel" style="margin-bottom:20px">
     <h2>Set up your party</h2>
-    <p class="mute">You’re the host. These show on the TV and on everyone’s phones.</p>
+    <p class="mute">You’re the host. These show on the Karaoke Screen/TV and on everyone’s phones.</p>
     <label for="suName">Your name</label><input id="suName" maxlength="12" required placeholder="First name or nickname">
     <label for="suParty">Party name (optional)</label><input id="suParty" maxlength="40" placeholder="e.g. Amy’s 40th, Friday 80s night">
     <p class="mute" style="margin:8px 0 0">Next: check the room rules under Host controls, then tap <b>Start the show</b> when songs are in.</p>
@@ -387,11 +391,11 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
         <div class="tochips" id="toGroups" role="group" aria-label="Send to"></div>
         <div class="tochips" id="toPeople" role="group" aria-label="Or pick people"></div>
         <div class="mwrap"><textarea id="annIn" maxlength="140" rows="2" placeholder="Type a message. Use @ to mention someone." style="min-height:56px" autocomplete="off"></textarea><ul class="msug hide" id="mSug" role="listbox"></ul></div>
-        <div class="row" style="justify-content:space-between;margin-top:8px"><label class="chk" style="margin:0" id="annTvLab"><input type="checkbox" id="annTv" checked>Also show on the TV</label><span class="mute" id="toSum"></span><button type="submit">Send</button></div>
+        <div class="row" style="justify-content:space-between;margin-top:8px"><label class="chk" style="margin:0" id="annTvLab"><input type="checkbox" id="annTv" checked>Also show on the Karaoke Screen/TV</label><span class="mute" id="toSum"></span><button type="submit">Send</button></div>
       </form>
       <div class="panel hide" id="coPanel" data-fold="1"><h2>You’re a co-host</h2><p id="coTxt">You can add, delete, reorder, play and skip songs for everyone. Room rules and who gets controls stay with the host.</p></div>
       <div class="panel" id="playerPanel">
-        <div class="stage" id="stage"><div id="player"></div><div class="ncard hide" id="ncard"><div class="ncl">Up next</div><div class="ncname" id="ncName"></div><div class="nct" id="ncTitle"></div><div class="ncc" id="ncCount"></div></div><div class="ncard hide" id="awayCard"><div class="ncl">Paused</div><div class="ncname" style="font-size:clamp(36px,6vw,90px)">Still singing?</div><div class="nct" id="awayTxt" style="font-size:clamp(15px,1.8vw,28px)"></div><button id="awayBtn" style="margin-top:14px;font-size:20px;padding:14px 26px;background:#ffd23f;color:#141110;border-color:#ffd23f">Keep the party going</button></div><div class="tvqr" id="tvQr"><div class="qr hide" id="qrBig"></div><div class="tvqrcode">Scan to join<br><span id="tvQrCode"></span></div></div><div class="idle" id="idle"><div><div class="idleqrs"><div class="iq guestq"><div class="qr hide" id="qrIdle"></div><div class="iql">Scan to join · Room <b class="rc"></b></div></div></div><h3 id="idleTitle">Queue is empty</h3><p class="ilink">Or open <b class="siteurl"></b> and enter room <strong id="idleCode"></strong></p><div class="iq hide" id="idleHost"><div class="qr" id="qrIdleHost"></div><div><div class="iql"><b>⭐ Host</b>: scan this,<br>or type <b class="hc"></b></div><div class="iql hide" id="setupCount" style="color:#ffd23f;font-weight:700;margin-top:4px"></div></div></div></div></div></div>
+        <div class="stage" id="stage"><div id="player"></div><div class="ncard hide" id="ncard"><div class="ncl">Up next</div><div class="ncname" id="ncName"></div><div class="nct" id="ncTitle"></div><div class="ncc" id="ncCount"></div></div><div class="ncard hide" id="awayCard"><div class="ncl">Paused</div><div class="ncname" style="font-size:clamp(36px,6vw,90px)">Still singing?</div><div class="nct" id="awayTxt" style="font-size:clamp(15px,1.8vw,28px)"></div><button id="awayBtn" style="margin-top:14px;font-size:20px;padding:14px 26px;background:#ffd23f;color:#141110;border-color:#ffd23f">Keep the party going</button></div><div class="tvqr" id="tvQr"><div class="qr hide" id="qrBig"></div><div class="tvqrcode"><b>KJ Party</b> · Guests scan to join<br>Room <span id="tvQrCode"></span></div></div><div class="idle" id="idle"><div><div class="idleqrs"><div class="ititle">KJ Party</div><div class="isub">🎤 Guests: scan to join the party</div><div class="iq guestq"><div class="qr hide" id="qrIdle"></div><div class="iql">Room <b class="rc"></b></div></div></div><h3 id="idleTitle">Queue is empty</h3><p class="ilink">Or open <b class="siteurl"></b> and enter room <strong id="idleCode"></strong></p><div class="iq hide" id="idleHost"><div class="qr" id="qrIdleHost"></div><div><div class="iql"><b>⭐ Host</b>: scan this with your phone,<br>or open the site, tap <b>⭐ Host</b><br>and type room <b class="rc"></b></div><div class="iql hide" id="setupCount" style="color:#ffd23f;font-weight:700;margin-top:4px"></div></div></div></div></div></div>
         <div id="nowInfo">
           <div class="nowcard hide" id="nowCard"><img id="nowImg" alt=""><div><div class="mute">Now playing</div><div class="now" id="nowTitle2"></div><div class="mute" id="nowBy2"></div></div></div>
           <div id="nowPlain"><div class="now" id="nowTitle">Nothing playing</div><div class="mute" id="nowBy"></div></div>
@@ -413,7 +417,7 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
       </div>
 
       <div class="panel hide" id="settings">
-        <div class="hide" id="tvRemoteRow"><div class="row" style="margin:0 0 6px"><b>TV mode</b><span class="seg onoff"><button type="button" id="tvOn">📺 On</button><button type="button" class="ghost" id="tvOff">Off</button></span></div></div>
+        <div class="hide" id="tvRemoteRow"><div class="row" style="margin:0 0 6px"><b>Karaoke Screen/TV mode</b><span class="seg onoff"><button type="button" id="tvOn">📺 On</button><button type="button" class="ghost" id="tvOff">Off</button></span></div></div>
         <details class="sect" id="ideasCtl"><summary>Song ideas for guests</summary>
           <p class="mute" style="margin:0">Show a random handful of karaoke favorites on everyone’s phone.</p>
           <label for="packSel">Pack</label><select id="packSel"></select>
@@ -434,7 +438,7 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
         <p class="mute" id="idleTxt"></p>
         <p class="mute">Start skip applies when a song has no start time of its own. Guests can always remove their own songs and set start and end times on them. <span id="expiresTxt"></span></p>
         </details>
-        <details class="sect" id="tvLayout"><summary>TV screen layout</summary><p class="mute" style="margin:4px 0 0">Where the join QR sits on the TV, how big it is, and the song bar.</p>
+        <details class="sect" id="tvLayout"><summary>Karaoke Screen/TV layout</summary><p class="mute" style="margin:4px 0 0">Where the join QR sits on the Karaoke Screen/TV, how big it is, and the song bar.</p>
         <label>QR code corner</label>
         <div class="seg" data-tv="qr"><button data-v="tl">Top left</button><button data-v="tr">Top right</button><button data-v="bl">Bottom left</button><button data-v="br">Bottom right</button><button data-v="off">Hide</button></div>
         <label>QR code size</label>
@@ -445,7 +449,7 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
         <div class="seg" data-tv="qz"><button data-v="0">Off</button><button data-v="10">10 sec</button><button data-v="20">20 sec</button><button data-v="30">30 sec</button></div>
         <label>The rest of the song, the QR is</label>
         <div class="seg" data-tv="qo"><button data-v="100">Full</button><button data-v="70">70%</button><button data-v="50">50%</button><button data-v="30">30%</button><button data-v="15">15%</button><button data-v="0">Hidden</button></div>
-        <p class="mute">Between songs it's always full. Below about 90% it's hard to scan, so the faded look is a reminder, and people scan during the full-strength moments. Medium scans from about 2 to 3 metres on a 55-inch TV. In TV mode, press Q to switch between Small, Medium and Large.</p>
+        <p class="mute">Between songs it's always full. Below about 90% it's hard to scan, so the faded look is a reminder, and people scan during the full-strength moments. Medium scans from about 2 to 3 metres on a 55-inch TV. In Karaoke Screen/TV mode, press Q to switch between Small, Medium and Large.</p>
         <label>Song list bar</label>
         <div class="seg" data-tv="bar"><button data-v="top">Top</button><button data-v="bottom">Bottom</button><button data-v="off">Hide</button></div>
         <label>"Up next" card between songs (5 seconds)</label>
@@ -511,7 +515,7 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
     </div>
   </div>
 
-  <button class="ghost hide" id="tvExit" style="color:#fff;border-color:#fff">Exit TV mode</button>
+  <button class="ghost hide" id="tvExit" style="color:#fff;border-color:#fff">Exit Karaoke Screen/TV</button>
 </section>
 </main>
 <dialog id="invite" aria-labelledby="invTitle">
@@ -540,8 +544,8 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
 </dialog>
 <dialog id="remoteDlg" aria-labelledby="rmTitle">
   <form method="dialog" class="invclose"><button class="icon" aria-label="Close">✕</button></form>
-  <h2 id="rmTitle">Control this TV from your phone</h2>
-  <p>Scan this with <b>your own phone</b>. It gets every host control: rules, co-hosts, alerts, TV layout, play and skip, End party. This screen keeps playing on the TV.</p>
+  <h2 id="rmTitle">Control the Karaoke Screen/TV from your phone</h2>
+  <p>Scan this with <b>your own phone</b>. It gets every host control: rules, co-hosts, alerts, Karaoke Screen/TV layout, play and skip, End party. This screen keeps playing on the Karaoke Screen/TV.</p>
   <div class="qr" id="qrRemote" style="width:min(64vw,240px);margin:12px auto 6px"></div><div class="mute" style="margin-bottom:12px">No camera? On your phone tap <b>⭐ Host</b> and type <b class="hc" style="font-size:20px;color:var(--ink)"></b><br>(works while this box is open)</div>
   <p class="mute">Each scan works once. Don’t share it: it gives full control. Guests use 🔗 Invite.</p>
   <div class="row" style="justify-content:center"><button type="button" id="rmCopy">Copy remote link</button></div>
@@ -556,30 +560,30 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
 <dialog id="helpDlg" aria-labelledby="helpTitle">
   <form method="dialog" class="invclose"><button class="icon" aria-label="Close">✕</button></form>
   <h2 id="helpTitle">How KJ Party works</h2>
-  <div class="seg" id="helpTabs" role="tablist"><button data-v="tv">TV setup</button><button data-v="guest">Guests</button><button data-v="host">Hosts &amp; co-hosts</button><button data-v="fix">Problems</button></div>
+  <div class="seg" id="helpTabs" role="tablist"><button data-v="tv">Karaoke Screen/TV</button><button data-v="guest">Guests</button><button data-v="host">Hosts &amp; co-hosts</button><button data-v="fix">Problems</button></div>
   <div class="helpbody">
   <section data-h="tv">
     <h3>1. Pick the screen that plays the videos</h3>
-    <p>The <b>host screen is the player</b>. Whatever device starts the room plays the videos, so put that device on the TV. Pick one:</p>
+    <p>The <b>host screen is the player</b>. Whatever device starts the room plays the videos, so put that device on the Karaoke Screen/TV. Pick one:</p>
     <ul>
-      <li><b>Laptop + HDMI cable (most reliable).</b> Plug the laptop into the TV, open KJ Party, tap <b>Start a room</b>, then <b>TV mode</b>.</li>
-      <li><b>Cast or mirror a laptop.</b> Chrome: menu ⋮ → <b>Cast</b> → pick your Chromecast or Google TV. Mac: <b>Screen Mirroring</b> to an Apple TV or AirPlay TV. Windows: press <b>Windows + K</b>. Then open TV mode.</li>
-      <li><b>Smart TV browser.</b> Open the TV's web browser, go to this site and start the room there. This works on many TVs, but typing with a remote is slow and some older TV browsers can't play the videos.</li>
-      <li><b>Phone mirrored to the TV.</b> This works, but the phone has to stay on this page, and its notifications show on the TV. A laptop is better.</li>
+      <li><b>Laptop + HDMI cable (most reliable).</b> Plug the laptop into the Karaoke Screen/TV, open KJ Party, tap <b>Start a room</b>, then <b>📺 Karaoke Screen/TV</b>.</li>
+      <li><b>Cast or mirror a laptop.</b> Chrome: menu ⋮ → <b>Cast</b> → pick your Chromecast or Google TV. Mac: <b>Screen Mirroring</b> to an Apple TV or AirPlay TV. Windows: press <b>Windows + K</b>. Then tap 📺 Karaoke Screen/TV.</li>
+      <li><b>Smart TV browser (Karaoke Screen/TV).</b> Open the Karaoke Screen/TV's web browser, go to this site and start the room there. This works on many TVs, but typing with a remote is slow and some older TV browsers can't play the videos.</li>
+      <li><b>Phone mirrored to the Karaoke Screen/TV.</b> This works, but the phone has to stay on this page, and its notifications show on the Karaoke Screen/TV. A laptop is better.</li>
     </ul>
     <h3>2. Run the party from your phone</h3>
-    <ul><li><b>Easiest:</b> on the TV, tap <b>📺 Karaoke Screen/TV</b>. Nothing to type there. The big green code is for guests. Scan the small ⭐ Host code in the corner with your own phone, or on your phone tap <b>⭐ Host</b> and type the room code. Fill in your party name there. If nobody scans it within 15 minutes, the room closes.</li><li>The Karaoke Screen shows a big green guest QR and a small ⭐ Host QR. It disappears once your phone connects, and each host code only works once. No camera handy? On your phone tap <b>⭐ Host</b> and type the room code shown on the TV (or type host plus the code, like host12345, anywhere you enter a code). That works until the first host joins. Anyone who scans an old host code or types the host code after that joins as a guest, and you get a request to make them a co-host. Need another? Tap <b>📱 Remote</b> on the TV screen. Your phone gets every host control, including TV mode on and off, while the TV just plays.</li><li>Don’t share the host remote code. Guests use the regular invite QR.</li><li>On the remote, and on a co-host’s phone, tap <b>Party</b> for the normal guest view (add, vote, the list) and <b>Host controls</b> or <b>Co-host tools</b> for the rest. A red number on that tab means someone is waiting on you.</li><li><b>💬 Message</b>: pick who it goes to: <b>Everyone</b>, a group (Co-hosts, Next 3 singers, Away, Here now) or tap people’s names. Type <b>@</b> to mention someone; they get a stronger buzz and a highlighted alert, and are added if the message was private. Private messages (🔒) only reach the people picked. Only messages to Everyone can also pop up on the TV. Guests can tap <b>↩ Reply</b> to answer you privately.</li><li><b>Still having a party?</b> After 3 hours with nobody touching KJ Party, the TV bar flashes “Host action needed” and your phone asks you to confirm. If songs are still playing, that’s all: the video isn’t interrupted. Once the playlist stops, or after 4 hours with nobody touching it, the TV also shows a big “Still having a party?” card. If nobody answers within 15 minutes, the next co-host (or the guest who joined first) is asked to take over. If they don’t answer within 15 minutes either, the party ends. The list stays for export until the room closes.</li><li><b>Push back:</b> when an away singer is next, you get a card to push their song back 1 or 2 places. Their songs in the list also have <b>Push back</b> buttons.</li><li><b>Status dots:</b> green is active, amber is away (the guest tapped <b>Here</b> to switch to Away, or their phone has been offline 2+ minutes), grey means they left. If someone leaves with songs still queued, you get a card: <b>Remove all</b>, <b>Keep all</b> or <b>Keep some…</b> to tick the ones to keep.</li><li>Co-hosts don’t get their own code. They join with the normal code, then you tap <b>Make co-host</b> next to their name, or approve their <b>🙋 Ask host</b> request.</li></ul>
+    <ul><li><b>Easiest:</b> on the Karaoke Screen/TV, tap <b>📺 Karaoke Screen/TV</b>. Nothing to type there. The big green code is for guests. Scan the small ⭐ Host code in the corner with your own phone, or on your phone tap <b>⭐ Host</b> and type the room code. Fill in your party name there. If nobody scans it within 15 minutes, the room closes.</li><li>The Karaoke Screen shows a big green guest QR and a small ⭐ Host QR. It disappears once your phone connects, and each host code only works once. No camera handy? On your phone tap <b>⭐ Host</b> and type the room code shown on the Karaoke Screen/TV (or type host plus the code, like host12345, anywhere you enter a code). That works until the first host joins. Anyone who scans an old host code or types the host code after that joins as a guest, and you get a request to make them a co-host. Need another? Tap <b>📱 Remote</b> on the Karaoke Screen/TV screen. Your phone gets every host control, including Karaoke Screen/TV mode on and off, while the Karaoke Screen/TV just plays.</li><li>Don’t share the host remote code. Guests use the regular invite QR.</li><li>On the remote, and on a co-host’s phone, tap <b>Party</b> for the normal guest view (add, vote, the list) and <b>Host controls</b> or <b>Co-host tools</b> for the rest. A red number on that tab means someone is waiting on you.</li><li><b>💬 Message</b>: pick who it goes to: <b>Everyone</b>, a group (Co-hosts, Next 3 singers, Away, Here now) or tap people’s names. Type <b>@</b> to mention someone; they get a stronger buzz and a highlighted alert, and are added if the message was private. Private messages (🔒) only reach the people picked. Only messages to Everyone can also pop up on the Karaoke Screen/TV. Guests can tap <b>↩ Reply</b> to answer you privately.</li><li><b>Still having a party?</b> After 3 hours with nobody touching KJ Party, the Karaoke Screen/TV bar flashes “Host action needed” and your phone asks you to confirm. If songs are still playing, that’s all: the video isn’t interrupted. Once the playlist stops, or after 4 hours with nobody touching it, the Karaoke Screen/TV also shows a big “Still having a party?” card. If nobody answers within 15 minutes, the next co-host (or the guest who joined first) is asked to take over. If they don’t answer within 15 minutes either, the party ends. The list stays for export until the room closes.</li><li><b>Push back:</b> when an away singer is next, you get a card to push their song back 1 or 2 places. Their songs in the list also have <b>Push back</b> buttons.</li><li><b>Status dots:</b> green is active, amber is away (the guest tapped <b>Here</b> to switch to Away, or their phone has been offline 2+ minutes), grey means they left. If someone leaves with songs still queued, you get a card: <b>Remove all</b>, <b>Keep all</b> or <b>Keep some…</b> to tick the ones to keep.</li><li>Co-hosts don’t get their own code. They join with the normal code, then you tap <b>Make co-host</b> next to their name, or approve their <b>🙋 Ask host</b> request.</li></ul>
     <h3>3. Get the room ready</h3>
     <ul>
       <li>Plug the laptop in and turn off sleep or the screensaver.</li>
-      <li>Sound comes from whatever plays the video, so turn up the TV or soundbar. Karaoke mics are separate; a Bluetooth karaoke speaker or mic set works alongside.</li>
+      <li>Sound comes from whatever plays the video, so turn up the Karaoke Screen/TV or soundbar. Karaoke mics are separate; a Bluetooth karaoke speaker or mic set works alongside.</li>
       <li>Tap <b>Start the show</b> once. Browsers need one tap before they play sound.</li>
       <li>Don't use the YouTube app's own Cast button. It plays one video and skips the KJ Party queue.</li>
     </ul>
   </section>
   <section data-h="guest">
     <h3>Join</h3>
-    <ul><li>Point your phone camera at the QR code on the TV, or open this site and type the <b>room code</b>.</li><li>Enter a first name or nickname (up to 12 letters). It shows on the TV before your song.</li></ul>
+    <ul><li>Point your phone camera at the QR code on the Karaoke Screen/TV, or open this site and type the <b>room code</b>.</li><li>Enter a first name or nickname (up to 12 letters). It shows on the Karaoke Screen/TV before your song.</li></ul>
     <h3>Add a song</h3>
     <ul><li>Tap <b>Search YouTube for karaoke versions</b>, pick a video, tap <b>Share → Copy link</b>, come back and paste it into <b>Add a song</b>.</li><li>Want to skip a long intro? Open <b>Skip intro or outro</b> and set a start time, like 0:15.</li><li>If the song is already queued or was sung tonight, you'll get a heads-up first.</li></ul>
     <h3>During the party</h3>
@@ -589,9 +593,9 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
   </section>
   <section data-h="host">
     <h3>Start</h3>
-    <ul><li>Tap <b>Start a room</b>. Add a party name if you like. You get a room code and QR code automatically.</li><li>Tap <b>🔗 Invite</b> to share it, then <b>TV mode</b> for the full-screen player.</li></ul>
-    <h3>TV mode keys (laptop keyboard)</h3>
-    <ul><li><b>Space</b> pause or play · <b>N</b> next singer · <b>Q</b> QR size · <b>Esc</b> leave TV mode.</li><li>Choose the QR corner, size and fade, the song bar position and the "Up next" card under <b>TV screen layout</b> (tap to open it, below Room rules).</li></ul>
+    <ul><li>Tap <b>Start a room</b>. Add a party name if you like. You get a room code and QR code automatically.</li><li>Tap <b>🔗 Invite</b> to share it, then <b>📺 Karaoke Screen/TV</b> for the full-screen player.</li></ul>
+    <h3>Karaoke Screen/TV keys (laptop keyboard)</h3>
+    <ul><li><b>Space</b> pause or play · <b>N</b> next singer · <b>Q</b> QR size · <b>Esc</b> leave Karaoke Screen/TV mode.</li><li>Choose the QR corner, size and fade, the song bar position and the "Up next" card under <b>Karaoke Screen/TV layout</b> (tap to open it, below Room rules).</li></ul>
     <h3>Rules and co-hosts</h3>
     <ul><li><b>Room rules</b> set who can add, delete and reorder, and play and skip: everyone, people you pick, or only you.</li><li>Guests can <b>ask for controls</b>. Approve them for 15 min, 30 min, 1 hour or until you stop it. Co-hosts can do everything except change the rules.</li><li>If someone deletes or reorders a lot, a red card lets you remove their controls in one tap.</li></ul>
     <h3>Keeping it tidy</h3>
@@ -1040,7 +1044,7 @@ function render(){
       +warns.map(([g,w])=>`<div class="alert" data-g="${esc(g)}"><p>${esc(state.members[g].name)} made ${w.d} deletion${w.d===1?'':'s'} of other people’s songs and ${w.m} move${w.m===1?'':'s'} in the last 5 minutes.</p><div class="row"><button class="red" data-act="revoke">Remove their controls</button><button class="ghost" data-act="ok">It’s fine</button></div></div>`).join('')
       +lefts.map(g=>{const k=state.queue.filter(q=>q.by===g).length,m=state.members[g];return `<div class="alert" data-g="${esc(g)}"><p>${esc(m.name)} ${m.left?'left the party':'has been offline for 10+ minutes'} and has ${k} song${k===1?'':'s'} still in the queue.</p><div class="row"><button class="red" data-act="rmall">Remove ${k===1?'it':'all '+k}</button><button class="ghost" data-act="keepq">Keep ${k===1?'it':'all'}</button>${k>1?'<button class="ghost" data-act="keepsome">Keep some…</button>':''}</div></div>`}).join('');
     if(nxAway)$('#hostAlerts').insertAdjacentHTML('afterbegin',`<div class="alert" data-q="${esc(nxAway.id)}"><p>Next up is ${esc(nameOf(nxAway.by))}, who is ${awayTag(nxAway.by)}.</p><div class="row"><button data-act="pb1">Push back 1</button>${state.queue.length>2?'<button data-act="pb2">Push back 2</button>':''}<button class="ghost" data-act="pbok">Leave it</button></div></div>`);
-    const n=reqs.length+warns.length+lefts.length+(nxAway?1:0);if(!isHost&&n>(render.alertN||0)){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch{}}render.alertN=n;$('#tvAlert').classList.toggle('hide',!n);$('#tvAlert').textContent=n+(n===1?' alert: exit TV mode to see it':' alerts: exit TV mode to see them');
+    const n=reqs.length+warns.length+lefts.length+(nxAway?1:0);if(!isHost&&n>(render.alertN||0)){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch{}}render.alertN=n;$('#tvAlert').classList.toggle('hide',!n);$('#tvAlert').textContent=n+(n===1?' alert: exit Karaoke Screen/TV mode to see it':' alerts: exit Karaoke Screen/TV mode to see them');
   }
   const pn=state.partyName||'';for(const id of ['#pName','#tvPName','#invPName']){$(id).textContent=pn;$(id).classList.toggle('hide',!pn)}
   if(pn&&!$('#listName').value)$('#listName').placeholder=pn;document.title=pn?pn+' · KJ Party':'KJ Party: be your own Karaoke DJ';
@@ -1081,7 +1085,7 @@ function render(){
    if(c)$('#aliveTv small').textContent=c.stage==='host'?'No activity for 3 hours':'Waiting for '+nameOf(c.who)+' to take over';
    $('#aliveCard').classList.toggle('hide',!mine);
    {const k=mine?c.stage+(c.soft?'s':'')+c.until:'';if(k&&k!==render.aliveBuzz){try{navigator.vibrate&&navigator.vibrate([400,150,400,150,400])}catch{}}render.aliveBuzz=k;}
-   if(mine){$('#aliveTxt').textContent=c.stage==='host'?(c.soft?'Your playlist has played for 3 hours without anyone touching KJ Party. Still there? The TV shows “Host action needed” until you tap.':'Still having a party? Nothing has happened for 3 hours.'):'The host isn’t answering. Want to take over running the party?';$('#aliveYes').textContent=c.stage==='host'?'Yes, keep going':'Take over as host';}
+   if(mine){$('#aliveTxt').textContent=c.stage==='host'?(c.soft?'Your playlist has played for 3 hours without anyone touching KJ Party. Still there? The Karaoke Screen/TV shows “Host action needed” until you tap.':'Still having a party? Nothing has happened for 3 hours.'):'The host isn’t answering. Want to take over running the party?';$('#aliveYes').textContent=c.stage==='host'?'Yes, keep going':'Take over as host';}
    aliveTick();}
   {const M=(state.msgs||[]).filter(m=>msgFor(m,myId)),seen=store.get('encore.seen.'+code,[]),unread=M.filter(m=>!seen.includes(m.id)&&m.from!==myId),last=unread.at(-1);
    const atMe=m=>(m.men||[]).includes(myId)||(adm&&!isHost&&(m.men||[]).includes(state.hostId)),toTxt=m=>!m.to?'Everyone':m.grp?m.grp:m.to.map(id=>id===myId||(adm&&!isHost&&id===state.hostId)?'you':nameOf(id)).join(', ');
@@ -1134,7 +1138,7 @@ function enterRoom(){
   else{$('#stage').classList.add('hide');$('#tvBtn').classList.add('hide')}
 }
 function showEnded(why){$('#room').classList.add('hide');$('#home').classList.add('hide');document.body.classList.remove('tv');$('#endedWhy').textContent=why;$('#ended').classList.remove('hide')}
-function setTV(on,fromRemote){if(!on&&state&&state.tvLock&&!fromRemote){toast('Only the host can leave TV mode: ⚙️ Controls → TV mode Off on their phone');return}if(!on&&state&&fromRemote&&state.tvLock){state.tvLock=false;save()}document.body.classList.toggle('tv',on);$('#tvExit').classList.toggle('hide',!on||!!(state&&state.tvLock));if(on){document.documentElement.requestFullscreen?.().catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+function setTV(on,fromRemote){if(!on&&state&&state.tvLock&&!fromRemote){toast('Only the host can leave Karaoke Screen/TV mode: ⚙️ Controls → Off on their phone');return}if(!on&&state&&fromRemote&&state.tvLock){state.tvLock=false;save()}document.body.classList.toggle('tv',on);$('#tvExit').classList.toggle('hide',!on||!!(state&&state.tvLock));if(on){document.documentElement.requestFullscreen?.().catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
 
 /* ---------- events ---------- */
 $('#hostName').value=$('#joinName').value=store.get('encore.name','');
@@ -1155,7 +1159,7 @@ let pendingSetup=null;
 function jtab(t){store.set('encore.jtab',t);$('#joinForm').classList.toggle('hide',t!=='guest');$('#hostForm').classList.toggle('hide',t!=='host');document.querySelectorAll('.jtabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.j===t))}
 document.querySelector('.jtabs').onclick=e=>{const b=e.target.closest('button[data-j]');if(b){jtab(b.dataset.j);(b.dataset.j==='host'?$('#hostName'):$('#joinName')).focus()}};
 jtab(store.get('encore.jtab','guest'));
-const hostHint=()=>{const tvc=parseCode($('#hostCode').value).code;$('#hostGo').textContent=tvc?'Join room '+tvc+' as host':'Start a room on this screen';$('#hostHint').classList.toggle('hide',!!tvc)};
+const hostHint=()=>{const tvc=parseCode($('#hostCode').value).code;$('#hostGo').textContent=tvc?'⭐ Host room '+tvc:'⭐ Host this room'};
 $('#hostCode').addEventListener('input',hostHint);
 const h=location.hash.match(/^#room-([A-Z0-9]+)(?:-([a-z0-9]+))?$/);
 const resumeHost=h&&!h[2]&&(()=>{const r=store.get('encore.room.'+h[1],null);return r&&r.hostId===myId&&r.created&&Date.now()-r.created<TTL?r:null})();
@@ -1163,8 +1167,8 @@ if(resumeHost){setTimeout(()=>{hostStart(resumeHost.hostName||'Host',h[1],resume
 else if(h&&!h[2]&&store.get('encore.cache.'+h[1],null)&&store.get('encore.name','')){setTimeout(()=>guestStart(store.get('encore.name',''),h[1]),0)}
 else if(h){jtab('guest');$('#joinCode').value=h[1];if(h[2]){adminKey=h[2];$('#joinNote').textContent='⭐ Host remote for room '+h[1]+': enter your name and this phone gets every host control.';$('#joinNote').classList.remove('hide');$('#joinForm button[type=submit]').textContent='Connect as host'}setTimeout(()=>$('#joinName').focus(),50)}
 $('#hostForm').onsubmit=e=>{e.preventDefault();const n=$('#hostName').value.trim(),pn=$('#partyName').value.trim().slice(0,40),tvc=parseCode($('#hostCode').value).code;store.set('encore.name',n);$('#joinName').value=n;
-  if(tvc){if(tvc.length<3)return toast('Check the room code on the TV');wantHost=true;pendingSetup={name:n,party:pn};return guestStart(n,tvc)}
-  hostStart(n,randCode(),pn)};
+  if(tvc.length<3)return toast('Type the room code shown on the Karaoke Screen/TV');wantHost=true;pendingSetup={name:n,party:pn};return guestStart(n,tvc)};
+$('#hostHere').onclick=()=>{const n=$('#hostName').value.trim();if(!n){$('#hostName').focus();return toast('Type your name first')}store.set('encore.name',n);hostStart(n,randCode(),$('#partyName').value.trim().slice(0,40))};
 $('#joinForm').onsubmit=e=>{e.preventDefault();const pc=parseCode($('#joinCode').value);if(pc.host)wantHost=true;if(pc.code.length<3)return toast('Enter the room code');store.set('encore.name',$('#joinName').value.trim());guestStart($('#joinName').value.trim(),pc.code)};
 document.addEventListener('pointerdown',()=>{if(role==='host'&&state)state.lastAct=Date.now()},true);
 document.addEventListener('keydown',()=>{if(role==='host'&&state)state.lastAct=Date.now()},true);
@@ -1225,7 +1229,7 @@ $('#replyForm').onsubmit=e=>{e.preventDefault();const t=$('#replyIn').value.trim
 const markSeen=ids=>{const k='encore.seen.'+code,s0=store.get(k,[]);store.set(k,[...new Set(s0.concat(ids))].slice(-40));render()};
 $('#annX').onclick=()=>markSeen((state.msgs||[]).map(m=>m.id));$('#annBanner').addEventListener('click',e=>{if(e.target.closest('#annX'))return;$('#msgsBtn').click()});
 $('#msgsBtn').onclick=()=>{markSeen((state.msgs||[]).map(m=>m.id));try{$('#msgsDlg').showModal()}catch{$('#msgsDlg').setAttribute('open','')}};
-function aliveTick(){const c=state&&state.check;if(!c)return;if(c.soft){$('#aliveCount').textContent='Songs keep playing. If nobody taps by the 4-hour mark, or the playlist ends, the TV asks everyone.';return}const left=Math.max(0,c.until-Date.now()),mm=Math.floor(left/60e3)+':'+String(Math.floor(left/1e3)%60).padStart(2,'0');
+function aliveTick(){const c=state&&state.check;if(!c)return;if(c.soft){$('#aliveCount').textContent='Songs keep playing. If nobody taps by the 4-hour mark, or the playlist ends, the Karaoke Screen/TV asks everyone.';return}const left=Math.max(0,c.until-Date.now()),mm=Math.floor(left/60e3)+':'+String(Math.floor(left/1e3)%60).padStart(2,'0');
   const nxt=c.stage==='host'?'Otherwise a guest is asked to take over in ':'Otherwise the party ends in ';$('#aliveCount').textContent=nxt+mm+'.';$('#aliveTvCount').textContent=(c.stage==='host'?'Tap below or answer on your phone. ':'')+nxt+mm;}
 setInterval(aliveTick,1000);
 $('#aliveYes').onclick=()=>{const c=state.check;if(!c)return;if(c.stage==='guest'&&c.who===myId)send({t:'takehost'});else hostAct({t:'alive'})};
