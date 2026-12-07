@@ -154,7 +154,6 @@ body.tv.bar-off .tvbar{display:none}
 body.tv .stage>.tvqr{display:block;position:absolute;inset:auto;height:auto;z-index:2;width:var(--qrw,clamp(130px,14vw,260px));background:#fff;transition:opacity .6s;border-radius:10px;padding:8px;text-align:center;color:#141110;box-shadow:0 4px 18px rgba(0,0,0,.4)}
 .tvqr .qr{padding:0}
 body.qs-s{--qrw:clamp(110px,10vw,200px)}body.qs-m{--qrw:clamp(130px,14vw,260px)}body.qs-l{--qrw:clamp(160px,19vw,340px)}
-body.tv .stage>.tvqr.dim{opacity:.3}
 body.tv:not(.qr-off) #tvCode{display:none}
 .tvqrcode{font-family:"Archivo Black",sans-serif;font-size:clamp(14px,1.4vw,22px);margin-top:6px;line-height:1;letter-spacing:.04em}
 body.qr-tl .stage>.tvqr{top:16px;left:16px}body.qr-tr .stage>.tvqr{top:16px;right:16px}body.qr-bl .stage>.tvqr{bottom:16px;left:16px}body.qr-br .stage>.tvqr{bottom:16px;right:16px}
@@ -275,9 +274,13 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
         <div class="seg" data-tv="qr"><button data-v="tl">Top left</button><button data-v="tr">Top right</button><button data-v="bl">Bottom left</button><button data-v="br">Bottom right</button><button data-v="off">Hide</button></div>
         <label>QR code size</label>
         <div class="seg" data-tv="qs"><button data-v="s">Small</button><button data-v="m">Medium</button><button data-v="l">Large</button></div>
-        <label>QR code during songs</label>
-        <div class="seg" data-tv="qf"><button data-v="on">Full for 20 sec, then faded</button><button data-v="off">Always full</button></div>
-        <p class="mute">Faded codes are hard to scan. It comes back at full strength at the start of every song and between songs. Medium scans from about 2 to 3 metres on a 55-inch TV.</p>
+        <label>Show the QR at full strength for the first</label>
+        <div class="seg" data-tv="qa"><button data-v="0">Off</button><button data-v="10">10 sec</button><button data-v="20">20 sec</button><button data-v="30">30 sec</button><button data-v="60">1 min</button></div>
+        <label>…and the last</label>
+        <div class="seg" data-tv="qz"><button data-v="0">Off</button><button data-v="10">10 sec</button><button data-v="20">20 sec</button><button data-v="30">30 sec</button></div>
+        <label>The rest of the song, the QR is</label>
+        <div class="seg" data-tv="qo"><button data-v="100">Full</button><button data-v="70">70%</button><button data-v="50">50%</button><button data-v="30">30%</button><button data-v="15">15%</button><button data-v="0">Hidden</button></div>
+        <p class="mute">Between songs it's always full. Below about 90% it's hard to scan, so the faded look is a reminder, and people scan during the full-strength moments. Medium scans from about 2 to 3 metres on a 55-inch TV. In TV mode, press Q to switch between Small, Medium and Large.</p>
         <label>Song list bar</label>
         <div class="seg" data-tv="bar"><button data-v="top">Top</button><button data-v="bottom">Bottom</button><button data-v="off">Hide</button></div>
         <label>"Up next" card between songs (5 seconds)</label>
@@ -391,7 +394,7 @@ const myId=store.get('encore.id')||uid();store.set('encore.id',myId);
 /* sweep rooms older than 24h from this browser */
 try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&(k.startsWith('encore.room.')||k.startsWith('encore.cache.'))){const r0=store.get(k,null),r=r0&&r0.s?r0.s:r0;if(!r||!r.created||Date.now()-r.created>TTL)store.del(k)}}}catch{}
 
-const tv=Object.assign({qr:'tr',bar:'top',card:'on',qs:'m',qf:'on'},store.get('encore.tv',{}));
+const tv=Object.assign({qr:'tr',bar:'top',card:'on',qs:'m',qa:'20',qz:'10',qo:'30'},store.get('encore.tv',{}));
 function applyTV(){const c=document.body.classList;['tl','tr','bl','br','off'].forEach(k=>c.remove('qr-'+k));['top','bottom','off'].forEach(k=>c.remove('bar-'+k));c.add('qr-'+tv.qr,'bar-'+tv.bar);['s','m','l'].forEach(k=>c.remove('qs-'+k));c.add('qs-'+tv.qs)}
 let lostAt=0,takingOver=false,offline=false,seenEnd=false,wasLive=false;
 function cacheRoom(){if(state&&role==='guest')store.set('encore.cache.'+code,{s:state,name:store.get('encore.name','')})}
@@ -563,7 +566,8 @@ function initYT(){ytPlayer=new YT.Player('player',{playerVars:{autoplay:1,rel:0,
     if(e.data===1&&state.now&&/^YouTube video /.test(state.now.title)){const t=ytPlayer.getVideoData().title;if(t){state.now.title=t;broadcast()}}
   },
   onError:()=>{toast('That video can’t be embedded. Skipping.');setTimeout(next,1500)}}})}
-let dimT=null;function qrPeek(){clearTimeout(dimT);$('#tvQr').classList.remove('dim');if(tv.qf==='on')dimT=setTimeout(()=>{if(state&&state.now)$('#tvQr').classList.add('dim')},20e3)}
+function qrPeek(){let o=1;try{const n=state&&state.now;if(role==='host'&&n&&started&&ytReady&&!cardTimer&&ytPlayer.getPlayerState()===1){const t=ytPlayer.getCurrentTime(),st=n.start!=null?n.start:(+state.rules.skip||0),end=n.end||ytPlayer.getDuration()||0;if(!(t-st<+tv.qa||(end&&end-t<+tv.qz)))o=(+tv.qo)/100}}catch{}const el=$('#tvQr');el.style.opacity=o;el.style.visibility=o?'':'hidden'}
+setInterval(qrPeek,500);
 function playNow(){if(!ytReady||!state.now)return;qrPeek();const n=state.now,o={videoId:n.vid,startSeconds:n.start!=null?n.start:(+state.rules.skip||0)};if(n.end)o.endSeconds=n.end;ytPlayer.loadVideoById(o)}
 setInterval(()=>{try{const n=state&&state.now;if(role==='host'&&started&&n&&n.end&&ytReady&&!cardTimer&&ytPlayer.getPlayerState()===1&&ytPlayer.getCurrentTime()>=n.end-0.25&&endGuard!==n.id){endGuard=n.id;next()}}catch{}},500);
 let endGuard=null;
@@ -783,7 +787,7 @@ $('#invShare').onclick=async()=>{try{await navigator.share({title:state&&state.p
 $('#invite').addEventListener('click',e=>{if(e.target.id==='invite')$('#invite').close()});
 $('#invLink').onfocus=e=>e.target.select();
 $('#tvBtn').onclick=()=>setTV(true);$('#tvExit').onclick=()=>setTV(false);
-document.addEventListener('keydown',e=>{if(role!=='host'||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='Escape'&&document.body.classList.contains('tv'))setTV(false);else if(e.key===' '&&document.body.classList.contains('tv')){e.preventDefault();control('toggle')}else if((e.key==='n'||e.key==='N')&&document.body.classList.contains('tv'))control('skip')});
+document.addEventListener('keydown',e=>{if(role!=='host'||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='Escape'&&document.body.classList.contains('tv'))setTV(false);else if(e.key===' '&&document.body.classList.contains('tv')){e.preventDefault();control('toggle')}else if((e.key==='n'||e.key==='N')&&document.body.classList.contains('tv'))control('skip');else if((e.key==='q'||e.key==='Q')&&document.body.classList.contains('tv')){tv.qs={s:'m',m:'l',l:'s'}[tv.qs]||'m';store.set('encore.tv',tv);applyTV();render();toast('QR size: '+{s:'Small',m:'Medium',l:'Large'}[tv.qs])}});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('tv'))setTV(false)});
 $('#playBtn').onclick=()=>send({t:'ctl',a:'toggle'});
 $('#skipBtn').onclick=()=>send({t:'ctl',a:'skip'});
@@ -822,7 +826,7 @@ $('#queue').addEventListener('dragend',e=>e.target.closest('li')?.classList.remo
 $('#queue').addEventListener('dragover',e=>e.preventDefault());
 $('#queue').addEventListener('drop',e=>{e.preventDefault();const li=e.target.closest('li[data-id]');if(!li||!dragId)return;send({t:'move',id:dragId,to:state.queue.findIndex(q=>q.id===li.dataset.id)});dragId=null});
 document.querySelectorAll('.seg[data-key]').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;state.rules[g.dataset.key]=b.dataset.v;broadcast()});
-document.querySelectorAll('.seg[data-tv]').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;tv[g.dataset.tv]=b.dataset.v;store.set('encore.tv',tv);applyTV();if(g.dataset.tv==='qf')qrPeek();render()});
+document.querySelectorAll('.seg[data-tv]').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;tv[g.dataset.tv]=b.dataset.v;store.set('encore.tv',tv);applyTV();qrPeek();render()});
 applyTV();
 $('#members').onchange=e=>{const c=e.target,id=c.closest('li').dataset.id;if(c.dataset.act==='make'){if(c.value!=='')grant(id,+c.value);return}state.members[id][c.dataset.p]=c.checked;broadcast()};
 $('#members').onclick=e=>{const b=e.target.closest('button[data-act=revoke]');if(b)revoke(b.closest('li').dataset.id)};
