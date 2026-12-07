@@ -79,7 +79,7 @@ summary::after{content:"+";font-size:26px}details[open] summary::after{content:"
 .song .acts{display:flex;flex-wrap:wrap;margin-left:auto}
 .bar{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px}.bar .rx{display:contents}.bar .acts{order:2;margin-left:auto}.bar .stars{order:3}.bar .rate{order:4;align-self:center;font-size:13px;color:var(--mute)}
 .song.drag{opacity:.4}
-@media(max-width:520px){.top .row{gap:6px}.top .row button{min-height:38px;padding:6px 12px;font-size:14px}.top .status{font-size:13px;width:100%}.song{grid-template-columns:auto minmax(0,1fr);gap:4px 10px}.song img{display:none}.nowcard{grid-template-columns:88px minmax(0,1fr)}.nowcard img{width:88px}}
+@media(max-width:520px){.top .row{gap:6px}.top .row button{min-height:38px;padding:6px 12px;font-size:14px}.top .status{font-size:13px}.song{grid-template-columns:auto minmax(0,1fr);gap:4px 10px}.song img{display:none}.nowcard{grid-template-columns:88px minmax(0,1fr)}.nowcard img{width:88px}}
 .members li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .chk{display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:14px;margin:0;min-height:44px}
 .chk input{width:22px;height:22px;min-height:0}
@@ -198,6 +198,40 @@ body.qr-off .stage>.tvqr,body.tv .stage>.tvqr.hide{display:none}
 .tvnow{font-size:clamp(18px,1.6vw,28px);font-weight:700;line-height:1.2}
 body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;left:12px;opacity:.15;z-index:5}#tvExit:hover,#tvExit:focus{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* compact layout */
+.foldh{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;user-select:none}
+.foldh::after{content:"–";font-size:24px;line-height:1}.folded>.foldh::after{content:"+"}
+.panel.folded>:not(.foldh){display:none!important}
+.sect{border-top:2px dashed var(--line);padding-top:4px;margin-top:8px}.sect:first-of-type{border-top:0;margin-top:0}
+.sect>summary{font-size:20px}
+.lhead{gap:8px}.lhead h2{margin-right:auto}.lhead .tabs{width:100%}
+.sortrow{margin-top:6px}.sortrow select{min-height:40px;padding:6px 10px;font-size:14px}.sortrow .chk{min-height:40px}
+.tabs button{padding:6px 12px;min-height:36px}
+.song{grid-template-columns:auto 64px minmax(0,1fr);gap:4px 10px;padding:6px 0;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.song img{width:64px}
+.song::before{font-size:18px;width:1.4em}
+.sb{min-width:0}
+.l1{display:flex;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden}
+.l1 .who{flex:none}.l1 .tag2{flex:none;margin-left:0}
+.song .l1 .t{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;display:block;-webkit-line-clamp:unset;font-weight:500}
+.l2{display:flex;align-items:center;gap:2px;flex-wrap:nowrap}
+.l2 .rx{display:flex;flex-wrap:nowrap;gap:0;margin:0}
+.l2 .rxb{min-height:36px;min-width:36px;padding:2px 6px;font-size:13px;gap:3px}
+.l2 .rxb svg{width:16px;height:16px}
+.starb{color:var(--mute)}.starb.on{color:#c98f00;background:transparent;border-color:transparent}
+.l2 .acts{margin-left:auto;display:flex;flex-wrap:nowrap}
+.l2 .icon{min-width:36px;min-height:36px;padding:2px;font-size:17px}
+.song .pb{margin-top:2px}.song .pb .chip{min-height:30px;padding:2px 10px;font-size:12px}
+.song .trim{grid-column:1/-1}
+@media(max-width:520px){.l2 .wide{display:none}.song{grid-template-columns:auto minmax(0,1fr)}}
+dialog.sheet{border:2px solid var(--line);border-radius:18px 18px 0 0;background:var(--panel);color:var(--ink);padding:16px 16px 20px;width:min(100vw,520px);max-width:100vw;margin:auto auto 0;box-shadow:0 -6px 0 var(--line)}
+dialog.sheet::backdrop{background:rgba(20,17,16,.55)}
+.sh-t{font-weight:600;margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.sh-rx{gap:6px}.sh-rx .rxb{border-color:var(--line);padding:6px 12px}
+.sh-stars{margin:6px 0}.sh-stars .star{font-size:34px;min-width:46px;min-height:50px}
+.sh-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.sh-acts button{font-size:14px;padding:8px 12px;min-height:42px}
+@media(max-width:860px){.stack{gap:14px}.top{margin-bottom:12px;gap:8px}.ptabs{margin-bottom:12px}.ptabs button{min-height:42px}#hostAlerts .alert{margin-bottom:10px}h2{font-size:20px}.panel{padding:12px 14px;box-shadow:4px 4px 0 var(--line)}label{margin:8px 0 4px}.code{font-size:30px}#qrSmall{display:none}.upnext,.annb{margin-bottom:10px;padding:10px 12px;font-size:16px}.now{margin:4px 0 2px;font-size:16px}.ctl{margin-top:8px}.wrap{padding-top:12px}}
 </style>
 </head>
 <body>
@@ -295,13 +329,12 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
   <div id="hostAlerts" aria-live="polite"></div>
   <div class="grid">
     <div class="stack" id="leftCol">
-      <form class="panel hide" id="annPanel">
+      <form class="panel hide" id="annPanel" data-fold="1">
         <h2>Message everyone</h2>
-        <p class="mute">Shows on every guest’s phone with a buzz. They can close it and read it again under Messages.</p>
-        <textarea id="annIn" maxlength="140" rows="2" placeholder="e.g. Pizza’s here! / Last 3 songs, then we wrap up" style="min-height:70px"></textarea>
+        <textarea id="annIn" maxlength="140" rows="2" placeholder="Pops up on every phone, e.g. Pizza’s here!" style="min-height:56px"></textarea>
         <div class="row" style="justify-content:space-between;margin-top:8px"><label class="chk" style="margin:0"><input type="checkbox" id="annTv" checked>Also show on the TV</label><button type="submit">Send</button></div>
       </form>
-      <div class="panel hide" id="coPanel"><h2>You’re a co-host</h2><p id="coTxt">You can add, delete, reorder, play and skip songs for everyone. Room rules and who gets controls stay with the host.</p></div>
+      <div class="panel hide" id="coPanel" data-fold="1"><h2>You’re a co-host</h2><p id="coTxt">You can add, delete, reorder, play and skip songs for everyone. Room rules and who gets controls stay with the host.</p></div>
       <div class="panel" id="playerPanel">
         <div class="stage" id="stage"><div id="player"></div><div class="ncard hide" id="ncard"><div class="ncl">Up next</div><div class="ncname" id="ncName"></div><div class="nct" id="ncTitle"></div><div class="ncc" id="ncCount"></div></div><div class="ncard hide" id="awayCard"><div class="ncl">Paused</div><div class="ncname" style="font-size:clamp(36px,6vw,90px)">Still singing?</div><div class="nct" id="awayTxt" style="font-size:clamp(15px,1.8vw,28px)"></div><button id="awayBtn" style="margin-top:14px;font-size:20px;padding:14px 26px;background:#ffd23f;color:#141110;border-color:#ffd23f">Keep the party going</button></div><div class="tvqr" id="tvQr"><div class="qr hide" id="qrBig"></div><div class="tvqrcode">Scan to join<br><span id="tvQrCode"></span></div></div><div class="idle" id="idle"><div><div class="idleqrs"><div class="iq"><div class="qr hide" id="qrIdle"></div><div class="iql">Guests: scan to join<br>Room <b class="rc"></b></div></div><div class="iq hide" id="idleHost"><div class="qr" id="qrIdleHost"></div><div class="iql">Host: scan with <b>your</b> phone, or type<br><b><span class="rc"></span>-HOST</b> to join</div><div class="iql hide" id="setupCount" style="color:#ffd23f;font-weight:700"></div></div></div><h3 id="idleTitle">Queue is empty</h3><p style="color:#bbb">Or go to this page and join room <strong id="idleCode"></strong>.</p></div></div></div>
         <div id="nowInfo">
@@ -315,17 +348,17 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
         </div>
       </div>
 
-      <div class="panel hide" id="peoplePanel"><h2 id="peopleTitle">People</h2><ul class="list members" id="members"></ul></div>
+      <div class="panel hide" id="peoplePanel" data-fold="0"><h2 id="peopleTitle">People</h2><ul class="list members" id="members"></ul></div>
 
-      <div class="panel hide" id="tally">
+      <div class="panel hide" id="tally" data-fold="1">
         <h2>Crowd favorites</h2>
         <p class="mute" id="tallyTot"></p>
         <ol class="list" id="tallyList"></ol>
       </div>
 
       <div class="panel hide" id="settings">
-        <div class="hide" id="tvRemoteRow"><h2>TV screen</h2><div class="row" style="margin:10px 0 18px"><button type="button" id="tvOn">TV mode on</button><button type="button" class="ghost" id="tvOff">TV mode off</button></div></div>
-        <h2>Room rules</h2>
+        <div class="hide" id="tvRemoteRow"><div class="row" style="margin:0 0 6px"><b>TV mode</b><span class="seg"><button type="button" id="tvOn">On</button><button type="button" class="ghost" id="tvOff">Off</button></span></div></div>
+        <details class="sect" id="rulesBox" open><summary>Room rules</summary>
         <label>Who can add songs</label>
         <div class="seg" data-key="add"><button data-v="all">Everyone</button><button data-v="chosen">People I pick</button></div>
         <label>Who can delete and reorder</label>
@@ -338,13 +371,14 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
         <div class="seg" data-key="idle"><button data-v="30">30 min</button><button data-v="60">1 hour</button><button data-v="120">2 hours</button><button data-v="0">Never</button></div>
         <p class="mute" id="idleTxt"></p>
         <p class="mute">Start skip applies when a song has no start time of its own. Guests can always remove their own songs and set start and end times on them. <span id="expiresTxt"></span></p>
-        <div id="ideasCtl" style="margin-top:22px"><h2>Song ideas</h2>
-          <p class="mute">Short of ideas? Show a random handful of karaoke favorites on everyone’s phone.</p>
+        </details>
+        <details class="sect" id="ideasCtl"><summary>Song ideas for guests</summary>
+          <p class="mute" style="margin:0">Show a random handful of karaoke favorites on everyone’s phone.</p>
           <label for="packSel">Pack</label><select id="packSel"></select>
           <div class="row" style="margin:10px 0 6px"><span class="mute">How many:</span><span class="seg" id="ideaN"><button type="button" data-n="1">1</button><button type="button" data-n="5">5</button><button type="button" data-n="10">10</button><button type="button" data-n="20">20</button></span></div>
-          <div class="row" style="margin-bottom:18px"><button type="button" class="ghost hide" id="ideasClear">Clear song ideas</button></div>
-        </div>
-        <details class="trimadd" id="tvLayout" style="margin-top:18px"><summary>TV screen layout</summary><p class="mute" style="margin:4px 0 0">Where the join QR sits on the TV, how big it is, and the song bar.</p>
+          <div class="row"><button type="button" class="ghost hide" id="ideasClear">Clear song ideas</button></div>
+        </details>
+        <details class="sect" id="tvLayout"><summary>TV screen layout</summary><p class="mute" style="margin:4px 0 0">Where the join QR sits on the TV, how big it is, and the song bar.</p>
         <label>QR code corner</label>
         <div class="seg" data-tv="qr"><button data-v="tl">Top left</button><button data-v="tr">Top right</button><button data-v="bl">Bottom left</button><button data-v="br">Bottom right</button><button data-v="off">Hide</button></div>
         <label>QR code size</label>
@@ -365,14 +399,13 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
     </div>
 
     <div class="stack" id="rightCol">
-      <form class="panel" id="addForm">
+      <form class="panel" id="addForm" data-fold="0">
         <h2>Add a song</h2>
-        <label for="url">Paste a YouTube link</label>
-        <div class="row">
-          <input id="url" placeholder="https://youtu.be/…" inputmode="url" autocomplete="off">
+                <div class="row">
+          <input id="url" aria-label="YouTube link" placeholder="Paste a YouTube link" inputmode="url" autocomplete="off">
           <button type="submit">Add</button>
         </div>
-        <p class="mute">Need one? <a id="searchLink" href="https://www.youtube.com/results?search_query=karaoke" target="_blank" rel="noopener">Search YouTube for karaoke versions</a>, then tap Share, Copy link.</p>
+        <p class="mute" style="margin:6px 0 0">Need one? <a id="searchLink" href="https://www.youtube.com/results?search_query=karaoke" target="_blank" rel="noopener">Search YouTube for karaoke versions</a>, then tap Share, Copy link.</p>
         <details class="trimadd"><summary class="small">Skip intro or outro (optional)</summary>
           <div class="row"><label class="tlab">Start at<input id="addStart" placeholder="0:15" inputmode="numeric"></label><label class="tlab">End at<input id="addEnd" placeholder="3:40" inputmode="numeric"></label></div>
           <p class="mute">Use minutes:seconds. A link with ?t= in it sets the start for you.</p>
@@ -381,18 +414,17 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
         <p class="mute hide" id="noAdd">The host hasn't given you permission to add songs yet.</p>
       </form>
       <div class="panel" id="listPanel">
-        <div class="row" style="justify-content:space-between"><h2 id="listTitle">Up next</h2><span class="mute" id="count"></span></div>
-        <div class="seg tabs" id="tabs" role="tablist"><button data-v="next">Up next</button><button data-v="sung">Sung</button><button data-v="all">All</button></div>
+        <div class="row lhead"><h2 id="listTitle">Up next</h2><span class="mute" id="count"></span><span class="seg tabs" id="tabs" role="tablist"><button data-v="next">Next</button><button data-v="sung">Sung</button><button data-v="all">All</button></span></div>
         <div class="row sortrow">
-          <label class="tlab" style="flex:1 1 180px">Sort by<select id="sortSel"><option value="order">Play order</option><option value="combo">Crowd score</option><option value="f">Most hearts</option><option value="l">Most likes</option><option value="r">Top rated</option></select></label>
-          <label class="chk"><input type="checkbox" id="mineOnly">My hearts only</label>
+          <label class="tlab" style="flex:1 1 150px"><select id="sortSel" aria-label="Sort by"><option value="order">Sort: play order</option><option value="combo">Crowd score</option><option value="f">Most hearts</option><option value="l">Most likes</option><option value="r">Top rated</option></select></label>
+          <label class="chk"><input type="checkbox" id="mineOnly">My ♥ only</label>
         </div>
         <ol class="list" id="queue"></ol>
         <p class="mute hide" id="scoreNote">Crowd score: 2 per heart, 1 per like, minus 1 per dislike, plus or minus each star rating above or below 3.</p>
       </div>
-      <div class="panel hide" id="ideasPanel">
+      <div class="panel hide" id="ideasPanel" data-fold="0">
         <h2>Song ideas</h2>
-        <p class="mute">Picked by the host to get things going. Tap <b>Find video</b>, copy the link of a karaoke version, then paste it in <b>Add a song</b>.</p>
+        <p class="mute" style="margin:4px 0">Tap <b>Find video</b>, copy a karaoke version’s link, paste it in Add a song.</p>
         <ol class="list ideas" id="ideasList"></ol>
       </div>
       <details class="panel" id="io">
@@ -521,6 +553,7 @@ body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;
   </section>
   </div>
 </dialog>
+<dialog id="songSheet" class="sheet" aria-label="Song options"><div id="sheetBody"></div><p style="margin:10px 0 0;text-align:center"><button type="button" class="ghost" id="sheetX">Close</button></p></dialog>
 <dialog id="keepDlg" aria-labelledby="keepTitle">
   <form method="dialog" class="invclose"><button class="icon" aria-label="Close">✕</button></form>
   <h2 id="keepTitle">Keep which songs?</h2>
@@ -958,8 +991,10 @@ function render(){
     const qi=state.queue.indexOf(q),inQ=qi>-1,rm=inQ&&!over&&can(state,myId,'remove',q),mv=ordered&&mayMove,trim=!over&&st!=='Sung'&&can(state,myId,'trim',q),last=qi===state.queue.length-1;
     const tag=st==='Sung'?'<span class="tag2">Sung</span>':st==='Now playing'?'<span class="tag2">Now</span>':'';
     const times=(q.start!=null||q.end)?`<div class="mute">${q.start!=null?'Starts '+fmtSec(q.start):''}${q.start!=null&&q.end?' · ':''}${q.end?'Ends '+fmtSec(q.end):''}</div>`:'';
-    return `<li class="song" draggable="${mv}" data-id="${esc(q.id)}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${esc(q.vid)}/mqdefault.jpg"><div><div class="who${awayTag(q.by)?' away':''}">${sdot(q.by)}${esc(nameOf(q.by))}${awayTag(q.by)?` <span class="awt">· ${awayTag(q.by)}</span>`:''}${tag}</div><div class="t">${esc(clean(q.title))}</div>${times}${pbHtml(q,qi)}</div>${trimOpen===q.id&&trim?`<div class="trim"><label class="tlab">Start at<input data-f="start" value="${esc(fmtSec(q.start))}" placeholder="0:15" inputmode="numeric"></label><label class="tlab">End at<input data-f="end" value="${esc(fmtSec(q.end))}" placeholder="3:40" inputmode="numeric"></label><button data-a="trimSave">Save</button><button class="ghost" data-a="trimCancel">Cancel</button></div>`:''}<div class="bar">${rxBar(q)}<div class="acts">${mv?`<button class="icon" data-a="top" aria-label="Play next" title="Play next" ${qi?'':'disabled'}>⤒</button><button class="icon" data-a="up" aria-label="Move up" ${qi?'':'disabled'}>↑</button><button class="icon" data-a="down" aria-label="Move down" ${last?'disabled':''}>↓</button>`:''}${trim?`<button class="icon" data-a="trim" aria-label="Set start and end" title="Start and end times">✂</button>`:''}${rm?`<button class="icon" data-a="rm" aria-label="Remove">✕</button>`:''}</div></div></li>`}).join(''):`<li class="mute" style="padding:10px 0">${view.mine?'No hearted songs here yet.':view.tab==='sung'?'Nobody has sung yet.':'No songs yet.'}</li>`;
+    const sx=stats(q),me=(q.votes||{})[myId]||{},aw=awayTag(q.by),qid=esc(q.id);
+    return `<li class="song" draggable="${mv}" data-id="${qid}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${esc(q.vid)}/mqdefault.jpg"><div class="sb"><div class="l1"><span class="who${aw?' away':''}">${sdot(q.by)}${esc(nameOf(q.by))}${aw?` <span class="awt">· ${aw}</span>`:''}</span>${tag}<span class="t">${esc(clean(q.title))}</span></div><div class="l2"><div class="rx" data-id="${qid}"><button class="rxb heart ${me.f?'on':''}" data-a="f" aria-pressed="${!!me.f}" aria-label="Favorite">${ICON.heart}${sx.f||''}</button><button class="rxb ${me.v===1?'on':''}" data-a="like" aria-pressed="${me.v===1}" aria-label="Like">${ICON.up}${sx.l||''}</button><button class="rxb ${me.v===-1?'on':''}" data-a="dis" aria-pressed="${me.v===-1}" aria-label="Dislike">${ICON.down}${sx.d||''}</button></div><button class="rxb starb${me.r?' on':''}" data-a="sheet" aria-label="Rate and more">★${me.r?me.r:sx.rn?sx.avg.toFixed(1):''}</button><div class="acts">${mv?`<button class="icon wide" data-a="top" aria-label="Play next" title="Play next" ${qi?'':'disabled'}>⤒</button><button class="icon wide" data-a="up" aria-label="Move up" ${qi?'':'disabled'}>↑</button><button class="icon wide" data-a="down" aria-label="Move down" ${last?'disabled':''}>↓</button>`:''}${trim?`<button class="icon wide" data-a="trim" aria-label="Set start and end" title="Start and end times">✂</button>`:''}${rm?`<button class="icon" data-a="rm" aria-label="Remove">✕</button>`:''}<button class="icon" data-a="sheet" aria-label="More options">⋯</button></div></div>${times}${pbHtml(q,qi)}</div>${trimOpen===q.id&&trim?`<div class="trim"><label class="tlab">Start at<input data-f="start" value="${esc(fmtSec(q.start))}" placeholder="0:15" inputmode="numeric"></label><label class="tlab">End at<input data-f="end" value="${esc(fmtSec(q.end))}" placeholder="3:40" inputmode="numeric"></label><button data-a="trimSave">Save</button><button class="ghost" data-a="trimCancel">Cancel</button></div>`:''}</li>`}).join(''):`<li class="mute" style="padding:10px 0">${view.mine?'No hearted songs here yet.':view.tab==='sung'?'Nobody has sung yet.':'No songs yet.'}</li>`;
   $('#nowRx').innerHTML=now?rxBar(now):'';
+  if(sheetId&&$('#songSheet').open){const h=sheetHtml();if(h)$('#sheetBody').innerHTML=h;else closeSheet()}
   {const c=state.check,mine=c&&((c.stage==='host'&&adm)||(c.stage==='guest'&&c.who===myId&&!isHost));
    $('#tvNeed').classList.toggle('hide',!(isHost&&c));
    $('#aliveTv').classList.toggle('hide',!(isHost&&c&&!c.soft&&document.body.classList.contains('tv')));
@@ -1122,13 +1157,33 @@ $('#dupNo').onclick=()=>{pending=null;$('#dup').classList.add('hide')};
 function rxClick(e){const b=e.target.closest('.rx button');if(!b)return false;if(offline&&role==='guest'){toast('The host is offline, so votes can’t be saved right now');return true}const id=b.closest('.rx').dataset.id,a=b.dataset.a;
   if(a==='f')send({t:'vote',id,k:'f'});else if(a==='like')send({t:'vote',id,k:'v',val:1});else if(a==='dis')send({t:'vote',id,k:'v',val:-1});else if(a==='r')send({t:'vote',id,k:'r',val:+b.dataset.v});return true}
 $('#nowRx').onclick=rxClick;
-$('#queue').onclick=e=>{if(rxClick(e))return;const b=e.target.closest('button');if(!b)return;const li=b.closest('li'),id=li.dataset.id,i=state.queue.findIndex(q=>q.id===id),a=b.dataset.a;
+function songAct(a,id,li){const i=state.queue.findIndex(q=>q.id===id);
+  if(a==='sheet')return openSheet(id);
   if(a==='rm')send({t:'remove',id});
   else if(a==='trim'){trimOpen=trimOpen===id?null:id;render()}
   else if(a==='trimCancel'){trimOpen=null;render()}
   else if(a==='trimSave'){const st=toSec(li.querySelector('[data-f=start]').value),en=toSec(li.querySelector('[data-f=end]').value);if(Number.isNaN(st)||Number.isNaN(en))return toast('Use minutes:seconds, like 0:15');if(st!=null&&en!=null&&en<=st)return toast('End must be after start');trimOpen=null;send({t:'trim',id,start:st,end:en});toast('Times saved')}
   else if(a==='pb1'||a==='pb2'){send({t:'pushback',id,n:a==='pb1'?1:2});toast('Pushed back '+(a==='pb1'?'1 song':'2 songs'))}
-  else send({t:'move',id,to:a==='top'?0:i+(a==='up'?-1:1)})};
+  else if(a==='top'||a==='up'||a==='down')send({t:'move',id,to:a==='top'?0:i+(a==='up'?-1:1)})}
+$('#queue').onclick=e=>{if(lp.fired){lp.fired=false;e.preventDefault();return}if(rxClick(e))return;const b=e.target.closest('button');if(!b)return;const li=b.closest('li');songAct(b.dataset.a,li.dataset.id,li)};
+let sheetId=null;
+function sheetHtml(){const q=everySong().map(([,x])=>x).find(x=>x.id===sheetId);if(!q)return '';const qi=state.queue.indexOf(q),inQ=qi>-1,me=(q.votes||{})[myId]||{},x=stats(q),over=state.ended;
+  const mv=inQ&&!over&&can(state,myId,'move'),rm=inQ&&!over&&can(state,myId,'remove',q),trim=inQ&&!over&&can(state,myId,'trim',q),last=qi===state.queue.length-1,mine=q.by===myId;
+  const pb=inQ&&!over&&qi<state.queue.length-1&&(mv||mine);
+  const B=(a,l,dis)=>`<button type="button" class="ghost" data-a="${a}" ${dis?'disabled':''}>${l}</button>`;
+  return `<div class="sh-t"><span class="who">${esc(nameOf(q.by))}</span> ${esc(clean(q.title))}</div>
+  <div class="rx sh-rx" data-id="${esc(q.id)}"><button class="rxb heart ${me.f?'on':''}" data-a="f" aria-pressed="${!!me.f}">${ICON.heart} Love ${x.f||''}</button><button class="rxb ${me.v===1?'on':''}" data-a="like" aria-pressed="${me.v===1}">${ICON.up} Like ${x.l||''}</button><button class="rxb ${me.v===-1?'on':''}" data-a="dis" aria-pressed="${me.v===-1}">${ICON.down} ${x.d||''}</button></div>
+  <div class="rx sh-stars" data-id="${esc(q.id)}"><span class="stars" role="group" aria-label="Your rating">${[1,2,3,4,5].map(n=>`<button class="star ${me.r>=n?'on':''}" data-a="r" data-v="${n}" aria-label="${n} star${n>1?'s':''}">★</button>`).join('')}</span><span class="rate">${x.rn?'avg '+x.avg.toFixed(1)+' ('+x.rn+')':'Tap to rate'}</span></div>
+  ${(mv||rm||trim||pb)?`<div class="sh-acts" data-id="${esc(q.id)}">${mv?B('top','⤒ Play next',!qi)+B('up','↑ Up',!qi)+B('down','↓ Down',last):''}${pb?B('pb1','Push back 1')+(qi<state.queue.length-2?B('pb2','Push back 2'):''):''}${trim?B('trim','✂ Start/end times'):''}${rm?`<button type="button" class="red" data-a="rm">✕ Remove</button>`:''}</div>`:''}`}
+function openSheet(id){sheetId=id;$('#sheetBody').innerHTML=sheetHtml();if(!$('#sheetBody').innerHTML)return;try{if(!$('#songSheet').open)$('#songSheet').showModal()}catch{$('#songSheet').setAttribute('open','')}}
+function closeSheet(){sheetId=null;try{$('#songSheet').close()}catch{$('#songSheet').removeAttribute('open')}}
+$('#sheetX').onclick=closeSheet;
+$('#songSheet').onclick=e=>{if(e.target===$('#songSheet'))return closeSheet();if(rxClick(e)){const r=e.target.closest('[data-a=r]');if(r)setTimeout(closeSheet,250);return}const b=e.target.closest('.sh-acts button');if(!b)return;const id=sheetId,a=b.dataset.a;closeSheet();if(a==='trim'){trimOpen=id;render();setTimeout(()=>document.querySelector(`#queue li[data-id="${CSS.escape(id)}"] [data-f=start]`)?.focus(),50);return}songAct(a,id,null)};
+const lp={t:0,x:0,y:0,fired:false};
+$('#queue').addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('button,input,a,select'))return;const li=e.target.closest('li[data-id]');if(!li)return;lp.x=e.clientX;lp.y=e.clientY;clearTimeout(lp.t);lp.t=setTimeout(()=>{lp.fired=true;try{navigator.vibrate&&navigator.vibrate(20)}catch{}openSheet(li.dataset.id);setTimeout(()=>lp.fired=false,700)},450)});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('#queue').addEventListener(ev,()=>clearTimeout(lp.t)));
+$('#queue').addEventListener('pointermove',e=>{if(Math.abs(e.clientX-lp.x)+Math.abs(e.clientY-lp.y)>12)clearTimeout(lp.t)});
+$('#queue').addEventListener('contextmenu',e=>{const li=e.target.closest('li[data-id]');if(!li)return;e.preventDefault();clearTimeout(lp.t);openSheet(li.dataset.id)});
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;view.tab=b.dataset.v;if(view.tab!=='next'&&view.sort==='order'){}render()};
 $('#sortSel').onchange=e=>{view.sort=e.target.value;render()};
 $('#mineOnly').onchange=e=>{view.mine=e.target.checked;render()};
@@ -1140,6 +1195,8 @@ $('#queue').addEventListener('drop',e=>{e.preventDefault();const li=e.target.clo
 document.querySelectorAll('.seg[data-key]').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;hostAct({t:'rule',k:g.dataset.key,v:b.dataset.v})});
 document.querySelectorAll('.seg[data-tv]').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;hostAct({t:'tvset',k:g.dataset.tv,v:b.dataset.v})});
 applyTV();
+if(innerWidth<=860)$('#rulesBox').open=false;
+{const F=store.get('encore.fold',{});document.querySelectorAll('[data-fold]').forEach(p=>{const h=p.querySelector(':scope>h2');if(!h)return;h.classList.add('foldh');h.setAttribute('role','button');h.tabIndex=0;const on=p.id in F?F[p.id]:p.dataset.fold==='1'&&innerWidth<=860;p.classList.toggle('folded',on);h.setAttribute('aria-expanded',!on);const t=e=>{if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const f=!p.classList.contains('folded');p.classList.toggle('folded',f);h.setAttribute('aria-expanded',!f);const G=store.get('encore.fold',{});G[p.id]=f;store.set('encore.fold',G)};h.addEventListener('click',t);h.addEventListener('keydown',t)})}
 $('#members').onchange=e=>{const c=e.target,id=c.closest('li').dataset.id;if(c.dataset.act==='make'){if(c.value!=='')hostAct({t:'grant',id,mins:+c.value});return}hostAct({t:'perm',id,p:c.dataset.p,val:c.checked})};
 $('#members').onclick=e=>{const b=e.target.closest('button[data-act=revoke],button[data-act=unadmin]');if(b)hostAct({t:b.dataset.act,id:b.closest('li').dataset.id})};
 $('#hostAlerts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const al=b.closest('.alert'),g=al.dataset.g,a=b.dataset.act;
