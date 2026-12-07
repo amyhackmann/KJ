@@ -244,7 +244,7 @@ dialog.sheet::backdrop{background:rgba(20,17,16,.55)}
 .l1 .acts{display:flex;flex-wrap:nowrap;flex:none}.l1 .icon{min-width:34px;min-height:36px;padding:2px;font-size:16px}
 .song{padding:5px 0}.song img{width:56px}.song{grid-template-columns:auto 56px minmax(0,1fr)}
 @media(max-width:520px){.l1 .wide{display:none}.song{grid-template-columns:auto minmax(0,1fr)}}
-.onoff button{min-height:38px;padding:6px 14px}
+.onoff button{min-height:38px;padding:6px 14px}.tog{min-height:38px;padding:6px 14px;gap:8px;background:#eee;color:#555;border:2px solid #9a9a9a;box-shadow:inset 0 0 0 0 transparent}.tog .tdot{width:12px;height:12px;border-radius:50%;background:#9a9a9a;display:inline-block}.tog[aria-pressed=true]{background:#e3f7e8;color:#145c28;border-color:#2bb24c;box-shadow:inset 0 2px 4px rgba(0,0,0,.25)}.tog[aria-pressed=true] .tdot{background:#2bb24c;box-shadow:0 0 6px #2bb24c}
 .seg[data-tv=card] button[data-v=on][aria-pressed=true]{background:#2bb24c;border-color:#1d7a34;color:#fff}
 /* live reactions */
 .rxpad{display:flex;align-items:center;gap:6px;margin-top:8px}.rxe{display:flex;flex:1 1 auto;gap:2px;overflow-x:auto;scrollbar-width:none}.rxpad .vbtn{margin-left:0}
@@ -457,7 +457,7 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
       </div>
 
       <div class="panel hide" id="settings">
-        <div class="hide" id="tvRemoteRow"><div class="row" style="margin:0 0 6px"><b>Karaoke Screen/TV mode</b><span class="seg onoff"><button type="button" id="tvOn">📺 On</button><button type="button" class="ghost" id="tvOff">Off</button></span></div></div>
+        <div class="hide" id="tvRemoteRow"><div class="row" style="margin:0 0 6px"><b>Karaoke Screen/TV mode</b><button type="button" class="tog" id="tvTog" aria-pressed="false"><span class="tdot"></span><span id="tvTogTxt">Off</span></button></div></div>
         <details class="sect" id="ideasCtl"><summary>Song ideas for guests</summary>
           <p class="mute" style="margin:0">Show a random handful of karaoke favorites on everyone’s phone.</p>
           <label for="packSel">Pack</label><select id="packSel"></select>
@@ -1095,7 +1095,7 @@ function render(){
   $('#overBanner').classList.toggle('hide',!over);$('#reopenBtn').classList.toggle('hide',!adm);
   if(over)$('#overTxt').textContent='The party’s over. Thanks for singing! You can still rate songs, sort the list and export it until the room closes '+fmtTime(state.created+TTL)+'.';
   $('#offlineBanner').classList.toggle('hide',isHost||!offline);
-  $('#endBtn').classList.toggle('hide',!adm||over);$('#remoteBtn').classList.toggle('hide',!isHost);$('#tvRemoteRow').classList.toggle('hide',isHost||!adm);$('#remoteBadge').classList.toggle('hide',isHost||!adm);
+  $('#endBtn').classList.toggle('hide',!adm||over);$('#remoteBtn').classList.toggle('hide',!isHost);$('#tvRemoteRow').classList.toggle('hide',isHost||!adm);$('#tvTog').setAttribute('aria-pressed',!!state.tvOn);$('#tvTogTxt').textContent=state.tvOn?'On':'Off';$('#remoteBadge').classList.toggle('hide',isHost||!adm);
   $('#addForm').classList.toggle('hide',over);$('#playerPanel').classList.toggle('hide',over);
   if(adm){const idle=+state.rules.idle||0;$('#idleTxt').textContent=idle?'Checked when each song ends. Any tap on this screen, or anything a guest does (add, vote, join), counts as activity.':'The playlist will keep playing until the queue runs out.'}
   const mayCtl=can(state,myId,'ctl')&&!over;
@@ -1180,7 +1180,7 @@ function enterRoom(){
   else{$('#stage').classList.add('hide');$('#tvBtn').classList.add('hide')}
 }
 function showEnded(why){$('#room').classList.add('hide');$('#home').classList.add('hide');document.body.classList.remove('tv');$('#endedWhy').textContent=why;$('#ended').classList.remove('hide')}
-function setTV(on,fromRemote){if(!on&&state&&state.tvLock&&!fromRemote){toast('Only the host can leave Karaoke Screen/TV mode: ⚙️ Controls → Off on their phone');return}if(!on&&state&&fromRemote&&state.tvLock){state.tvLock=false;save()}document.body.classList.toggle('tv',on);$('#tvExit').classList.toggle('hide',!on||!!(state&&state.tvLock));if(on){document.documentElement.requestFullscreen?.().catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+function setTV(on,fromRemote){if(!on&&state&&state.tvLock&&!fromRemote){toast('Only the host can leave Karaoke Screen/TV mode: ⚙️ Controls → Off on their phone');return}if(!on&&state&&fromRemote&&state.tvLock){state.tvLock=false;save()}if(state&&role==='host'&&!!state.tvOn!==!!on){state.tvOn=!!on;save();try{broadcast()}catch(e){}}document.body.classList.toggle('tv',on);$('#tvExit').classList.toggle('hide',!on||!!(state&&state.tvLock));if(on){document.documentElement.requestFullscreen?.().catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
 
 /* ---------- events ---------- */
 $('#hostName').value=$('#joinName').value=store.get('encore.name','');
@@ -1285,7 +1285,7 @@ $('#aliveTvYes').onclick=()=>hostAct({t:'alive'});
 window.addEventListener('hashchange',()=>{if(!$('#home').classList.contains('hide')){const m=location.hash.match(/^#room-([A-Z0-9]+)$/);if(m){jtab('guest');$('#joinCode').value=m[1];$('#joinName').focus()}}});
 $('#brbBtn').onclick=()=>{const me=state.members[myId];const away=!(me&&me.brb);send({t:'status',away});toast(away?'You’re marked Away. Your songs stay in the queue.':'Welcome back!')};
 $('#ptabs').onclick=e=>{const b=e.target.closest('button[data-p]');if(!b)return;ptab=b.dataset.p;render();window.scrollTo({top:$('#ptabs').offsetTop-8,behavior:'smooth'})};
-$('#tvOn').onclick=()=>hostAct({t:'tvmode',on:true});$('#tvOff').onclick=()=>hostAct({t:'tvmode',on:false});
+$('#tvTog').onclick=()=>hostAct({t:'tvmode',on:!(state&&state.tvOn)});
 $('#endedHome').onclick=()=>{location.hash='';location.reload()};
 $('#leave').onclick=()=>{
   if(role!=='host'||!state){closed=true;try{hostConn&&hostConn.open&&hostConn.send({t:'bye'})}catch{};try{hostConn&&setTimeout(()=>hostConn.close(),100)}catch{};try{peer&&peer.destroy()}catch{};location.hash='';return setTimeout(()=>location.reload(),300)}
