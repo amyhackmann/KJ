@@ -912,7 +912,7 @@ let retryT=null,findTries=0,findT=null,findSeen=false;
 const diag={err:'',ice:[],cand:{},turnErr:[],tries:0};const hostDiag=[];
 function hostWatch(c){c._ice=[];let n=0;const t=setInterval(()=>{const pc=c.peerConnection;if(pc||++n>40)clearInterval(t);if(pc)pc.addEventListener('iceconnectionstatechange',()=>c._ice.push(pc.iceConnectionState))},50)}
 function hostDiagText(){const ok=hostDiag.filter(c=>c.open).length;return `Room ${code} · server link: ${peer&&peer.open?'ok':'no'} · phones that reached this screen: ${hostDiag.length} · connected now: ${ok}${hostDiag.length?' · last: '+(hostDiag[hostDiag.length-1]._ice.join('→')||'waiting'):''}${diag.err?' · error: '+diag.err:''} · relay helper: ${diag.relay||'n/a'} · build ${BUILD}`}
-const BUILD='b4';
+const BUILD='b5';
 function diagText(){const c=diag.cand;return `Build ${BUILD} · Room ${code} · try ${diag.tries} · my link to server: ${peer&&peer.open?'ok':'no'}${diag.err?' · error: '+diag.err:''} · connection: ${diag.ice.join('→')||'none'} · paths found: home ${c.host||0}, internet ${c.srflx||0}, relay ${c.relay||0} · relay helper: ${diag.relay||'n/a'}${diag.turnErr.length?' · relay errors: '+diag.turnErr.slice(-3).join(', '):''} · ${navigator.userAgent.match(/(Chrome|Safari|Firefox|Edg|SamsungBrowser)\/[\d.]+/g)?.slice(-1)[0]||''}`}
 function watchPc(conn){let tries=0;const hook=()=>{const pc=conn.peerConnection;if(!pc)return false;
   pc.addEventListener('iceconnectionstatechange',()=>diag.ice.push(pc.iceConnectionState));
@@ -1390,7 +1390,9 @@ $('#skipBtn').onclick=()=>send({t:'ctl',a:'skip'});
 let pending=null;
 async function doAdd(p){
   $('#url').value=$('#addStart').value=$('#addEnd').value='';$('#dup').classList.add('hide');pending=null;toast('Adding…');
-  let title='';try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),3000);const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent(link(p.vid)),{signal:ac.signal});clearTimeout(tm);if(r.ok)title=(await r.json()).title}catch{}
+  let title='',blocked=0;try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),3000);const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent(link(p.vid)),{signal:ac.signal});clearTimeout(tm);if(r.ok)title=(await r.json()).title;else if(r.status===401||r.status===403)blocked=1;else if(r.status===404||r.status===400)blocked=2}catch{}
+  // YouTube answers 401 when the owner turned off playing on other sites, 404 when the video is private or gone
+  if(blocked){$('#url').value=link(p.vid);const m=blocked===1?'Not added: this video’s owner blocks it from playing outside YouTube. Try another version of the song.':'Not added: that video is private or was removed. Try another version.';toast(m);setTimeout(()=>toast(m),2700);return}
   send({t:'add',vid:p.vid,title,start:p.start,end:p.end});toast('Added to the queue');
 }
 $('#addForm').onsubmit=e=>{
