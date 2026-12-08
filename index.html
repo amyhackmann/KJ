@@ -742,7 +742,7 @@ const SITE=(location.host+location.pathname).replace(/index\.html$/,'').replace(
 /* '12345', 'host12345', '12345host', '12345-HOST' -> {code, host} */
 function parseCode(v){let c=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''),host=false;if(c.length>=7&&c.startsWith('HOST')){c=c.slice(4);host=true}else if(c.length>=7&&c.endsWith('HOST')){c=c.slice(0,-4);host=true}return {code:cleanCode(c),host}}
 const cleanCode=c=>c.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
-const joinUrl=()=>location.href.split('#')[0]+'#room-'+code;
+const joinUrl=()=>location.origin+location.pathname+'#room-'+code;
 const fmtTime=t=>new Date(t).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'});
 
 /* ---------- permissions (host is the authority) ---------- */
@@ -919,7 +919,10 @@ let retryT=null,findTries=0,findT=null,findSeen=false;
 const diag={err:'',ice:[],cand:{},turnErr:[],tries:0};const hostDiag=[];
 function hostWatch(c){c._ice=[];let n=0;const t=setInterval(()=>{const pc=c.peerConnection;if(pc||++n>40)clearInterval(t);if(pc)pc.addEventListener('iceconnectionstatechange',()=>c._ice.push(pc.iceConnectionState))},50)}
 function hostDiagText(){const ok=hostDiag.filter(c=>c.open).length;return `Room ${code} · server link: ${peer&&peer.open?'ok':'no'} · phones that reached this screen: ${hostDiag.length} · connected now: ${ok}${hostDiag.length?' · last: '+(hostDiag[hostDiag.length-1]._ice.join('→')||'waiting'):''}${diag.err?' · error: '+diag.err:''} · relay helper: ${diag.relay||'n/a'} · build ${BUILD}`}
-const BUILD='b13';
+const BUILD='b14';
+/* if a newer version is published, the start page reloads itself (never during a party) */
+function checkUpdate(){if(!/amyhackmannconsulting\.com$|github\.io$/.test(location.hostname))return;fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(b\d+)'/);if(m&&m[1]!==BUILD&&!$('#home').classList.contains('hide')&&!document.querySelector('dialog[open]')&&sessionStorage.getItem('kj.upd')!==m[1]){sessionStorage.setItem('kj.upd',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
+setTimeout(checkUpdate,1500);setInterval(checkUpdate,10*60e3);
 function diagText(){const c=diag.cand;return `Build ${BUILD} · Room ${code} · try ${diag.tries} · my link to server: ${peer&&peer.open?'ok':'no'}${diag.err?' · error: '+diag.err:''} · connection: ${diag.ice.join('→')||'none'} · paths found: home ${c.host||0}, internet ${c.srflx||0}, relay ${c.relay||0} · relay helper: ${diag.relay||'n/a'}${diag.turnErr.length?' · relay errors: '+diag.turnErr.slice(-3).join(', '):''} · ${navigator.userAgent.match(/(Chrome|Safari|Firefox|Edg|SamsungBrowser)\/[\d.]+/g)?.slice(-1)[0]||''}`}
 function watchPc(conn){let tries=0;const hook=()=>{const pc=conn.peerConnection;if(!pc)return false;
   pc.addEventListener('iceconnectionstatechange',()=>diag.ice.push(pc.iceConnectionState));
@@ -1261,7 +1264,7 @@ function render(){
     const meAdm=!isHost&&state.members[myId]&&state.members[myId].admin;ids=ids.filter(id=>!(meAdm&&id===myId));$('#members').innerHTML=`<li><strong>${esc(state.hostName)}${isHost||meAdm?' (you)':''}</strong><span class="mute">Host</span></li>`+(ids.length?ids.map(id=>{const m=state.members[id];const co=isCo(m);return `<li data-id="${esc(id)}"><span>${sdot(id)} ${esc(m.name)}${m.admin?' <span class="tag2">Host remote</span>':''}${id===myId?' (you)':''}${co?` <span class="tag2">Co-host${m.cohost.until?' until '+new Date(m.cohost.until).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):''}</span>`:''}</span><span class="row">${m.admin&&id!==myId?`<button class="ghost" data-act="unadmin" style="font-size:14px;padding:6px 10px">Remove remote</button>`:''}${m.admin?'':co?`<button class="ghost" data-act="revoke" style="font-size:14px;padding:6px 10px">Remove co-host</button>`:`<select data-act="make" aria-label="Make co-host" style="width:auto;min-height:40px;font-size:14px;padding:6px 8px"><option value="">Make co-host…</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hour</option><option value="0">Until I stop it</option></select>`}${r.add==='chosen'?`<label class="chk"><input type="checkbox" data-p="canAdd" ${m.canAdd?'checked':''}>Add</label>`:''}${r.edit==='chosen'?`<label class="chk"><input type="checkbox" data-p="canEdit" ${m.canEdit?'checked':''}>Delete & reorder</label>`:''}${r.ctl==='chosen'?`<label class="chk"><input type="checkbox" data-p="canCtl" ${m.canCtl?'checked':''}>Play/skip</label>`:''}</span></li>`}).join(''):'<li class="mute">No guests yet. Share the code!</li>');
   }
 }
-function remoteUrl(){return location.href.split('#')[0]+'#room-'+code+'-'+state.adminKey}
+function remoteUrl(){return location.origin+location.pathname+'#room-'+code+'-'+state.adminKey}
 function makeQR(el,text){try{if(typeof qrcode==='undefined')return;const q=qrcode(0,'L');q.addData(text||joinUrl());q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});el.classList.remove('hide')}catch{}}
 function enterRoom(){
   $('#home').classList.add('hide');$('#room').classList.remove('hide');
