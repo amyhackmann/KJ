@@ -140,6 +140,7 @@ body.tv #ptabs{display:none!important}
 /* guest on phone: add box first, compact */
 @media(max-width:860px){body.guest #addForm{order:-1}}
 /* TV mode */
+.stage>.ncard.mini{inset:auto;left:16px;bottom:16px;width:auto;height:auto;max-width:60%;align-items:flex-start;text-align:left;gap:2px;padding:12px 20px;border-radius:14px;background:rgba(20,17,16,.88);border:2px solid #ffd23f;z-index:5;pointer-events:none}.stage>.ncard.mini .ncname{font-size:clamp(24px,3.4vw,52px)}.stage>.ncard.mini .nct{font-size:clamp(14px,1.6vw,24px);max-width:100%}.stage>.ncard.mini .ncl{font-size:clamp(12px,1.2vw,18px)}.stage>.ncard.mini .ncc{display:none}body.qr-bl .stage>.ncard.mini{left:auto;right:16px}
 .stage>.ncard{z-index:3;background:#141110;color:#f6efe4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center}
 .ncl{color:#a89d8f;font-size:clamp(16px,2vw,28px)}
 .ncname{font-family:"Archivo Black",sans-serif;color:#ffd23f;font-size:clamp(44px,9vw,140px);line-height:1}
@@ -246,7 +247,7 @@ dialog.sheet::backdrop{background:rgba(20,17,16,.55)}
 .song{padding:5px 0}.song img{width:56px}.song{grid-template-columns:auto 56px minmax(0,1fr)}
 @media(max-width:520px){.l1 .wide{display:none}.song{grid-template-columns:auto minmax(0,1fr)}}
 .onoff button{min-height:38px;padding:6px 14px}.tog{min-height:38px;padding:6px 14px;gap:8px;background:#eee;color:#555;border:2px solid #9a9a9a;box-shadow:inset 0 0 0 0 transparent}.tog .tdot{width:12px;height:12px;border-radius:50%;background:#9a9a9a;display:inline-block}.tog[aria-pressed=true]{background:#e3f7e8;color:#145c28;border-color:#2bb24c;box-shadow:inset 0 2px 4px rgba(0,0,0,.25)}.tog[aria-pressed=true] .tdot{background:#2bb24c;box-shadow:0 0 6px #2bb24c}
-.seg[data-tv=card] button[data-v=on][aria-pressed=true]{background:#2bb24c;border-color:#1d7a34;color:#fff}
+
 /* live reactions */
 .rxpad{display:flex;align-items:center;gap:6px;margin-top:8px}.rxe{display:flex;flex:1 1 auto;gap:2px;overflow-x:auto;scrollbar-width:none}.rxpad .vbtn{margin-left:0}
 .rxe button{flex:1 0 auto;min-width:40px;min-height:44px;padding:0 4px;font-size:24px;background:transparent;border:2px solid transparent;border-radius:12px}
@@ -475,7 +476,7 @@ button.danger{background:#e23b3b;border-color:#a32020;color:#fff}
       </form>
       <div class="panel hide" id="coPanel" data-fold="1"><h2>You’re a co-host</h2><p id="coTxt">You can add, delete, reorder, play and skip songs for everyone. Room rules and who gets controls stay with the host.</p></div>
       <div class="panel" id="playerPanel">
-        <div class="stage" id="stage"><div id="player"></div><div class="ncard hide" id="ytoCard"><div class="ncl">▶ This one plays on YouTube only</div><div class="ncname" id="ytoName"></div><div class="nct" id="ytoTitle"></div><div class="mute" style="color:#a89d8f;max-width:min(640px,90%)">Its owner only allows it on YouTube. Tap Open on YouTube: it plays in a new browser tab. Close that tab when the song ends and the next singer starts automatically.</div><div class="row" style="gap:12px;justify-content:center;flex-wrap:wrap"><button type="button" id="ytoOpen">▶ Open on YouTube</button><button type="button" class="ghost" id="ytoNext" style="color:#f6efe4;border-color:#f6efe4">⏭ Next singer</button></div></div><div class="ncard hide" id="ncard"><div class="ncl">Up next</div><div class="ncname" id="ncName"></div><div class="nct" id="ncTitle"></div><div class="ncc" id="ncCount"></div></div><div class="ncard hide" id="awayCard"><div class="ncl">Paused</div><div class="ncname" style="font-size:clamp(36px,6vw,90px)">Still singing?</div><div class="nct" id="awayTxt" style="font-size:clamp(15px,1.8vw,28px)"></div><button id="awayBtn" style="margin-top:14px;font-size:20px;padding:14px 26px;background:#ffd23f;color:#141110;border-color:#ffd23f">Keep the party going</button></div><div class="tvqr" id="tvQr"><div class="qr hide" id="qrBig"></div><div class="tvqrcode"><b>KJ Party</b> · Guests scan to join<br>Room <span id="tvQrCode"></span></div></div><div class="idle" id="idle"><div class="iwrap"><div class="ititle">KJ Party</div><div class="irow"><div class="iq guestq"><div class="isub">🎤 Guests: scan to join</div><div class="qr hide" id="qrIdle"></div><div class="iql">Room <b class="rc"></b></div></div><div class="iq hostq hide" id="idleHost"><div class="isub hsub">⭐ Host: scan with your phone</div><div class="qr" id="qrIdleHost"></div><div class="iql">or open the site, tap <b>⭐ Host</b><br>and type <b class="rc"></b></div><div class="iql hide" id="setupCount"></div></div></div><p class="istat hide" id="idleStat" role="status"></p><h3 id="idleTitle">Queue is empty</h3><p class="ilink">Or open <b class="siteurl"></b> and enter room <strong id="idleCode"></strong></p></div></div></div>
+        <div class="stage" id="stage"><div id="player"></div><div class="ncard hide" id="ytoCard"><div class="ncl">▶ This one plays on YouTube only</div><div class="ncname" id="ytoName"></div><div class="nct" id="ytoTitle"></div><div class="mute" style="color:#a89d8f;max-width:min(640px,90%)">Its owner only allows it on YouTube. Tap Open on YouTube: it plays in a new browser tab. Close that tab when the song ends and the next singer starts automatically.</div><div class="row" style="gap:12px;justify-content:center;flex-wrap:wrap"><button type="button" id="ytoOpen">▶ Open on YouTube</button><button type="button" class="ghost" id="ytoNext" style="color:#f6efe4;border-color:#f6efe4">⏭ Next singer</button></div><p class="hide" id="ytoTip" style="max-width:min(640px,90%);margin:4px 0 0;color:#ffd23f;font-size:14px">Tip: allow pop-ups for this site (icon at the right of the address bar) and YouTube-only songs open by themselves.</p></div><div class="ncard mini hide" id="ncard"><div class="ncl">🎤 Now singing</div><div class="ncname" id="ncName"></div><div class="nct" id="ncTitle"></div><div class="ncc" id="ncCount"></div></div><div class="ncard hide" id="awayCard"><div class="ncl">Paused</div><div class="ncname" style="font-size:clamp(36px,6vw,90px)">Still singing?</div><div class="nct" id="awayTxt" style="font-size:clamp(15px,1.8vw,28px)"></div><button id="awayBtn" style="margin-top:14px;font-size:20px;padding:14px 26px;background:#ffd23f;color:#141110;border-color:#ffd23f">Keep the party going</button></div><div class="tvqr" id="tvQr"><div class="qr hide" id="qrBig"></div><div class="tvqrcode"><b>KJ Party</b> · Guests scan to join<br>Room <span id="tvQrCode"></span></div></div><div class="idle" id="idle"><div class="iwrap"><div class="ititle">KJ Party</div><div class="irow"><div class="iq guestq"><div class="isub">🎤 Guests: scan to join</div><div class="qr hide" id="qrIdle"></div><div class="iql">Room <b class="rc"></b></div></div><div class="iq hostq hide" id="idleHost"><div class="isub hsub">⭐ Host: scan with your phone</div><div class="qr" id="qrIdleHost"></div><div class="iql">or open the site, tap <b>⭐ Host</b><br>and type <b class="rc"></b></div><div class="iql hide" id="setupCount"></div></div></div><p class="istat hide" id="idleStat" role="status"></p><h3 id="idleTitle">Queue is empty</h3><p class="ilink">Or open <b class="siteurl"></b> and enter room <strong id="idleCode"></strong></p></div></div></div>
         <div id="nowInfo">
           <div class="nowcard hide" id="nowCard"><img id="nowImg" alt=""><div><div class="mute">Now playing</div><div class="now" id="nowTitle2"></div><div class="mute" id="nowBy2"></div></div></div>
           <div id="nowPlain"><div class="now" id="nowTitle">Nothing playing</div><div class="mute" id="nowBy"></div></div>
@@ -519,7 +520,7 @@ button.danger{background:#e23b3b;border-color:#a32020;color:#fff}
         <div class="set"><span class="sl">🌗 Then fade to</span><div class="seg" data-tv="qo"><button data-v="100">Full</button><button data-v="70">70</button><button data-v="50">50</button><button data-v="30">30</button><button data-v="15">15</button><button data-v="0">Off</button></div></div>
         <p class="mute sm">Between songs the QR is always bright. Faded QRs (under 90%) are hard to scan. M scans from 2–3 m on a 55" TV. Key Q changes size.</p>
         <div class="set"><span class="sl">📜 Song bar</span><div class="seg" data-tv="bar"><button data-v="top" aria-label="Top">⬆ Top</button><button data-v="bottom" aria-label="Bottom">⬇ Bottom</button><button data-v="off">Hide</button></div></div>
-        <div class="set"><span class="sl">🃏 "Up next" card</span><div class="seg bin" data-tv="card"><button data-v="on"><span class="tdot"></span>On</button><button data-v="off"><span class="tdot"></span>Off</button></div></div>
+        <div class="set"><span class="sl" title="Shows the singer's name in a corner while their song starts">🃏 Singer card</span><div class="seg" data-tv="card"><button data-v="off">Off</button><button data-v="3">3s</button><button data-v="5">5s</button><button data-v="10">10s</button></div></div>
         </details>
       </div>
     </div>
@@ -668,7 +669,7 @@ button.danger{background:#e23b3b;border-color:#a32020;color:#fff}
     <h3>Start</h3>
     <ul><li><b>Host with a Karaoke Screen/TV:</b> open the site on the TV and tap <b>📺 Karaoke Screen/TV</b>. On your phone, scan the yellow Host code, or open the site, tap <b>⭐ Host</b>, pick <b>📺 With a Karaoke Screen/TV</b> and type the room number after <b>Host-</b>. Then type your name and party name.</li><li><b>Host on one device:</b> tap <b>⭐ Host</b>, pick <b>📱 Just this device</b>, type your name (and party name), tap <b>⭐ Start my party</b>. That device plays the videos.</li><li>Tap <b>🔗 Invite</b> to share the room with guests.</li><li>The green <b>● Live</b> tag next to the room number means guests can reach you. If it turns red, keep this screen open and it reconnects by itself.</li><li>Top buttons: 📱 Remote · 🔗 Invite · 📺 TV mode · 🏁 End party · ❓ Help · 🚪 Leave.</li></ul>
     <h3>Karaoke Screen/TV keys (laptop keyboard)</h3>
-    <ul><li><b>Space</b> pause or play · <b>N</b> next singer · <b>Q</b> QR size · <b>Esc</b> leave Karaoke Screen/TV mode.</li><li>Choose the QR corner, size and fade, the song bar position and the "Up next" card under <b>Karaoke Screen/TV layout</b> (tap to open it, below Room rules).</li></ul>
+    <ul><li><b>Space</b> pause or play · <b>N</b> next singer · <b>Q</b> QR size · <b>Esc</b> leave Karaoke Screen/TV mode.</li><li>Choose the QR corner, size and fade, the song bar position and the singer card (Off, 3, 5 or 10 seconds) under <b>Karaoke Screen/TV layout</b> (tap to open it, below Room rules).</li></ul>
     <h3>Rules and co-hosts</h3>
     <ul><li><b>Room rules</b> set who can add, delete and reorder, and play and skip: everyone, people you pick, or only you.</li><li>Guests can <b>ask for controls</b>. Approve them for 15 min, 30 min, 1 hour or until you stop it. Co-hosts can do everything except change the rules.</li><li>If someone deletes or reorders a lot, a red card lets you remove their controls in one tap.</li></ul>
     <h3>Keeping it tidy</h3>
@@ -720,7 +721,7 @@ const myId=store.get('encore.id')||uid();store.set('encore.id',myId);
 /* sweep rooms older than 48h from this browser */
 try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&(k.startsWith('encore.room.')||k.startsWith('encore.cache.'))){const r0=store.get(k,null),r=r0&&r0.s?r0.s:r0;if(!r||!r.created||(r.closedAt?Date.now()-r.closedAt>7*864e5:Date.now()-r.created>TTL))store.del(k)}}}catch{}/* closed rooms keep a saved copy for 7 days */
 
-const tv=Object.assign({qr:'tr',bar:'top',card:'on',qs:'m',qa:'20',qz:'10',qo:'30'},store.get('encore.tv',{}));
+const tv=Object.assign({qr:'tr',bar:'top',card:'3',qs:'m',qa:'20',qz:'10',qo:'30'},store.get('encore.tv',{}));if(tv.card==='on')tv.card='3';
 function applyTV(){const c=document.body.classList;['tl','tr','bl','br','off'].forEach(k=>c.remove('qr-'+k));['top','bottom','off'].forEach(k=>c.remove('bar-'+k));c.add('qr-'+tv.qr,'bar-'+tv.bar);['s','m','l'].forEach(k=>c.remove('qs-'+k));c.add('qs-'+tv.qs)}
 let adminKey=null,wantHost=false,ptab='party';
 let lostAt=0,takingOver=false,offline=false,seenEnd=false,wasLive=false;
@@ -871,7 +872,7 @@ function control(a){
   if(state&&state.setup){toast('Waiting for the host to join and set up the party');return}
   if(a==='skip'){started=true;next();return}
   if(!started){started=true;if(!state.now)next();else{playNow();render()}return}
-  if(cardTimer){hideCard();playNow();broadcast();return}
+  if(cardTimer)hideCard();
   if(!ytReady)return;
   if(ytPlayer.getPlayerState()===1)ytPlayer.pauseVideo();else ytPlayer.playVideo();
 }
@@ -918,7 +919,7 @@ let retryT=null,findTries=0,findT=null,findSeen=false;
 const diag={err:'',ice:[],cand:{},turnErr:[],tries:0};const hostDiag=[];
 function hostWatch(c){c._ice=[];let n=0;const t=setInterval(()=>{const pc=c.peerConnection;if(pc||++n>40)clearInterval(t);if(pc)pc.addEventListener('iceconnectionstatechange',()=>c._ice.push(pc.iceConnectionState))},50)}
 function hostDiagText(){const ok=hostDiag.filter(c=>c.open).length;return `Room ${code} · server link: ${peer&&peer.open?'ok':'no'} · phones that reached this screen: ${hostDiag.length} · connected now: ${ok}${hostDiag.length?' · last: '+(hostDiag[hostDiag.length-1]._ice.join('→')||'waiting'):''}${diag.err?' · error: '+diag.err:''} · relay helper: ${diag.relay||'n/a'} · build ${BUILD}`}
-const BUILD='b12';
+const BUILD='b13';
 function diagText(){const c=diag.cand;return `Build ${BUILD} · Room ${code} · try ${diag.tries} · my link to server: ${peer&&peer.open?'ok':'no'}${diag.err?' · error: '+diag.err:''} · connection: ${diag.ice.join('→')||'none'} · paths found: home ${c.host||0}, internet ${c.srflx||0}, relay ${c.relay||0} · relay helper: ${diag.relay||'n/a'}${diag.turnErr.length?' · relay errors: '+diag.turnErr.slice(-3).join(', '):''} · ${navigator.userAgent.match(/(Chrome|Safari|Firefox|Edg|SamsungBrowser)\/[\d.]+/g)?.slice(-1)[0]||''}`}
 function watchPc(conn){let tries=0;const hook=()=>{const pc=conn.peerConnection;if(!pc)return false;
   pc.addEventListener('iceconnectionstatechange',()=>diag.ice.push(pc.iceConnectionState));
@@ -1017,7 +1018,7 @@ function openPeerWith(id,name,ice){if(closed&&role!=='host')return;
 /* ---------- player (host only) ---------- */
 function loadYT(){if(window.YT&&YT.Player)return initYT();const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);window.onYouTubeIframeAPIReady=initYT}
 function initYT(){ytPlayer=new YT.Player('player',{playerVars:{autoplay:1,rel:0,playsinline:1},events:{
-  onReady:()=>{ytReady=true;if(started&&state.now&&!cardTimer)playNow()},
+  onReady:()=>{ytReady=true;if(started&&state.now)playNow()},
   onStateChange:e=>{
     if(e.data===0)return next();
     if(e.data===1||e.data===2){const p=e.data===2;if(state.paused!==p){state.paused=p;broadcast()}}
@@ -1025,7 +1026,7 @@ function initYT(){ytPlayer=new YT.Player('player',{playerVars:{autoplay:1,rel:0,
   },
   onError:()=>{if(!state.now)return;state.now.yto=true;broadcast();showYto()}}})}
 function showYto(){const n=state.now;if(!n)return;try{ytReady&&ytPlayer.stopVideo()}catch{}
-  $('#ytoName').textContent=nameOf(n.by);$('#ytoTitle').textContent=clean(n.title);$('#ytoCard').classList.remove('hide')}
+  $('#ytoName').textContent=nameOf(n.by);$('#ytoTitle').textContent=clean(n.title);$('#ytoCard').classList.remove('hide');setTimeout(()=>{if(state.now===n&&!ytoWin)openYto(true)},400)}
 let ytoWin=null,ytoPoll=null;
 function hideYto(){$('#ytoCard').classList.add('hide');$('#ytoOpen').textContent='▶ Open on YouTube';clearInterval(ytoPoll);if(ytoWin){try{ytoWin.closed||ytoWin.close()}catch{}ytoWin=null}}
 function ytUrl(n){return link(n.vid)+((n.start!=null?n.start:(+state.rules.skip||0))?'&t='+(n.start!=null?n.start:+state.rules.skip)+'s':'')}
@@ -1037,11 +1038,11 @@ let endGuard=null;
 let cardTimer=null,overTvOff=false;
 function hideCard(){clearInterval(cardTimer);cardTimer=null;$('#ncard').classList.add('hide');state.card=false}
 function showCard(){
-  hideCard();try{ytReady&&ytPlayer.stopVideo()}catch{}
-  const n=state.now;let left=5;
-  $('#ncName').textContent=nameOf(n.by)+(awayTag(n.by)?' ('+awayTag(n.by)+')':'');$('#ncTitle').textContent=clean(n.title);$('#ncCount').textContent=left;
-  $('#ncard').classList.remove('hide');state.card=true;
-  cardTimer=setInterval(()=>{left--;$('#ncCount').textContent=left;if(left<=0){hideCard();playNow();broadcast()}},1000);
+  /* the singer card never delays the song: it sits in a corner for 3/5/10 seconds (host setting) while the video starts */
+  hideCard();const n=state.now;
+  $('#ncName').textContent=nameOf(n.by)+(awayTag(n.by)?' ('+awayTag(n.by)+')':'');$('#ncTitle').textContent=clean(n.title);
+  $('#ncard').classList.remove('hide');state.card=true;playNow();
+  cardTimer=setTimeout(()=>{hideCard();broadcast()},(+tv.card||3)*1000);
 }
 function resumeAway(){if(!state.away)return;state.away=false;state.lastAct=Date.now();$('#awayCard').classList.add('hide');started=true;next()}
 function pushPlayed(n){if(!n||(n.yto&&!n.opened))return;/* never-played YouTube-only songs stay out of history and exports */state.played.push({...n,at:Date.now()});state.played=state.played.slice(-200)}
@@ -1390,6 +1391,7 @@ $('#qMsg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=$
 let pasteT=null;const addBtn=()=>$('#addForm button[type=submit]');
 function cancelAutoAdd(){if(pasteT){clearInterval(pasteT);pasteT=null;addBtn().textContent='Add'}}
 /* a pasted link adds itself after 3 seconds; ✕ or typing cancels */
+$('#url').addEventListener('paste',e=>{const t=(e.clipboardData&&e.clipboardData.getData('text')||'').trim();const i=$('#url');if(t&&/youtu\.?be|^https?:/i.test(t)&&i.value.trim()&&i.selectionStart===i.selectionEnd){e.preventDefault();i.value=t;i.dispatchEvent(new Event('input'))}},true);
 $('#url').addEventListener('paste',()=>setTimeout(()=>{const v=$('#url').value.trim();if(!/youtu\.?be/i.test(v)||document.querySelector('.trimadd').open||!$('#dup').classList.contains('hide'))return;cancelAutoAdd();let n=3;addBtn().textContent='Add · '+n;
   pasteT=setInterval(()=>{n--;if(n>0){addBtn().textContent='Add · '+n;return}cancelAutoAdd();if($('#url').value.trim()===v)$('#addForm').requestSubmit()},1000)},0));
 $('#url').addEventListener('keydown',cancelAutoAdd);$('#addForm').addEventListener('submit',cancelAutoAdd,true);
@@ -1418,10 +1420,12 @@ $('#invCopy').onclick=async()=>{const u=joinUrl();try{await navigator.clipboard.
 $('#invShare').onclick=async()=>{try{await navigator.share({title:state&&state.partyName||'KJ Party',text:'Join '+(state&&state.partyName?state.partyName:'my KJ Party karaoke room')+'! Code '+code,url:joinUrl()})}catch{}};
 $('#invite').addEventListener('click',e=>{if(e.target.id==='invite')$('#invite').close()});
 $('#invLink').onfocus=e=>e.target.select();
-$('#ytoOpen').onclick=()=>{if(!state.now)return;state.now.opened=true;broadcast();const id=state.now.id;
+function openYto(auto){if(!state.now||ytoWin)return;const id=state.now.id;
   const w=window.open(ytUrl(state.now),'kjyt');
-  if(!w)return toast('Your browser blocked the YouTube tab. Allow pop-ups for this site and try again.');try{w.opener=null}catch{}ytoWin=w;$('#ytoOpen').textContent='▶ Playing on YouTube…';
-  clearInterval(ytoPoll);ytoPoll=setInterval(()=>{if(ytoWin&&ytoWin.closed){clearInterval(ytoPoll);ytoWin=null;if(state.now&&state.now.id===id){toast('YouTube tab closed. Next singer!');next()}}},700)};$('#ytoNext').onclick=()=>{state.lastAct=Date.now();next()};
+  if(!w){$('#ytoTip').classList.remove('hide');if(!auto)toast('Your browser blocked the YouTube tab. Allow pop-ups for this site and try again.');return}
+  state.now.opened=true;broadcast();$('#ytoTip').classList.add('hide');try{w.opener=null}catch{}ytoWin=w;$('#ytoOpen').textContent='▶ Playing on YouTube…';
+  clearInterval(ytoPoll);ytoPoll=setInterval(()=>{if(ytoWin&&ytoWin.closed){clearInterval(ytoPoll);ytoWin=null;if(state.now&&state.now.id===id){toast('YouTube tab closed. Next singer!');next()}}},700)}
+$('#ytoOpen').onclick=()=>openYto(false);$('#ytoNext').onclick=()=>{state.lastAct=Date.now();next()};
 $('#tvBtn').onclick=()=>setTV(true);$('#tvExit').onclick=()=>setTV(false);
 document.addEventListener('keydown',e=>{if(role!=='host'||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='Escape'&&document.body.classList.contains('tv'))setTV(false);else if(e.key===' '&&document.body.classList.contains('tv')){e.preventDefault();control('toggle')}else if((e.key==='n'||e.key==='N')&&document.body.classList.contains('tv'))control('skip');else if((e.key==='q'||e.key==='Q')&&document.body.classList.contains('tv')){tv.qs={s:'m',m:'l',l:'s'}[tv.qs]||'m';store.set('encore.tv',tv);applyTV();render();toast('QR size: '+{s:'Small',m:'Medium',l:'Large'}[tv.qs])}});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('tv')&&!ytoWin)setTV(false)});
