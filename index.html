@@ -87,6 +87,7 @@ summary::after{content:"+";font-size:26px}details[open] summary::after{content:"
 .seg button{background:transparent;color:var(--ink);font-weight:600;font-size:14px;padding:8px 12px}
 .seg button[aria-pressed=true]{background:var(--hi);color:var(--hiink)}
 dialog#leaveDlg{border:2px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);padding:24px;width:min(92vw,420px);box-shadow:8px 8px 0 var(--line)}dialog#leaveDlg::backdrop{background:rgba(20,17,16,.6)}
+.exits{display:grid;gap:8px}.exit{display:block;width:100%;text-align:left;border:2px solid var(--line);border-radius:12px;background:var(--bg,#fff8e7);color:var(--ink);padding:10px 12px;box-shadow:3px 3px 0 var(--line);font:inherit;cursor:pointer}.exit b{display:block;font-size:16px}.exit span{display:block;font-size:13px;font-weight:400;opacity:.8;margin-top:2px}div.exit{cursor:default}.exit select{flex:1;min-width:0}.exit.danger{border-color:#b3261e}.exit.danger b{color:#b3261e}.exit.sure{background:#b3261e}.exit.sure b,.exit.sure span{color:#fff;opacity:1}.exit:disabled{opacity:.5}
 dialog#endDlg{border:2px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);padding:24px;width:min(92vw,440px);box-shadow:8px 8px 0 var(--line)}dialog#endDlg::backdrop{background:rgba(20,17,16,.6)}
 .alert.over{border-left-color:#ffd23f;background:#141110;color:#f6efe4}.alert.over button{background:#ffd23f;color:#141110;border-color:#ffd23f}.alert.over button.ghost{background:transparent;color:#f6efe4;border-color:#f6efe4}
 #overBanner,#offlineBanner,#awayGuest{margin-bottom:16px}.urlw{position:relative;flex:1;min-width:0;display:flex}.urlw input{flex:1;min-width:0;padding-right:44px}.urlx{position:absolute;right:4px;top:50%;transform:translateY(-50%);min-height:34px;min-width:34px;padding:0;border:0;background:transparent;color:var(--mute);font-size:18px;box-shadow:none}.overh{font-family:"Archivo Black",sans-serif;font-size:clamp(26px,6vw,40px);color:#ffd23f;line-height:1.1;margin-bottom:6px}#overBanner p{font-size:17px}
@@ -448,7 +449,7 @@ button.danger{background:#e23b3b;border-color:#a32020;color:#fff}
       <span class="cobadge hide" id="coBadge"></span>
       <button class="ghost" id="msgsBtn" aria-haspopup="dialog" aria-label="Messages" title="Messages">💬<span class="bl">Messages</span></button>
       <button class="ghost" id="helpBtn" aria-haspopup="dialog" aria-label="Help" title="Help">❓<span class="bl">Help</span></button>
-      <button class="ghost" id="leave" title="Leave the room"aria-label="Leave">🚪<span class="bl">Leave</span></button>
+      <button class="ghost" id="leave" title="Leave the party"aria-label="Leave">🚪<span class="bl" id="leaveTxt">Leave</span></button>
     </div>
   </div>
 
@@ -608,18 +609,23 @@ button.danger{background:#e23b3b;border-color:#a32020;color:#fff}
 </dialog>
 <dialog id="leaveDlg" aria-labelledby="lvTitle">
   <form method="dialog" class="invclose"><button class="icon" aria-label="Close">✕</button></form>
-  <h2 id="lvTitle">Leaving the room?</h2>
-  <p class="mute">Your screen is the player. Hand the room to someone so the party keeps going, with the same queue and votes.</p>
-  <label for="lvWho">Hand the room to</label>
-  <select id="lvWho"></select>
-  <div class="row" style="margin-top:14px;justify-content:center"><button type="button" id="lvHand">Hand off and leave</button></div>
-  <div class="row" style="margin-top:10px;justify-content:center"><button type="button" class="red" id="lvClose">Close the room for everyone</button></div>
-  <p class="mute" style="margin-top:12px">If your screen just dies, the first co-host (or the person who joined earliest) takes over automatically after about 30 seconds.</p>
+  <h2 id="lvTitle">🚪 Leave or end the party?</h2>
+  <p class="mute" id="lvIntro">Pick what you want to happen:</p>
+  <div class="exits">
+    <button type="button" class="exit" id="exEnd"><b>🏁 End the party for everyone</b><span>The music stops and the list freezes. Everyone can still see, rate and download the set list. You can reopen it later.</span></button>
+    <button type="button" class="exit" id="exReopen"><b>▶️ Reopen the party</b><span>Songs can be added and played again.</span></button>
+    <div class="exit" id="exHandBox"><b>👋 Leave, and let someone else run it</b><span>Their phone becomes the player and keeps the same list and votes. You can rejoin as a guest.</span>
+      <div class="row" style="margin-top:8px"><select id="lvWho" aria-label="Hand the room to"></select><button type="button" id="lvHand">Hand off &amp; leave</button></div></div>
+    <button type="button" class="exit" id="exLeave"><b>📱 Leave on this phone only</b><span>The party keeps playing on the Karaoke Screen/TV. Scan its host code again to get the controls back.</span></button>
+    <button type="button" class="exit danger" id="lvClose"><b>🚪 Close the room now</b><span id="lvCloseTxt">Everyone is disconnected right away. Each phone keeps its own copy of the set list.</span></button>
+  </div>
+  <div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="ghost" id="lvStay">Keep partying</button></div>
+  <p class="mute sm" id="lvNote" style="margin-top:10px">If this screen just dies, the first co-host (or the person who joined earliest) takes over automatically after about 30 seconds.</p>
 </dialog>
 <dialog id="remoteDlg" aria-labelledby="rmTitle">
   <form method="dialog" class="invclose"><button class="icon" aria-label="Close">✕</button></form>
   <h2 id="rmTitle">Control the Karaoke Screen/TV from your phone</h2>
-  <p>Scan this with <b>your own phone</b>. It gets every host control: rules, co-hosts, alerts, Karaoke Screen/TV layout, play and skip, End party. This screen keeps playing on the Karaoke Screen/TV.</p>
+  <p>Scan this with <b>your own phone</b>. It gets every host control: rules, co-hosts, alerts, Karaoke Screen/TV layout, play and skip, ending the party. This screen keeps playing on the Karaoke Screen/TV.</p>
   <div class="qr" id="qrRemote" style="width:min(64vw,240px);margin:12px auto 6px"></div><div class="mute" style="margin-bottom:12px">No camera? On your phone open the site, tap <b>⭐ Host</b> and type <b class="rc" style="font-size:20px;color:var(--ink)"></b> after Host-<br>(works while this box is open)</div>
   <p class="mute">Each scan works once. Don’t share it: it gives full control. Guests use 🔗 Invite.</p>
   <div class="row" style="justify-content:center"><button type="button" id="rmCopy">Copy remote link</button></div>
@@ -667,13 +673,13 @@ button.danger{background:#e23b3b;border-color:#a32020;color:#fff}
   </section>
   <section data-h="host">
     <h3>Start</h3>
-    <ul><li><b>Host with a Karaoke Screen/TV:</b> open the site on the TV and tap <b>📺 Karaoke Screen/TV</b>. On your phone, scan the yellow Host code, or open the site, tap <b>⭐ Host</b>, pick <b>📺 With a Karaoke Screen/TV</b> and type the room number after <b>Host-</b>. Then type your name and party name.</li><li><b>Host on one device:</b> tap <b>⭐ Host</b>, pick <b>📱 Just this device</b>, type your name (and party name), tap <b>⭐ Start my party</b>. That device plays the videos.</li><li>Tap <b>🔗 Invite</b> to share the room with guests.</li><li>The green <b>● Live</b> tag next to the room number means guests can reach you. If it turns red, keep this screen open and it reconnects by itself.</li><li>Top buttons: 📱 Remote · 🔗 Invite · 📺 TV mode · 🏁 End party · ❓ Help · 🚪 Leave.</li></ul>
+    <ul><li><b>Host with a Karaoke Screen/TV:</b> open the site on the TV and tap <b>📺 Karaoke Screen/TV</b>. On your phone, scan the yellow Host code, or open the site, tap <b>⭐ Host</b>, pick <b>📺 With a Karaoke Screen/TV</b> and type the room number after <b>Host-</b>. Then type your name and party name.</li><li><b>Host on one device:</b> tap <b>⭐ Host</b>, pick <b>📱 Just this device</b>, type your name (and party name), tap <b>⭐ Start my party</b>. That device plays the videos.</li><li>Tap <b>🔗 Invite</b> to share the room with guests.</li><li>The green <b>● Live</b> tag next to the room number means guests can reach you. If it turns red, keep this screen open and it reconnects by itself.</li><li>Top buttons: 📱 Remote · 🔗 Invite · 📺 TV mode · ❓ Help · 🚪 Leave / End.</li></ul>
     <h3>Karaoke Screen/TV keys (laptop keyboard)</h3>
     <ul><li><b>Space</b> pause or play · <b>N</b> next singer · <b>Q</b> QR size · <b>Esc</b> leave Karaoke Screen/TV mode.</li><li>Choose the QR corner, size and fade, the song bar position and the singer card (Off, 3, 5 or 10 seconds) under <b>Karaoke Screen/TV layout</b> (tap to open it, below Room rules).</li></ul>
     <h3>Rules and co-hosts</h3>
     <ul><li><b>Room rules</b> set who can add, delete and reorder, and play and skip: everyone, people you pick, or only you.</li><li>Guests can <b>ask for controls</b>. Approve them for 15 min, 30 min, 1 hour or until you stop it. Co-hosts can do everything except change the rules.</li><li>If someone deletes or reorders a lot, a red card lets you remove their controls in one tap.</li></ul>
     <h3>Keeping it tidy</h3>
-    <ul><li><b>Skip the start of every song</b> cuts long intros room-wide.</li><li>If nobody touches KJ Party for an hour (you can change this), it pauses between songs and asks "Still singing?"</li><li><b>End party</b> stops playback but keeps rating and export open. <b>Leave</b> lets you hand the room to someone else or close it. If your screen dies, a co-host takes over after about 30 seconds.</li><li>Rooms close 48 hours after they start.</li></ul>
+    <ul><li><b>Skip the start of every song</b> cuts long intros room-wide.</li><li>If nobody touches KJ Party for an hour (you can change this), it pauses between songs and asks "Still singing?"</li><li><b>🚪 Leave / End</b> asks what you want: end the party for everyone (playback stops, rating and the set list download stay open, you can reopen), hand the room to someone else, or close it now. If your screen dies, a co-host takes over after about 30 seconds.</li><li>Rooms close 48 hours after they start.</li></ul>
   </section>
   <section data-h="fix">
     <ul>
@@ -919,7 +925,7 @@ let retryT=null,findTries=0,findT=null,findSeen=false;
 const diag={err:'',ice:[],cand:{},turnErr:[],tries:0};const hostDiag=[];
 function hostWatch(c){c._ice=[];let n=0;const t=setInterval(()=>{const pc=c.peerConnection;if(pc||++n>40)clearInterval(t);if(pc)pc.addEventListener('iceconnectionstatechange',()=>c._ice.push(pc.iceConnectionState))},50)}
 function hostDiagText(){const ok=hostDiag.filter(c=>c.open).length;return `Room ${code} · server link: ${peer&&peer.open?'ok':'no'} · phones that reached this screen: ${hostDiag.length} · connected now: ${ok}${hostDiag.length?' · last: '+(hostDiag[hostDiag.length-1]._ice.join('→')||'waiting'):''}${diag.err?' · error: '+diag.err:''} · relay helper: ${diag.relay||'n/a'} · build ${BUILD}`}
-const BUILD='b14';
+const BUILD='b15';
 /* if a newer version is published, the start page reloads itself (never during a party) */
 function checkUpdate(){if(!/amyhackmannconsulting\.com$|github\.io$/.test(location.hostname))return;fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(b\d+)'/);if(m&&m[1]!==BUILD&&!$('#home').classList.contains('hide')&&!document.querySelector('dialog[open]')&&sessionStorage.getItem('kj.upd')!==m[1]){sessionStorage.setItem('kj.upd',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
 setTimeout(checkUpdate,1500);setInterval(checkUpdate,10*60e3);
@@ -944,11 +950,17 @@ function connectHost(name){
   diag.tries++;diag.ice=[];diag.cand={};hostConn=peer.connect(PREFIX+code,{reliable:true});watchPc(hostConn);
   clearTimeout(findT);const fail=findT=setTimeout(()=>{if(!state){findSeen=true;findAgain(name)}},9000);
   hostConn.on('open',()=>{clearTimeout(fail);retry=0;hostConn.send({t:'hello',id:myId,name,key:adminKey||undefined,host:wantHost||undefined});setStatus('Connected','on')});
-  hostConn.on('data',msg=>{if(msg.t==='state'){state=msg.s;offline=false;cacheRoom();if(state.ended&&!seenEnd){seenEnd=true;view.tab='all'}render()}else if(msg.t==='rx')floatRx(msg.e,msg.n);else if(msg.t==='denied')toast("You don't have permission for that");else if(msg.t==='declined')toast('The host said not right now');else if(msg.t==='note'){toast(msg.text);setTimeout(()=>toast(msg.text),2700)}else if(msg.t==='closed'){markClosed(msg.why||'This room has closed.');closed=true;showEnded(msg.why||'The host’s room reached its 48-hour limit and closed.')}else if(msg.t==='takeover'&&msg.s){becomeHost(msg.s,msg.from,true)}});
+  hostConn.on('data',msg=>{if(msg.t==='state'){state=msg.s;offline=false;cacheRoom();if(state.ended&&!seenEnd){seenEnd=true;view.tab='all'}render();addCheck()}else if(msg.t==='rx')floatRx(msg.e,msg.n);else if(msg.t==='denied'){if(addWait)addDone(false,state&&state.ended?'The party has ended, so no more songs can be added.':'The host didn’t accept that song. You may not have permission to add songs.');else toast("You don't have permission for that")}else if(msg.t==='declined')toast('The host said not right now');else if(msg.t==='note'){toast(msg.text);setTimeout(()=>toast(msg.text),2700)}else if(msg.t==='closed'){markClosed(msg.why||'This room has closed.');closed=true;showEnded(msg.why||'The host’s room reached its 48-hour limit and closed.')}else if(msg.t==='takeover'&&msg.s){becomeHost(msg.s,msg.from,true)}});
   hostConn.on('close',()=>guestRetry(name));
   hostConn.on('open',()=>{lostAt=0;offline=false;wasLive=true});
 }
-function send(msg){if(role==='host'){if(!apply(myId,msg))toast("Couldn't do that")}else if(hostConn&&hostConn.open)hostConn.send(msg);else toast('Not connected to the host yet')}
+function send(msg){if(role==='host'){if(!apply(myId,msg)){toast("Couldn't do that");return false}return true}else if(hostConn&&hostConn.open){hostConn.send(msg);return true}toast('Not connected to the host yet');return false}
+// A song only counts as added once it shows up in the room's list, so the message never says "added" when it wasn't
+let addWait=null;const vidCount=v=>state?state.queue.filter(q=>q.vid===v).length+(state.now&&state.now.vid===v?1:0):0;
+function addDone(okd,why){if(!addWait)return;const w=addWait;addWait=null;clearTimeout(w.tm);
+  if(okd){const m=w.yto?'Added to Up next as ▶ YouTube only: its owner blocks playing it here, so it will open on YouTube when its turn comes.':'Added to Up next';toast(m);if(w.yto)setTimeout(()=>toast(m),2700)}
+  else{if(!$('#url').value)$('#url').value=link(w.vid);const m=why||'That song didn’t reach the host, so it wasn’t added. Check the connection and tap Add again.';toast(m);setTimeout(()=>toast(m),2700)}}
+function addCheck(){if(addWait&&vidCount(addWait.vid)>addWait.n)addDone(true)}
 
 /* ---------- host handoff ---------- */
 function becomeHost(s,oldId,handed){
@@ -1186,7 +1198,7 @@ function render(){
     const fav=(state.played||[]).slice().sort((a,b)=>stats(b).combo-stats(a).combo)[0];$('#otStats').textContent=(sungN?sungN+(sungN===1?' song':' songs')+' sung tonight':'Thanks for coming!')+(fav&&stats(fav).combo>0?' · Crowd favorite: '+nameOf(fav.by)+' – '+clean(fav.title):'');
     $('#otHow').innerHTML='📱 Guests: scan to grab the set list. Open until <b>'+esc(until)+'</b>.';if(!$('#otQr').innerHTML)makeQR($('#otQr'))}}
   $('#offlineBanner').classList.toggle('hide',isHost||!offline);
-  $('#endBtn').classList.toggle('hide',!adm||over);$('#remoteBtn').classList.toggle('hide',!isHost);$('#tvRemoteRow').classList.toggle('hide',isHost||!adm);$('#tvTog').setAttribute('aria-pressed',!!state.tvOn);$('#tvTogTxt').textContent=state.tvOn?'On':'Off';$('#remoteBadge').classList.toggle('hide',isHost||!adm);
+  $('#endBtn').classList.add('hide');$('#leaveTxt').textContent=adm?'Leave / End':'Leave';$('#leave').setAttribute('aria-label',adm?'Leave or end the party':'Leave');$('#remoteBtn').classList.toggle('hide',!isHost);$('#tvRemoteRow').classList.toggle('hide',isHost||!adm);$('#tvTog').setAttribute('aria-pressed',!!state.tvOn);$('#tvTogTxt').textContent=state.tvOn?'On':'Off';$('#remoteBadge').classList.toggle('hide',isHost||!adm);
   $('#addForm').classList.toggle('hide',over);$('#playerPanel').classList.toggle('hide',over);
   if(adm){const idle=+state.rules.idle||0;$('#idleTxt').textContent=idle?'':''}
   const mayCtl=can(state,myId,'ctl')&&!over;
@@ -1402,19 +1414,28 @@ $('#tvTog').onclick=()=>hostAct({t:'tvmode',on:!(state&&state.tvOn)});
 $('#endedList').onclick=()=>openSaved(code);
 $('#endedHome').onclick=()=>{location.hash='';location.reload()};
 $('#leave').onclick=()=>{
-  if(role!=='host'||!state){if(state&&!closed&&!$('#gLeaveDlg').open){try{$('#gLeaveDlg').showModal()}catch{$('#gLeaveDlg').setAttribute('open','')}return}return guestLeave()}
-  if(false){closed=true;try{hostConn&&hostConn.open&&hostConn.send({t:'bye'})}catch{};try{hostConn&&setTimeout(()=>hostConn.close(),100)}catch{};try{peer&&peer.destroy()}catch{};location.hash='';return setTimeout(()=>location.reload(),300)}
-  const on=(state.succ||[]).filter(id=>conns.get(id)&&conns.get(id).open);
-  $('#lvWho').innerHTML=on.length?on.map(id=>`<option value="${esc(id)}">${esc(state.members[id].name)}${isCo(state.members[id])?' (co-host)':''}</option>`).join(''):'<option value="">Nobody else is connected</option>';
-  $('#lvHand').disabled=!on.length;
-  try{$('#leaveDlg').showModal()}catch{$('#leaveDlg').setAttribute('open','')}
+  const isHost=role==='host'&&state,adm=isHost||(state&&isAdm(state.members[myId]));
+  if(!adm){if(state&&!closed&&!$('#gLeaveDlg').open){try{$('#gLeaveDlg').showModal()}catch{$('#gLeaveDlg').setAttribute('open','')}return}return guestLeave()}
+  const over=!!state.ended,show=(id,on)=>$(id).classList.toggle('hide',!on);
+  show('#exEnd',!over);show('#exReopen',over);show('#exHandBox',isHost);show('#exLeave',!isHost);show('#lvClose',isHost);show('#lvNote',isHost);
+  $('#lvIntro').textContent=isHost?'This screen is the player. Pick what should happen:':'You have the host controls on this phone. Pick what should happen:';
+  if(isHost){const on=(state.succ||[]).filter(id=>conns.get(id)&&conns.get(id).open);
+    $('#lvWho').innerHTML=on.length?on.map(id=>`<option value="${esc(id)}">${esc(state.members[id].name)}${isCo(state.members[id])?' (co-host)':''}</option>`).join(''):'<option value="">Nobody else is connected yet</option>';
+    $('#lvHand').disabled=$('#lvWho').disabled=!on.length}
+  closeSure(false);try{$('#leaveDlg').showModal()}catch{$('#leaveDlg').setAttribute('open','')}
 };
+function closeSure(on){$('#lvClose').classList.toggle('sure',on);$('#lvClose').dataset.sure=on?'1':'';$('#lvClose b').textContent=on?'Tap again to close the room':'🚪 Close the room now';$('#lvCloseTxt').textContent=on?'This can’t be undone. Everyone is disconnected.':'Everyone is disconnected right away. Each phone keeps its own copy of the set list.'}
+const lvShut=()=>{try{$('#leaveDlg').close()}catch{}};
+$('#exEnd').onclick=()=>{lvShut();hostAct({t:'end'});toast('The party has ended. Everyone can still download the set list.')};
+$('#exReopen').onclick=()=>{lvShut();hostAct({t:'reopen'})};
+$('#exLeave').onclick=()=>{lvShut();guestLeave()};
+$('#lvStay').onclick=lvShut;
 function guestLeave(){try{$('#gLeaveDlg').close()}catch{};closed=true;try{hostConn&&hostConn.open&&hostConn.send({t:'bye'})}catch{};try{hostConn&&setTimeout(()=>hostConn.close(),100)}catch{};try{peer&&peer.destroy()}catch{};location.hash='';setTimeout(()=>location.reload(),300)}
 $('#statusBox').addEventListener('click',()=>{if(role==='host')toast(hostDiagText())});
 $('#diagBtn').onclick=()=>{const t=diagText();toast(t);try{navigator.clipboard&&navigator.clipboard.writeText(t)}catch{};let d=document.querySelector('#diagOut');if(!d){d=document.createElement('p');d.id='diagOut';d.className='mute sm';d.style.cssText='width:100%;user-select:all;font-size:12px';$('#statusBox').after(d)}d.textContent=t};
 $('#retryJoin').onclick=()=>{findTries=0;findSeen=false;$('#retryJoin').classList.add('hide');if(peer&&!peer.destroyed&&peer.open)connectHost(store.get('encore.name','Guest'));else location.reload()};$('#glvGo').onclick=guestLeave;$('#glvStay').onclick=()=>$('#gLeaveDlg').close();
 $('#lvHand').onclick=()=>{const g=$('#lvWho').value;$('#leaveDlg').close();if(g)handOff(g)};
-$('#lvClose').onclick=()=>{$('#leaveDlg').close();closeForAll()};
+$('#lvClose').onclick=()=>{if(!$('#lvClose').dataset.sure)return closeSure(true);lvShut();closeForAll()};
 $('#rejoin').onclick=()=>{const n=store.get('encore.name','Guest');location.hash='room-'+code;closed=false;$('#ended').classList.add('hide');$('#rejoin').classList.add('hide');state=null;guestStart(n,code)};
 $('#copyLink').onclick=()=>{const u=joinUrl();$('#invCode').textContent=code;$('#invLink').value=u;makeQR($('#qrInvite'));
   $('#invShare').classList.toggle('hide',!navigator.share);
@@ -1440,8 +1461,9 @@ async function doAdd(p){
   let title='',blocked=0;try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),3000);const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent(link(p.vid)),{signal:ac.signal});clearTimeout(tm);if(r.ok)title=(await r.json()).title;else if(r.status===401||r.status===403)blocked=1;else if(r.status===404||r.status===400)blocked=2}catch{}
   // YouTube answers 401 when the owner turned off playing on other sites, 404 when the video is private or gone
   if(blocked===2){$('#url').value=link(p.vid);const m='Not added: that video is private or was removed. Try another version.';toast(m);setTimeout(()=>toast(m),2700);return}
-  send({t:'add',vid:p.vid,title,start:p.start,end:p.end,yto:blocked===1||undefined});
-  if(blocked===1){const m='Added as ▶ YouTube only: its owner blocks playing it here, so the screen will offer to open it on YouTube.';toast(m);setTimeout(()=>toast(m),2700)}else toast('Added to the queue');
+  if(addWait)addDone(false);
+  const n=vidCount(p.vid);if(!send({t:'add',vid:p.vid,title,start:p.start,end:p.end,yto:blocked===1||undefined})){$('#url').value=link(p.vid);return}
+  addWait={vid:p.vid,n,yto:blocked===1,tm:setTimeout(()=>addDone(false),6000)};addCheck();
 }
 $('#addForm').onsubmit=e=>{
   e.preventDefault();const raw=$('#url').value,id=ytId(raw);
