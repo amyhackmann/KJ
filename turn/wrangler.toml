@@ -1,6 +1,8 @@
 name = "kj-relay"
 main = "worker.js"
 compatibility_date = "2026-11-16"
+# also serve on the free workers.dev address, which is outside the domain's Bot Fight Mode
+workers_dev = true
 
 [[routes]]
 pattern = "kjrelay.amyhackmannconsulting.com"
