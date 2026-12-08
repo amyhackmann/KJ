@@ -433,7 +433,7 @@ button.danger{background:#e23b3b;border-color:#a32020;color:#fff}
   <div class="top">
     <div class="codebox">
       <div class="qr hide" id="qrSmall" title="Scan to join"></div>
-      <div><div class="pname hide" id="pName"></div><div class="mute rclab">Room</div><div class="code" id="codeOut"></div><span class="status" id="statusBox"><span class="dot" id="dot"></span><span id="statusShort"></span><span id="statusTxt">Connecting…</span></span></div>
+      <div><div class="pname hide" id="pName"></div><div class="mute rclab">Room</div><div class="code" id="codeOut"></div><span class="status" id="statusBox"><span class="dot" id="dot"></span><span id="statusShort"></span><span id="statusTxt">Connecting…</span></span><button type="button" class="hide" id="retryJoin" style="min-height:32px;padding:3px 12px;font-size:13px">↻ Retry</button></div>
     </div>
     <div class="row">
       <button class="ghost hide" id="remoteBtn" title="Host remote: control the party from your phone"aria-label="Remote">📱<span class="bl">Remote</span></button>
@@ -908,10 +908,10 @@ function onGuest(conn){
 
 /* ---------- guest ---------- */
 function guestStart(name,c){role='guest';code=c;store.set('encore.name',name);enterRoom();openPeer(undefined,name)}
-let retryT=null,findTries=0,findT=null;
+let retryT=null,findTries=0,findT=null,findSeen=false;
 function findAgain(name){if(closed||state)return;clearTimeout(findT);try{hostConn&&hostConn.close()}catch{}
   if(++findTries<=5){setStatus('Still looking for room '+code+'…');return setTimeout(()=>{if(!state&&!closed)connectHost(name)},2500)}
-  setStatus('Room not found. Check the number matches the Karaoke Screen/TV, and that its screen is still on.','bad')}
+  setStatus(findSeen?'Found room '+code+' but this network blocks the connection. Join the same Wi-Fi as the Karaoke Screen/TV and tap Retry.':'Room not found. Check the number matches the Karaoke Screen/TV, and that its screen is still on.','bad');$('#retryJoin').classList.remove('hide')}
 function guestRetry(name){
   if(closed||role!=='guest'||retryT)return;lostAt=lostAt||Date.now();setStatus('Lost the host. Reconnecting…','bad');
   if(state){offline=true;render()}
@@ -923,7 +923,7 @@ function connectHost(name){
   if(closed)return;
   setStatus(findTries?'Still looking for room '+code+'…':'Finding room…');
   hostConn=peer.connect(PREFIX+code,{reliable:true});
-  clearTimeout(findT);const fail=findT=setTimeout(()=>{if(!state)findAgain(name)},9000);
+  clearTimeout(findT);const fail=findT=setTimeout(()=>{if(!state){findSeen=true;findAgain(name)}},9000);
   hostConn.on('open',()=>{clearTimeout(fail);retry=0;hostConn.send({t:'hello',id:myId,name,key:adminKey||undefined,host:wantHost||undefined});setStatus('Connected','on')});
   hostConn.on('data',msg=>{if(msg.t==='state'){state=msg.s;offline=false;cacheRoom();if(state.ended&&!seenEnd){seenEnd=true;view.tab='all'}render()}else if(msg.t==='rx')floatRx(msg.e,msg.n);else if(msg.t==='denied')toast("You don't have permission for that");else if(msg.t==='declined')toast('The host said not right now');else if(msg.t==='note'){toast(msg.text);setTimeout(()=>toast(msg.text),2700)}else if(msg.t==='closed'){closed=true;showEnded(msg.why||'The host’s room reached its 48-hour limit and closed.')}else if(msg.t==='takeover'&&msg.s){becomeHost(msg.s,msg.from,true)}});
   hostConn.on('close',()=>guestRetry(name));
@@ -1336,7 +1336,7 @@ $('#leave').onclick=()=>{
   try{$('#leaveDlg').showModal()}catch{$('#leaveDlg').setAttribute('open','')}
 };
 function guestLeave(){try{$('#gLeaveDlg').close()}catch{};closed=true;try{hostConn&&hostConn.open&&hostConn.send({t:'bye'})}catch{};try{hostConn&&setTimeout(()=>hostConn.close(),100)}catch{};try{peer&&peer.destroy()}catch{};location.hash='';setTimeout(()=>location.reload(),300)}
-$('#glvGo').onclick=guestLeave;$('#glvStay').onclick=()=>$('#gLeaveDlg').close();
+$('#retryJoin').onclick=()=>{findTries=0;findSeen=false;$('#retryJoin').classList.add('hide');if(peer&&!peer.destroyed&&peer.open)connectHost(store.get('encore.name','Guest'));else location.reload()};$('#glvGo').onclick=guestLeave;$('#glvStay').onclick=()=>$('#gLeaveDlg').close();
 $('#lvHand').onclick=()=>{const g=$('#lvWho').value;$('#leaveDlg').close();if(g)handOff(g)};
 $('#lvClose').onclick=()=>{$('#leaveDlg').close();closeForAll()};
 $('#rejoin').onclick=()=>{const n=store.get('encore.name','Guest');location.hash='room-'+code;closed=false;$('#ended').classList.add('hide');$('#rejoin').classList.add('hide');state=null;guestStart(n,code)};
