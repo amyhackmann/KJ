@@ -911,8 +911,8 @@ function guestStart(name,c){role='guest';code=c;store.set('encore.name',name);en
 let retryT=null,findTries=0,findT=null,findSeen=false;
 const diag={err:'',ice:[],cand:{},turnErr:[],tries:0};const hostDiag=[];
 function hostWatch(c){c._ice=[];let n=0;const t=setInterval(()=>{const pc=c.peerConnection;if(pc||++n>40)clearInterval(t);if(pc)pc.addEventListener('iceconnectionstatechange',()=>c._ice.push(pc.iceConnectionState))},50)}
-function hostDiagText(){const ok=hostDiag.filter(c=>c.open).length;return `Room ${code} · server link: ${peer&&peer.open?'ok':'no'} · phones that reached this screen: ${hostDiag.length} · connected now: ${ok}${hostDiag.length?' · last: '+(hostDiag[hostDiag.length-1]._ice.join('→')||'waiting'):''}${diag.err?' · error: '+diag.err:''}`}
-const BUILD='b3';
+function hostDiagText(){const ok=hostDiag.filter(c=>c.open).length;return `Room ${code} · server link: ${peer&&peer.open?'ok':'no'} · phones that reached this screen: ${hostDiag.length} · connected now: ${ok}${hostDiag.length?' · last: '+(hostDiag[hostDiag.length-1]._ice.join('→')||'waiting'):''}${diag.err?' · error: '+diag.err:''} · relay helper: ${diag.relay||'n/a'} · build ${BUILD}`}
+const BUILD='b4';
 function diagText(){const c=diag.cand;return `Build ${BUILD} · Room ${code} · try ${diag.tries} · my link to server: ${peer&&peer.open?'ok':'no'}${diag.err?' · error: '+diag.err:''} · connection: ${diag.ice.join('→')||'none'} · paths found: home ${c.host||0}, internet ${c.srflx||0}, relay ${c.relay||0} · relay helper: ${diag.relay||'n/a'}${diag.turnErr.length?' · relay errors: '+diag.turnErr.slice(-3).join(', '):''} · ${navigator.userAgent.match(/(Chrome|Safari|Firefox|Edg|SamsungBrowser)\/[\d.]+/g)?.slice(-1)[0]||''}`}
 function watchPc(conn){let tries=0;const hook=()=>{const pc=conn.peerConnection;if(!pc)return false;
   pc.addEventListener('iceconnectionstatechange',()=>diag.ice.push(pc.iceConnectionState));
@@ -968,12 +968,24 @@ function closeForAll(){for(const c of conns.values())try{c.send({t:'closed',why:
 /* ---------- networking ---------- */
 const BASE_ICE=[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}];
 let icePromise=null;
+const RELAY='https://kjrelay.amyhackmannconsulting.com/';
+function iceOk(s,how){store.set('encore.ice',{s,exp:Date.now()+4*3600e3});diag.relay='ready via '+how+' ('+s.reduce((n,v)=>n+[].concat(v.urls).length,0)+' servers)';return s}
+function iceScript(){return new Promise(res=>{const el=document.createElement('script');const t=setTimeout(()=>{cleanup();res({err:'script timeout'})},4000);
+  function cleanup(){clearTimeout(t);delete window.__kjIce;el.remove()}
+  window.__kjIce=j=>{cleanup();res(j&&Array.isArray(j.iceServers)?{s:j.iceServers}:{err:'script '+(j&&j.error||'bad answer')+(j&&j.status?' '+j.status:'')})};
+  el.onerror=()=>{cleanup();res({err:'script blocked'})};el.src=RELAY+'?cb=__kjIce&t='+Date.now();document.head.appendChild(el)})}
 function getIce(){if(icePromise)return icePromise;
   // relay credentials from our Cloudflare helper (only on the real site); falls back to free servers
   if(!/amyhackmannconsulting\.com$|github\.io$/.test(location.hostname))return icePromise=Promise.resolve(null);
-  const c=store.get('encore.ice',null);if(c&&c.exp>Date.now())return icePromise=Promise.resolve(c.s);
-  icePromise=new Promise(res=>{const t=setTimeout(()=>{diag.relay='failed: no answer in 5s';res(null)},5000);
-    const t0=Date.now();fetch('https://kjrelay.amyhackmannconsulting.com/',{cache:'no-store'}).then(r=>r.text().then(x=>{let j=null;try{j=JSON.parse(x)}catch{}clearTimeout(t);const s=r.ok&&j&&Array.isArray(j.iceServers)?j.iceServers:null;if(s)store.set('encore.ice',{s,exp:Date.now()+4*3600e3});diag.relay=s?'ready ('+s.reduce((n,v)=>n+[].concat(v.urls).length,0)+' servers)':'failed: http '+r.status+(j&&j.error?' '+j.error+(j.status?' '+j.status:''):'');res(s)})).catch(e=>{clearTimeout(t);diag.relay='failed: '+(e&&e.message||'blocked')+' after '+(Date.now()-t0)+'ms';res(null)})});
+  const c=store.get('encore.ice',null);if(c&&c.exp>Date.now()){diag.relay='ready (saved)';return icePromise=Promise.resolve(c.s)}
+  icePromise=new Promise(res=>{let done=false;const fin=s=>{if(!done){done=true;clearTimeout(t);res(s)}};
+    const t=setTimeout(()=>{diag.relay=(diag.relay||'')+' failed: no answer in 8s';fin(null)},8000);
+    const t0=Date.now();
+    fetch(RELAY,{cache:'no-store'}).then(r=>r.text().then(x=>{let j=null;try{j=JSON.parse(x)}catch{}
+      if(r.ok&&j&&Array.isArray(j.iceServers))return fin(iceOk(j.iceServers,'fetch'));
+      diag.relay='fetch http '+r.status+(j&&j.error?' '+j.error+(j.status?' '+j.status:''):'')+';';throw 0}))
+    .catch(e=>{if(e!==0)diag.relay='fetch '+(e&&e.message||'blocked')+' '+(Date.now()-t0)+'ms;';
+      iceScript().then(o=>{if(o.s)fin(iceOk(o.s,'script'));else{diag.relay+=' '+o.err;fin(null)}})})});
   return icePromise}
 function openPeer(id,name){
   if(typeof Peer==='undefined'){setStatus(role==='host'?'Offline: this screen works, guests can’t join':'Can’t reach the internet','bad');return}

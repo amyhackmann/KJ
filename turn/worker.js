@@ -11,10 +11,17 @@ export default {
       'Cache-Control': 'no-store',
       'Content-Type': 'application/json',
     };
-    const reply = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: cors });
+    const url = new URL(req.url);
+    // ?cb=name answers as a script (works even where the browser blocks a cross-site fetch)
+    const cb = /^[A-Za-z_$][\w$.]{0,40}$/.test(url.searchParams.get('cb') || '') ? url.searchParams.get('cb') : '';
+    const referer = req.headers.get('Referer') || '';
+    const site = origin || (ALLOWED.find(a => referer === a || referer.startsWith(a + '/')) || '');
+    const reply = (obj, status = 200) => cb
+      ? new Response(`${cb}(${JSON.stringify(obj)});`, { headers: { ...cors, 'Content-Type': 'application/javascript' } })
+      : new Response(JSON.stringify(obj), { status, headers: cors });
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
-    const check = new URL(req.url).pathname === '/check';
-    if (!check && !ALLOWED.includes(origin)) return reply({ error: 'origin' }, 403);
+    const check = url.pathname === '/check';
+    if (!check && !ALLOWED.includes(site)) return reply({ error: 'origin' }, 403);
     try {
       // trim: a value pasted on Windows can carry a hidden line break
       const id = String(env.TURN_KEY_ID || '').trim();
