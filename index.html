@@ -89,7 +89,8 @@ summary::after{content:"+";font-size:26px}details[open] summary::after{content:"
 dialog#leaveDlg{border:2px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);padding:24px;width:min(92vw,420px);box-shadow:8px 8px 0 var(--line)}dialog#leaveDlg::backdrop{background:rgba(20,17,16,.6)}
 dialog#endDlg{border:2px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);padding:24px;width:min(92vw,440px);box-shadow:8px 8px 0 var(--line)}dialog#endDlg::backdrop{background:rgba(20,17,16,.6)}
 .alert.over{border-left-color:#ffd23f;background:#141110;color:#f6efe4}.alert.over button{background:#ffd23f;color:#141110;border-color:#ffd23f}.alert.over button.ghost{background:transparent;color:#f6efe4;border-color:#f6efe4}
-#overBanner,#offlineBanner,#awayGuest{margin-bottom:16px}
+#overBanner,#offlineBanner,#awayGuest{margin-bottom:16px}.overh{font-family:"Archivo Black",sans-serif;font-size:clamp(26px,6vw,40px);color:#ffd23f;line-height:1.1;margin-bottom:6px}#overBanner p{font-size:17px}
+#overTv{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 30%,#2a2216,#141110 70%);color:#f6efe4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}#overTv .ot1{font-family:"Archivo Black",sans-serif;color:#ffd23f;font-size:clamp(44px,8vw,120px);line-height:1}#overTv .ot2{font-size:clamp(20px,2.6vw,36px);font-weight:700}#overTv .ot3{font-size:clamp(16px,1.8vw,26px);color:#d9cfc2;max-width:900px}#overTv .otq{background:#fff;padding:10px;border-radius:12px;width:clamp(140px,16vw,240px)}#overTv .otq svg{display:block;width:100%;height:auto}#overTv button{background:#ffd23f;color:#141110;border-color:#ffd23f}#overTv button.ghost{background:transparent;color:#f6efe4;border-color:#f6efe4}
 dialog#helpDlg{border:2px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);padding:22px;width:min(94vw,640px);max-height:88vh;box-shadow:8px 8px 0 var(--line)}dialog#helpDlg::backdrop{background:rgba(20,17,16,.6)}
 #helpDlg h2{padding-right:44px}#helpDlg h3{margin:18px 0 6px}#helpTabs{margin:14px 0 4px}
 .helpbody{overflow:auto}.helpbody ul{padding-left:20px;margin:6px 0}.helpbody li{margin:6px 0}.helpbody p{margin:8px 0}
@@ -427,7 +428,7 @@ button.danger{background:#e23b3b;border-color:#a32020;color:#fff}
   <div class="alert alivec hide" id="aliveCard"><p id="aliveTxt"></p><p class="mute" id="aliveCount"></p><div class="row"><button type="button" id="aliveYes"></button></div></div>
   <div class="annb hide" id="annBanner" role="status"><div><div class="annw" id="annWho"></div><div id="annTxt"></div></div><button class="icon" id="annX" aria-label="Dismiss message">✕</button></div>
   <div class="alert hide" id="awayGuest"><p>The playlist paused because nobody has used KJ Party for a while. Still here?</p><button id="hereBtn">We’re still here, keep playing</button></div>
-  <div class="alert over hide" id="overBanner"><p id="overTxt"></p><div class="row"><button type="button" id="overExport">Export the list</button><button type="button" class="ghost hide" id="reopenBtn">Reopen the party</button></div></div>
+  <div class="alert over hide" id="overBanner"><div class="overh">🎉 The party’s over!</div><p id="overTxt"></p><div class="row"><button type="button" id="overExport">⬇️ Get the set list</button><button type="button" class="ghost" id="overHome">🏠 KJ Party home</button><button type="button" class="ghost hide" id="reopenBtn">↺ Reopen the party</button></div></div>
   <div class="alert hide" id="offlineBanner"><p>The host is offline, so you’re looking at the copy saved on this phone. You can still view, sort and export the list.</p></div>
   <div class="tvbar" id="tvBar"><span class="pname tvp hide" id="tvPName"></span><span class="code" id="tvCode"></span><span class="lbl">Now</span><span class="tvnow" id="tvNow">Nothing yet</span><span class="lbl">Up next</span><ol id="tvNext"></ol><span class="tvalert hide" id="tvAlert"></span><span class="tvneed hide" id="tvNeed">Host action needed</span></div>
   <div class="top">
@@ -469,7 +470,8 @@ button.danger{background:#e23b3b;border-color:#a32020;color:#fff}
         <div class="tochips" id="toPeople" role="group" aria-label="Or pick people"></div>
         <div class="mwrap"><textarea id="annIn" maxlength="140" rows="2" placeholder="Type a message. Use @ to mention someone." style="min-height:56px" autocomplete="off"></textarea><ul class="msug hide" id="mSug" role="listbox"></ul></div>
         <div class="qmsg" id="qMsg" aria-label="Quick messages"><button type="button">🎤 Next singer, get ready!</button><button type="button">⏸️ 5-minute break</button><button type="button">🍕 Food’s here!</button><button type="button">🔊 Last few songs!</button><button type="button">👏 Thanks for coming!</button></div>
-        <div class="row msend"><label class="chk tvchip" id="annTvLab" title="Also show on the Karaoke Screen/TV"><input type="checkbox" id="annTv" checked>📺 Show on TV</label><span class="mute" id="toSum"></span><button type="submit">Send</button></div>
+        <div class="row msend"><label class="chk tvchip" id="annTvLab" title="Also show on the Karaoke Screen/TV"><input type="checkbox" id="annTv" checked>📺 Show on TV</label><select id="annSecs" style="flex:none;width:auto;min-width:0;padding:4px 8px;min-height:36px" aria-label="Seconds on the TV" title="How long it shows on the TV"><option value="5">5 sec</option><option value="10">10 sec</option><option value="15" selected>15 sec</option><option value="30">30 sec</option><option value="60">1 min</option></select><span class="mute" id="toSum"></span><button type="submit">Send</button></div>
+        <div id="annHistWrap" class="hide"><div class="tolab" style="margin-top:12px">🕘 Sent messages <span class="mute">(newest first · 🗑 takes one down everywhere)</span></div><ol class="list msgs" id="annHist"></ol></div>
       </form>
       <div class="panel hide" id="coPanel" data-fold="1"><h2>You’re a co-host</h2><p id="coTxt">You can add, delete, reorder, play and skip songs for everyone. Room rules and who gets controls stay with the host.</p></div>
       <div class="panel" id="playerPanel">
@@ -699,6 +701,7 @@ button.danger{background:#e23b3b;border-color:#a32020;color:#fff}
   <form class="hide" id="replyForm" style="margin-top:10px"><div class="mute" id="replyTo"></div><div class="row"><input id="replyIn" maxlength="140" placeholder="Write a reply" autocomplete="off"><button type="submit">Send</button></div></form>
 </dialog>
 <div class="tvann hide" id="tvAnn"></div>
+<div class="hide" id="overTv" role="dialog" aria-label="Party over"><div class="ot1">🎉 That’s a wrap!</div><div class="ot2" id="otName"></div><div class="ot3" id="otStats"></div><div class="otq" id="otQr"></div><div class="ot3" id="otHow"></div><div class="row" style="justify-content:center;gap:12px;flex-wrap:wrap"><button type="button" id="otExport">⬇️ Export the list</button><button type="button" class="ghost" id="otHome">🏠 KJ Party home</button><button type="button" class="ghost" id="otReopen">↺ Reopen the party</button></div></div>
 <div class="tvann alivetv hide" id="aliveTv"><small>No activity for 3 hours</small>Still having a party?<div class="mute" id="aliveTvCount" style="font:600 clamp(14px,1.8vw,26px) Inter,sans-serif;color:#f6efe4;margin:10px 0 14px"></div><button type="button" id="aliveTvYes" style="font-size:clamp(16px,2vw,28px);padding:12px 26px;background:#ffd23f;color:#141110;border-color:#ffd23f">Yes, keep going</button></div>
 <div class="toast hide" id="toast"></div>
 
@@ -854,7 +857,8 @@ function apply(who,msg){
     let to=Array.isArray(msg.to)?[...new Set(msg.to.map(String).filter(known))].slice(0,50):null;const men=mentionIds(text).filter(id=>id!==who);
     if(!staffW){/* guests may only message the host team, e.g. a reply */const team=staffIds();to=(to||[]).filter(id=>team.includes(id));const now=Date.now();if(!to.length||now-(rxLast['m'+who]||0)<3000)return false;rxLast['m'+who]=now}
     if(to){to=[...new Set(to.concat(men))].filter(id=>id!==who);if(!to.length)to=null}
-    if(text&&(to||staffW)){s.msgs=(s.msgs||[]).concat({id:uid(),from:who,by:who===s.hostId?s.hostName:(s.members[who]?.name||'Host'),text,at:Date.now(),tv:!!msg.tv&&!to,to,men,grp:to?String(msg.grp||'').slice(0,30):''}).slice(-40)}ok=!!text}
+    if(text&&(to||staffW)){s.msgs=(s.msgs||[]).concat({id:uid(),from:who,by:who===s.hostId?s.hostName:(s.members[who]?.name||'Host'),text,at:Date.now(),tv:!!msg.tv&&!to,tvs:[5,10,15,30,60].includes(+msg.tvs)?+msg.tvs:15,to,men,grp:to?String(msg.grp||'').slice(0,30):''}).slice(-40)}ok=!!text}
+  else if(msg.t==='unsend'){const m=(s.msgs||[]).find(x=>x.id===msg.id);if(m&&(m.from===who||who===s.hostId||isAdm(s.members[who])||isCo(s.members[who]))){s.msgs=s.msgs.filter(x=>x!==m);ok=true}}
   else if(msg.t==='ask'&&who!==s.hostId&&s.members[who]&&!isCo(s.members[who])){s.requests=s.requests||[];if(!s.requests.includes(who)){s.requests.push(who);toast(s.members[who].name+' is asking for controls')}ok=true}
   if(ok&&who!==s.hostId&&(msg.t==='move'||(msg.t==='remove'&&!msg.own)))track(who,msg.t);
   if(ok)s.lastAct=Date.now();
@@ -912,7 +916,7 @@ let retryT=null,findTries=0,findT=null,findSeen=false;
 const diag={err:'',ice:[],cand:{},turnErr:[],tries:0};const hostDiag=[];
 function hostWatch(c){c._ice=[];let n=0;const t=setInterval(()=>{const pc=c.peerConnection;if(pc||++n>40)clearInterval(t);if(pc)pc.addEventListener('iceconnectionstatechange',()=>c._ice.push(pc.iceConnectionState))},50)}
 function hostDiagText(){const ok=hostDiag.filter(c=>c.open).length;return `Room ${code} · server link: ${peer&&peer.open?'ok':'no'} · phones that reached this screen: ${hostDiag.length} · connected now: ${ok}${hostDiag.length?' · last: '+(hostDiag[hostDiag.length-1]._ice.join('→')||'waiting'):''}${diag.err?' · error: '+diag.err:''} · relay helper: ${diag.relay||'n/a'} · build ${BUILD}`}
-const BUILD='b7';
+const BUILD='b8';
 function diagText(){const c=diag.cand;return `Build ${BUILD} · Room ${code} · try ${diag.tries} · my link to server: ${peer&&peer.open?'ok':'no'}${diag.err?' · error: '+diag.err:''} · connection: ${diag.ice.join('→')||'none'} · paths found: home ${c.host||0}, internet ${c.srflx||0}, relay ${c.relay||0} · relay helper: ${diag.relay||'n/a'}${diag.turnErr.length?' · relay errors: '+diag.turnErr.slice(-3).join(', '):''} · ${navigator.userAgent.match(/(Chrome|Safari|Firefox|Edg|SamsungBrowser)\/[\d.]+/g)?.slice(-1)[0]||''}`}
 function watchPc(conn){let tries=0;const hook=()=>{const pc=conn.peerConnection;if(!pc)return false;
   pc.addEventListener('iceconnectionstatechange',()=>diag.ice.push(pc.iceConnectionState));
@@ -961,7 +965,7 @@ function handOff(gid){
   setTimeout(()=>{try{peer.destroy()}catch{};store.del('encore.room.'+code)},700);
   showEnded('You handed the room to '+m.name+'. Their screen is the player now.');$('#rejoin').classList.remove('hide');
 }
-function endParty(){state.ended=true;state.away=false;started=false;hideCard();$('#awayCard').classList.add('hide');try{ytReady&&ytPlayer.stopVideo()}catch{};state.now&&(state.played.push({...state.now,at:Date.now()}),state.now=null);view.tab='all';setTV(false);broadcast();toast('Party ended. Lists stay open until the room closes.')}
+function endParty(){state.ended=true;state.away=false;started=false;hideCard();$('#awayCard').classList.add('hide');try{ytReady&&ytPlayer.stopVideo()}catch{};pushPlayed(state.now);state.now=null;hideYto();overTvOff=false;view.tab='all';setTV(false);broadcast();toast('Party ended. Lists stay open until the room closes.')}
 function reopenParty(){state.ended=false;state.lastAct=Date.now();broadcast();toast('Party reopened. Tap “Start the show” to play.')}
 function closeForAll(){for(const c of conns.values())try{c.send({t:'closed',why:'The host closed the room.'})}catch{};closed=true;setTimeout(()=>{try{peer.destroy()}catch{}},700);store.del('encore.room.'+code);try{ytPlayer&&ytPlayer.stopVideo()}catch{};showEnded('You closed the room.')}
 
@@ -1027,7 +1031,7 @@ setInterval(qrPeek,500);
 function playNow(){if(!state.now)return;if(state.now.yto)return showYto();hideYto();if(!ytReady)return;qrPeek();const n=state.now,o={videoId:n.vid,startSeconds:n.start!=null?n.start:(+state.rules.skip||0)};if(n.end)o.endSeconds=n.end;ytPlayer.loadVideoById(o)}
 setInterval(()=>{try{const n=state&&state.now;if(role==='host'&&started&&n&&n.end&&ytReady&&!cardTimer&&ytPlayer.getPlayerState()===1&&ytPlayer.getCurrentTime()>=n.end-0.25&&endGuard!==n.id){endGuard=n.id;next()}}catch{}},500);
 let endGuard=null;
-let cardTimer=null;
+let cardTimer=null,overTvOff=false;
 function hideCard(){clearInterval(cardTimer);cardTimer=null;$('#ncard').classList.add('hide');state.card=false}
 function showCard(){
   hideCard();try{ytReady&&ytPlayer.stopVideo()}catch{}
@@ -1037,8 +1041,9 @@ function showCard(){
   cardTimer=setInterval(()=>{left--;$('#ncCount').textContent=left;if(left<=0){hideCard();playNow();broadcast()}},1000);
 }
 function resumeAway(){if(!state.away)return;state.away=false;state.lastAct=Date.now();$('#awayCard').classList.add('hide');started=true;next()}
+function pushPlayed(n){if(!n||(n.yto&&!n.opened))return;/* never-played YouTube-only songs stay out of history and exports */state.played.push({...n,at:Date.now()});state.played=state.played.slice(-200)}
 function next(){hideYto();
-  if(state.now){state.played.push({...state.now,at:Date.now()});state.played=state.played.slice(-200)}
+  pushPlayed(state.now);
   const idle=+state.rules.idle||0;
   if(idle&&state.queue.length&&Date.now()-(state.lastAct||0)>idle*60e3){
     state.now=null;state.away=true;hideCard();try{ytReady&&ytPlayer.stopVideo()}catch{}
@@ -1168,7 +1173,11 @@ function render(){
   $('#awayGuest').classList.toggle('hide',isHost||!state.away||!!state.ended);
   const over=!!state.ended;
   $('#overBanner').classList.toggle('hide',!over);$('#reopenBtn').classList.toggle('hide',!adm);
-  if(over)$('#overTxt').textContent='The party’s over. Thanks for singing! You can still rate songs, sort the list and export it until the room closes '+fmtTime(state.created+TTL)+'.';
+  const sungN=(state.played||[]).length,until=fmtTime(state.created+TTL);
+  if(over)$('#overTxt').textContent='Thanks for singing!'+(sungN?' '+sungN+(sungN===1?' song':' songs')+' tonight.':'')+' Tap ⬇️ Get the set list to download or share it any time before '+until+', when the room closes. You can still rate songs.';
+  {const showTv=over&&isHost&&!overTvOff;$('#overTv').classList.toggle('hide',!showTv);if(showTv){$('#otName').textContent=state.partyName||'Room '+code;
+    const fav=(state.played||[]).slice().sort((a,b)=>stats(b).combo-stats(a).combo)[0];$('#otStats').textContent=(sungN?sungN+(sungN===1?' song':' songs')+' sung tonight':'Thanks for coming!')+(fav&&stats(fav).combo>0?' · Crowd favorite: '+nameOf(fav.by)+' – '+clean(fav.title):'');
+    $('#otHow').innerHTML='📱 Guests: scan to grab the set list. Open until <b>'+esc(until)+'</b>.';if(!$('#otQr').innerHTML)makeQR($('#otQr'))}}
   $('#offlineBanner').classList.toggle('hide',isHost||!offline);
   $('#endBtn').classList.toggle('hide',!adm||over);$('#remoteBtn').classList.toggle('hide',!isHost);$('#tvRemoteRow').classList.toggle('hide',isHost||!adm);$('#tvTog').setAttribute('aria-pressed',!!state.tvOn);$('#tvTogTxt').textContent=state.tvOn?'On':'Off';$('#remoteBadge').classList.toggle('hide',isHost||!adm);
   $('#addForm').classList.toggle('hide',over);$('#playerPanel').classList.toggle('hide',over);
@@ -1209,7 +1218,8 @@ function render(){
    const hl=m=>{let h=esc(m.text);const ns=(m.men||[]).map(id=>[id,id===state.hostId?state.hostName:nameOf(id)]).sort((a,b)=>b[1].length-a[1].length);for(const [id,n] of ns){const re=new RegExp('@'+esc(n).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');h=h.replace(re,x=>`<span class="men${id===myId?' me':''}">${x}</span>`)}return h};
    if(adm||(!isHost&&isCo(state.members[myId])))msgComposer();
    $('#annPanel').classList.toggle('hide',!(adm||(!isHost&&isCo(state.members[myId])))||over);
-   $('#msgsBtn').classList.toggle('hide',!M.length);$('#msgsBtn').innerHTML='💬'+(unread.length?` <span class="n">${unread.some(atMe)?'@':''}${unread.length}</span>`:'');
+   const staffMe=adm||(!isHost&&isCo(state.members[myId]));$('#msgsBtn').classList.toggle('hide',!M.length||(staffMe&&!over));
+   $('#annHistWrap').classList.toggle('hide',!M.length);$('#annHist').innerHTML=M.slice().reverse().map(m=>`<li class="${m.from===myId?'mine':''}"><div class="annw">${m.to?'🔒 ':''}${esc(m.from===myId?'You':m.by)} <span class="mto">→ ${esc(toTxt(m))}</span> · ${esc(new Date(m.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))}${m.tv?' · 📺 '+(m.tvs||15)+'s':''}</div><div class="row" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><span style="flex:1;min-width:0">${hl(m)}</span><button type="button" class="ghost red" data-unsend="${esc(m.id)}" aria-label="Take down this message" title="Take down for everyone" style="min-height:32px;padding:2px 10px">🗑</button></div></li>`).join('');$('#msgsBtn').innerHTML='💬'+(unread.length?` <span class="n">${unread.some(atMe)?'@':''}${unread.length}</span>`:'');
    $('#annBanner').classList.toggle('hide',!last||isHost&&document.body.classList.contains('tv'));
    if(last){$('#annWho').textContent=(atMe(last)?'@ ':'')+(last.to?'🔒 ':'📣 ')+last.by+' → '+toTxt(last)+' · '+new Date(last.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});$('#annTxt').innerHTML=hl(last);$('#annBanner').dataset.id=last.id;$('#annBanner').classList.toggle('atme',atMe(last)||!!last.to)}
    const canReply=m=>m.from&&m.from!==myId&&(adm||isCo(state.members[myId])||staffIds().includes(m.from));
@@ -1217,8 +1227,12 @@ function render(){
    const newest=M.filter(m=>m.from!==myId).at(-1);
    if(newest&&render.lastMsg!==undefined&&render.lastMsg!==newest.id){
      if(!(isHost&&!newest.to&&!atMe(newest))){const strong=atMe(newest)||!!newest.to;toast((strong?(atMe(newest)?'@ ':'🔒 '):'📣 ')+newest.by+': '+newest.text);try{navigator.vibrate&&navigator.vibrate(strong?[300,100,300,100,300]:[150,80,150])}catch{}}
-     if(isHost&&newest.tv){$('#tvAnn').innerHTML=`<small>📣 ${esc(newest.by)}</small>${esc(newest.text)}`;$('#tvAnn').classList.remove('hide');clearTimeout(render.tvAnnT);render.tvAnnT=setTimeout(()=>$('#tvAnn').classList.add('hide'),12000)}}
-   render.lastMsg=newest?newest.id:null;}
+   }
+   render.lastMsg=newest?newest.id:null;
+   if(isHost){const tvm=(state.msgs||[]).filter(m=>m.tv).at(-1);
+     if(tvm&&render.lastTv!==undefined&&render.lastTv!==tvm.id&&Date.now()-tvm.at<60e3){$('#tvAnn').innerHTML=`<small>📣 ${esc(tvm.by)}</small>${esc(tvm.text)}`;$('#tvAnn').dataset.id=tvm.id;$('#tvAnn').classList.remove('hide');clearTimeout(render.tvAnnT);render.tvAnnT=setTimeout(()=>$('#tvAnn').classList.add('hide'),(tvm.tvs||15)*1000)}
+     if(!$('#tvAnn').classList.contains('hide')&&!(state.msgs||[]).some(m=>m.id===$('#tvAnn').dataset.id))$('#tvAnn').classList.add('hide');
+     render.lastTv=tvm?tvm.id:null}}
   {const I=(state.ideas||[]);$('#ideasPanel').classList.toggle('hide',!I.length||over);$('#ideasClear').classList.toggle('hide',!I.length);
    const yt=x=>'https://www.youtube.com/results?search_query='+encodeURIComponent(x.a+' '+x.t+' karaoke');
    $('#ideasList').innerHTML=I.map(x=>`<li><span><b class="who">${esc(x.t)}</b><br><span class="mute">${esc(x.a)}</span></span><a class="btn ghost" target="_blank" rel="noopener" href="${esc(yt(x))}">Find video</a></li>`).join('');
@@ -1300,6 +1314,8 @@ $('#hereBtn').onclick=()=>send({t:'here'});
 $('#endBtn').onclick=()=>{$('#endWhen').textContent=fmtTime(state.created+TTL);try{$('#endDlg').showModal()}catch{$('#endDlg').setAttribute('open','')}};
 $('#endYes').onclick=()=>{$('#endDlg').close();hostAct({t:'end'})};$('#endNo').onclick=()=>$('#endDlg').close();
 $('#reopenBtn').onclick=()=>hostAct({t:'reopen'});
+const goHome=()=>{location.hash='';location.reload()};$('#overHome').onclick=$('#otHome').onclick=goHome;
+$('#otExport').onclick=()=>{overTvOff=true;render();$('#overExport').click()};$('#otReopen').onclick=()=>{overTvOff=false;$('#otQr').innerHTML='';hostAct({t:'reopen'})};
 $('#overExport').onclick=()=>{$('#io').open=true;$('#io').scrollIntoView({behavior:'smooth'})};
 function openHelp(tab){tab=tab||(role==='host'?'host':role==='guest'?'guest':'tv');
   document.querySelectorAll('#helpTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===tab));
@@ -1333,7 +1349,7 @@ $('#toGroups').onclick=e=>{const b=e.target.closest('button[data-g]');if(!b)retu
 $('#toPeople').onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;const id=b.dataset.id,i=toSel.ids.indexOf(id);if(i>-1)toSel.ids.splice(i,1);else toSel.ids.push(id);toSel.g=toSel.ids.length?'':'all';render()};
 $('#annPanel').onsubmit=e=>{e.preventDefault();const t=$('#annIn').value.trim();if(!t)return;const g=toSel.g,tgt=g?groupIds(g):toSel.ids.slice();
   if(tgt&&!tgt.filter(id=>id!==myId).length&&!mentionIds(t).length)return toast('Nobody in that group right now');
-  const label=g?(GROUPS.find(x=>x[0]===g)||['',''])[1].replace(/^\S+\s/,''):'';send({t:'announce',text:t,tv:!tgt&&$('#annTv').checked,to:tgt,grp:label});$('#annIn').value='';$('#mSug').classList.add('hide');
+  const label=g?(GROUPS.find(x=>x[0]===g)||['',''])[1].replace(/^\S+\s/,''):'';send({t:'announce',text:t,tv:!tgt&&$('#annTv').checked,tvs:+$('#annSecs').value,to:tgt,grp:label});store.set('encore.tvs',$('#annSecs').value);$('#annIn').value='';$('#mSug').classList.add('hide');
   const men=mentionIds(t).length;toast(tgt?'Sent privately'+(men?' · '+men+' mentioned':''):'Sent to everyone'+(men?' · '+men+' mentioned':''))};
 /* @mention autocomplete */
 let sugI=0;
@@ -1360,6 +1376,8 @@ $('#aliveTvYes').onclick=()=>hostAct({t:'alive'});
 window.addEventListener('hashchange',()=>{if(!$('#home').classList.contains('hide')&&/^#room-/.test(location.hash))location.reload()});
 $('#brbBtn').onclick=()=>{const me=state.members[myId];const away=!(me&&me.brb);send({t:'status',away});toast(away?'You’re marked Away. Your songs stay in the queue.':'Welcome back!')};
 $('#ptabs').onclick=e=>{const b=e.target.closest('button[data-p]');if(!b)return;ptab=b.dataset.p;render();window.scrollTo({top:$('#ptabs').offsetTop-8,behavior:'smooth'})};
+$('#annHist').onclick=e=>{const b=e.target.closest('[data-unsend]');if(!b)return;send({t:'unsend',id:b.dataset.unsend});toast('Message taken down')};
+{const v=store.get('encore.tvs',null);if(v)$('#annSecs').value=v}
 $('#qMsg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=$('#annIn');t.value=b.textContent;t.focus();t.dispatchEvent(new Event('input'))};
 $('#url').addEventListener('paste',()=>setTimeout(()=>{const v=$('#url').value.trim();if(/youtu\.?be/i.test(v)&&!document.querySelector('.trimadd').open&&$('#dup').classList.contains('hide'))$('#addForm').requestSubmit()},0));
 $('#tvTog').onclick=()=>hostAct({t:'tvmode',on:!(state&&state.tvOn)});
@@ -1386,7 +1404,7 @@ $('#invCopy').onclick=async()=>{const u=joinUrl();try{await navigator.clipboard.
 $('#invShare').onclick=async()=>{try{await navigator.share({title:state&&state.partyName||'KJ Party',text:'Join '+(state&&state.partyName?state.partyName:'my KJ Party karaoke room')+'! Code '+code,url:joinUrl()})}catch{}};
 $('#invite').addEventListener('click',e=>{if(e.target.id==='invite')$('#invite').close()});
 $('#invLink').onfocus=e=>e.target.select();
-$('#ytoOpen').onclick=()=>{if(state.now)window.open(ytUrl(state.now),'_blank','noopener')};$('#ytoNext').onclick=()=>{state.lastAct=Date.now();next()};
+$('#ytoOpen').onclick=()=>{if(state.now){state.now.opened=true;broadcast();window.open(ytUrl(state.now),'_blank','noopener')}};$('#ytoNext').onclick=()=>{state.lastAct=Date.now();next()};
 $('#tvBtn').onclick=()=>setTV(true);$('#tvExit').onclick=()=>setTV(false);
 document.addEventListener('keydown',e=>{if(role!=='host'||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='Escape'&&document.body.classList.contains('tv'))setTV(false);else if(e.key===' '&&document.body.classList.contains('tv')){e.preventDefault();control('toggle')}else if((e.key==='n'||e.key==='N')&&document.body.classList.contains('tv'))control('skip');else if((e.key==='q'||e.key==='Q')&&document.body.classList.contains('tv')){tv.qs={s:'m',m:'l',l:'s'}[tv.qs]||'m';store.set('encore.tv',tv);applyTV();render();toast('QR size: '+{s:'Small',m:'Medium',l:'Large'}[tv.qs])}});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('tv'))setTV(false)});
@@ -1403,7 +1421,7 @@ async function doAdd(p){
 }
 $('#addForm').onsubmit=e=>{
   e.preventDefault();const raw=$('#url').value,id=ytId(raw);
-  if(!id)return toast('That doesn’t look like a YouTube link');
+  if(!id){const m='That’s a whole playlist link. Open the playlist, tap one song, then Share → Copy link and paste that.';if(/[?&]list=/.test(raw)){toast(m);return setTimeout(()=>toast(m),2700)}return toast(/^https?:\/\//i.test(raw.trim())&&!/youtu/i.test(raw)?'Only YouTube links work for now. Search YouTube for a karaoke version and paste that link.':'That doesn’t look like a YouTube link')}
   let st=toSec($('#addStart').value),en=toSec($('#addEnd').value);
   if(Number.isNaN(st)||Number.isNaN(en))return toast('Use minutes:seconds for start and end, like 0:15');
   if(st==null)st=ytStart(raw);{const e=trimErr(st,en);if(e)return toast(e)}
