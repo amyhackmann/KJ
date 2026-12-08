@@ -918,7 +918,7 @@ function watchPc(conn){let tries=0;const t=setInterval(()=>{const pc=conn.peerCo
   pc.addEventListener('icecandidate',e=>{if(e.candidate&&e.candidate.candidate){const m=e.candidate.candidate.match(/ typ (\w+)/);if(m)diag.cand[m[1]]=(diag.cand[m[1]]||0)+1}});
   pc.addEventListener('icecandidateerror',e=>{diag.turnErr.push((e.errorCode||'?')+' '+String(e.url||'').replace(/^turns?:/,'').split('?')[0])})},50)}
 function findAgain(name){if(closed||state)return;clearTimeout(findT);try{hostConn&&hostConn.close()}catch{}
-  if(++findTries<=5){setStatus('Still looking for room '+code+'…');return setTimeout(()=>{if(!state&&!closed)connectHost(name)},2500)}
+  if(++findTries<=5){setStatus('Still looking for room '+code+'…');$('#diagBtn').classList.remove('hide');return setTimeout(()=>{if(!state&&!closed)connectHost(name)},2500)}
   setStatus(findSeen?'Found room '+code+' but this network blocks the connection. Join the same Wi-Fi as the Karaoke Screen/TV and tap Retry.':'Room not found. Check the number matches the Karaoke Screen/TV, and that its screen is still on.','bad');$('#retryJoin').classList.remove('hide');$('#diagBtn').classList.remove('hide')}
 function guestRetry(name){
   if(closed||role!=='guest'||retryT)return;lostAt=lostAt||Date.now();setStatus('Lost the host. Reconnecting…','bad');
