@@ -913,10 +913,10 @@ const diag={err:'',ice:[],cand:{},turnErr:[],tries:0};const hostDiag=[];
 function hostWatch(c){c._ice=[];let n=0;const t=setInterval(()=>{const pc=c.peerConnection;if(pc||++n>40)clearInterval(t);if(pc)pc.addEventListener('iceconnectionstatechange',()=>c._ice.push(pc.iceConnectionState))},50)}
 function hostDiagText(){const ok=hostDiag.filter(c=>c.open).length;return `Room ${code} · server link: ${peer&&peer.open?'ok':'no'} · phones that reached this screen: ${hostDiag.length} · connected now: ${ok}${hostDiag.length?' · last: '+(hostDiag[hostDiag.length-1]._ice.join('→')||'waiting'):''}${diag.err?' · error: '+diag.err:''}`}
 function diagText(){const c=diag.cand;return `Room ${code} · try ${diag.tries} · my link to server: ${peer&&peer.open?'ok':'no'}${diag.err?' · error: '+diag.err:''} · connection: ${diag.ice.join('→')||'none'} · paths found: home ${c.host||0}, internet ${c.srflx||0}, relay ${c.relay||0} · relay helper: ${diag.relay||'n/a'}${diag.turnErr.length?' · relay errors: '+diag.turnErr.slice(-3).join(', '):''} · ${navigator.userAgent.match(/(Chrome|Safari|Firefox|Edg|SamsungBrowser)\/[\d.]+/g)?.slice(-1)[0]||''}`}
-function watchPc(conn){let tries=0;const t=setInterval(()=>{const pc=conn.peerConnection;if(pc||++tries>40)clearInterval(t);if(!pc)return;
+function watchPc(conn){let tries=0;const hook=()=>{const pc=conn.peerConnection;if(!pc)return false;
   pc.addEventListener('iceconnectionstatechange',()=>diag.ice.push(pc.iceConnectionState));
   pc.addEventListener('icecandidate',e=>{if(e.candidate&&e.candidate.candidate){const m=e.candidate.candidate.match(/ typ (\w+)/);if(m)diag.cand[m[1]]=(diag.cand[m[1]]||0)+1}});
-  pc.addEventListener('icecandidateerror',e=>{diag.turnErr.push((e.errorCode||'?')+' '+String(e.url||'').replace(/^turns?:/,'').split('?')[0])})},50)}
+  pc.addEventListener('icecandidateerror',e=>{diag.turnErr.push((e.errorCode||'?')+' '+String(e.url||'').replace(/^turns?:/,'').split('?')[0])});return true};if(hook())return;const t=setInterval(()=>{if(hook()||++tries>200)clearInterval(t)},5)}
 function findAgain(name){if(closed||state)return;clearTimeout(findT);try{hostConn&&hostConn.close()}catch{}
   if(++findTries<=5){setStatus('Still looking for room '+code+'…');$('#diagBtn').classList.remove('hide');return setTimeout(()=>{if(!state&&!closed)connectHost(name)},2500)}
   setStatus(findSeen?'Found room '+code+' but this network blocks the connection. Join the same Wi-Fi as the Karaoke Screen/TV and tap Retry.':'Room not found. Check the number matches the Karaoke Screen/TV, and that its screen is still on.','bad');$('#retryJoin').classList.remove('hide');$('#diagBtn').classList.remove('hide')}
@@ -971,8 +971,8 @@ function getIce(){if(icePromise)return icePromise;
   // relay credentials from our Cloudflare helper (only on the real site); falls back to free servers
   if(!/amyhackmannconsulting\.com$|github\.io$/.test(location.hostname))return icePromise=Promise.resolve(null);
   const c=store.get('encore.ice',null);if(c&&c.exp>Date.now())return icePromise=Promise.resolve(c.s);
-  icePromise=new Promise(res=>{const t=setTimeout(()=>res(null),3500);
-    fetch('https://kjrelay.amyhackmannconsulting.com/',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{clearTimeout(t);const s=j&&Array.isArray(j.iceServers)?j.iceServers:null;if(s)store.set('encore.ice',{s,exp:Date.now()+4*3600e3});diag.relay=s?'ready':'none';res(s)}).catch(()=>{clearTimeout(t);diag.relay='none';res(null)})});
+  icePromise=new Promise(res=>{const t=setTimeout(()=>{diag.relay='failed: no answer in 5s';res(null)},5000);
+    const t0=Date.now();fetch('https://kjrelay.amyhackmannconsulting.com/',{cache:'no-store'}).then(r=>r.text().then(x=>{let j=null;try{j=JSON.parse(x)}catch{}clearTimeout(t);const s=r.ok&&j&&Array.isArray(j.iceServers)?j.iceServers:null;if(s)store.set('encore.ice',{s,exp:Date.now()+4*3600e3});diag.relay=s?'ready ('+s.reduce((n,v)=>n+[].concat(v.urls).length,0)+' servers)':'failed: http '+r.status+(j&&j.error?' '+j.error+(j.status?' '+j.status:''):'');res(s)})).catch(e=>{clearTimeout(t);diag.relay='failed: '+(e&&e.message||'blocked')+' after '+(Date.now()-t0)+'ms';res(null)})});
   return icePromise}
 function openPeer(id,name){
   if(typeof Peer==='undefined'){setStatus(role==='host'?'Offline: this screen works, guests can’t join':'Can’t reach the internet','bad');return}
