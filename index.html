@@ -379,6 +379,7 @@ dialog#pastDlg{border:2px solid var(--line);border-radius:16px;background:var(--
 @media(max-width:700px){#nowInfo:not(.idle0)~.ctl{flex:1 1 100%}.rxe{flex-wrap:wrap;overflow:visible!important}.rxe button{min-width:36px;flex:1 0 36px;font-size:22px;min-height:40px}}
 body.tv .toast{bottom:auto;top:16px}
 button.danger{background:#e23b3b;border-color:#a32020;color:#fff}
+.istat{margin:6px auto;padding:6px 14px;border-radius:12px;background:#333;color:#ffd23f;font-weight:700;font-size:clamp(14px,2.2cqh,26px);max-width:80%}.istat.bad{background:#7a1010;color:#fff}
 </style>
 </head>
 <body>
@@ -472,7 +473,7 @@ button.danger{background:#e23b3b;border-color:#a32020;color:#fff}
       </form>
       <div class="panel hide" id="coPanel" data-fold="1"><h2>You’re a co-host</h2><p id="coTxt">You can add, delete, reorder, play and skip songs for everyone. Room rules and who gets controls stay with the host.</p></div>
       <div class="panel" id="playerPanel">
-        <div class="stage" id="stage"><div id="player"></div><div class="ncard hide" id="ncard"><div class="ncl">Up next</div><div class="ncname" id="ncName"></div><div class="nct" id="ncTitle"></div><div class="ncc" id="ncCount"></div></div><div class="ncard hide" id="awayCard"><div class="ncl">Paused</div><div class="ncname" style="font-size:clamp(36px,6vw,90px)">Still singing?</div><div class="nct" id="awayTxt" style="font-size:clamp(15px,1.8vw,28px)"></div><button id="awayBtn" style="margin-top:14px;font-size:20px;padding:14px 26px;background:#ffd23f;color:#141110;border-color:#ffd23f">Keep the party going</button></div><div class="tvqr" id="tvQr"><div class="qr hide" id="qrBig"></div><div class="tvqrcode"><b>KJ Party</b> · Guests scan to join<br>Room <span id="tvQrCode"></span></div></div><div class="idle" id="idle"><div class="iwrap"><div class="ititle">KJ Party</div><div class="irow"><div class="iq guestq"><div class="isub">🎤 Guests: scan to join</div><div class="qr hide" id="qrIdle"></div><div class="iql">Room <b class="rc"></b></div></div><div class="iq hostq hide" id="idleHost"><div class="isub hsub">⭐ Host: scan with your phone</div><div class="qr" id="qrIdleHost"></div><div class="iql">or open the site, tap <b>⭐ Host</b><br>and type <b class="rc"></b></div><div class="iql hide" id="setupCount"></div></div></div><h3 id="idleTitle">Queue is empty</h3><p class="ilink">Or open <b class="siteurl"></b> and enter room <strong id="idleCode"></strong></p></div></div></div>
+        <div class="stage" id="stage"><div id="player"></div><div class="ncard hide" id="ncard"><div class="ncl">Up next</div><div class="ncname" id="ncName"></div><div class="nct" id="ncTitle"></div><div class="ncc" id="ncCount"></div></div><div class="ncard hide" id="awayCard"><div class="ncl">Paused</div><div class="ncname" style="font-size:clamp(36px,6vw,90px)">Still singing?</div><div class="nct" id="awayTxt" style="font-size:clamp(15px,1.8vw,28px)"></div><button id="awayBtn" style="margin-top:14px;font-size:20px;padding:14px 26px;background:#ffd23f;color:#141110;border-color:#ffd23f">Keep the party going</button></div><div class="tvqr" id="tvQr"><div class="qr hide" id="qrBig"></div><div class="tvqrcode"><b>KJ Party</b> · Guests scan to join<br>Room <span id="tvQrCode"></span></div></div><div class="idle" id="idle"><div class="iwrap"><div class="ititle">KJ Party</div><div class="irow"><div class="iq guestq"><div class="isub">🎤 Guests: scan to join</div><div class="qr hide" id="qrIdle"></div><div class="iql">Room <b class="rc"></b></div></div><div class="iq hostq hide" id="idleHost"><div class="isub hsub">⭐ Host: scan with your phone</div><div class="qr" id="qrIdleHost"></div><div class="iql">or open the site, tap <b>⭐ Host</b><br>and type <b class="rc"></b></div><div class="iql hide" id="setupCount"></div></div></div><p class="istat hide" id="idleStat" role="status"></p><h3 id="idleTitle">Queue is empty</h3><p class="ilink">Or open <b class="siteurl"></b> and enter room <strong id="idleCode"></strong></p></div></div></div>
         <div id="nowInfo">
           <div class="nowcard hide" id="nowCard"><img id="nowImg" alt=""><div><div class="mute">Now playing</div><div class="now" id="nowTitle2"></div><div class="mute" id="nowBy2"></div></div></div>
           <div id="nowPlain"><div class="now" id="nowTitle">Nothing playing</div><div class="mute" id="nowBy"></div></div>
@@ -721,11 +722,11 @@ function applyTV(){const c=document.body.classList;['tl','tr','bl','br','off'].f
 let adminKey=null,wantHost=false,ptab='party';
 let lostAt=0,takingOver=false,offline=false,seenEnd=false,wasLive=false;
 function cacheRoom(){if(state&&role==='guest')store.set('encore.cache.'+code,{s:state,name:store.get('encore.name','')})}
-let role=null,code='',peer=null,conns=new Map(),hostConn=null,state=null,ytPlayer=null,ytReady=false,started=false,retry=0,closed=false;
+let netTries=0,role=null,code='',peer=null,conns=new Map(),hostConn=null,state=null,ytPlayer=null,ytReady=false,started=false,retry=0,closed=false;
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add('hide'),2600)}
 function mayAddHint(){return state&&state.ended?'No songs.':'🎶 No songs yet. Paste a YouTube link in ➕ Add a song'+(role==='host'||isAdm(state.members[myId])?', or tap 🔗 Invite so guests can add theirs.':'.')}
-function setStatus(txt,cls){$('#statusTxt').textContent=txt;$('#dot').className='dot '+(cls||'');$('#statusShort').textContent=cls==='on'?'Live':'';$('#statusBox').className='status '+(cls||'wait');$('#statusBox').title=txt}
+function setStatus(txt,cls){{const i=document.querySelector('#idleStat');if(i){i.textContent=(cls==='on'?'':'⚠️ ')+txt;i.classList.toggle('hide',cls==='on');i.classList.toggle('bad',cls==='bad')}}$('#statusTxt').textContent=txt;$('#dot').className='dot '+(cls||'');$('#statusShort').textContent=cls==='on'?'Live':'';$('#statusBox').className='status '+(cls||'wait');$('#statusBox').title=txt}
 function trimErr(st,en){if(en==null)return '';const a=st||0;if(en<a+30)return en<=a?'The stop time is before the start, so nothing would play. Leave Stop blank to play the whole song.':'That would only play '+(en-a)+' seconds. Make the stop time at least 30 seconds after the start, or leave it blank.';return ''}
 function toSec(v){v=String(v||'').trim();if(!v)return null;if(/^\d+$/.test(v))return +v;const m=v.match(/^(\d+):(\d{1,2})$/);if(m)return +m[1]*60+ +m[2];const h=v.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/);if(h&&(h[1]||h[2]||h[3]))return (+h[1]||0)*3600+(+h[2]||0)*60+(+h[3]||0);return NaN}
 const fmtSec=n=>n==null?'':Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
@@ -907,7 +908,10 @@ function onGuest(conn){
 
 /* ---------- guest ---------- */
 function guestStart(name,c){role='guest';code=c;store.set('encore.name',name);enterRoom();openPeer(undefined,name)}
-let retryT=null;
+let retryT=null,findTries=0,findT=null;
+function findAgain(name){if(closed||state)return;clearTimeout(findT);try{hostConn&&hostConn.close()}catch{}
+  if(++findTries<=5){setStatus('Still looking for room '+code+'…');return setTimeout(()=>{if(!state&&!closed)connectHost(name)},2500)}
+  setStatus('Room not found. Check the number matches the Karaoke Screen/TV, and that its screen is still on.','bad')}
 function guestRetry(name){
   if(closed||role!=='guest'||retryT)return;lostAt=lostAt||Date.now();setStatus('Lost the host. Reconnecting…','bad');
   if(state){offline=true;render()}
@@ -917,9 +921,9 @@ function guestRetry(name){
 }
 function connectHost(name){
   if(closed)return;
-  setStatus('Finding room…');
+  setStatus(findTries?'Still looking for room '+code+'…':'Finding room…');
   hostConn=peer.connect(PREFIX+code,{reliable:true});
-  const fail=setTimeout(()=>{if(!state)setStatus('Room not found. Check the code, or ask the host to keep their screen open.','bad')},9000);
+  clearTimeout(findT);const fail=findT=setTimeout(()=>{if(!state)findAgain(name)},9000);
   hostConn.on('open',()=>{clearTimeout(fail);retry=0;hostConn.send({t:'hello',id:myId,name,key:adminKey||undefined,host:wantHost||undefined});setStatus('Connected','on')});
   hostConn.on('data',msg=>{if(msg.t==='state'){state=msg.s;offline=false;cacheRoom();if(state.ended&&!seenEnd){seenEnd=true;view.tab='all'}render()}else if(msg.t==='rx')floatRx(msg.e,msg.n);else if(msg.t==='denied')toast("You don't have permission for that");else if(msg.t==='declined')toast('The host said not right now');else if(msg.t==='note'){toast(msg.text);setTimeout(()=>toast(msg.text),2700)}else if(msg.t==='closed'){closed=true;showEnded(msg.why||'The host’s room reached its 48-hour limit and closed.')}else if(msg.t==='takeover'&&msg.s){becomeHost(msg.s,msg.from,true)}});
   hostConn.on('close',()=>guestRetry(name));
@@ -956,7 +960,7 @@ function closeForAll(){for(const c of conns.values())try{c.send({t:'closed',why:
 function openPeer(id,name){
   if(typeof Peer==='undefined'){setStatus(role==='host'?'Offline: this screen works, guests can’t join':'Can’t reach the internet','bad');return}
   peer=id?new Peer(id):new Peer();
-  peer.on('open',()=>{if(role==='host'){takingOver=false;setStatus('Open for guests','on');broadcast()}else connectHost(name)});
+  peer.on('open',()=>{netTries=0;if(role==='host'){takingOver=false;setStatus('Open for guests','on');broadcast()}else connectHost(name)});
   peer.on('connection',c=>{if(role==='host')onGuest(c)});
   peer.on('disconnected',()=>{if(closed)return;setStatus('Reconnecting…','bad');setTimeout(()=>{try{peer.reconnect()}catch{}},1500)});
   peer.on('error',e=>{
@@ -964,8 +968,10 @@ function openPeer(id,name){
       if(takingOver&&retry<3){retry++;setStatus('Taking over…','bad');return setTimeout(()=>openPeer(id,name),3000)}
       if(takingOver){/* someone else took over first: rejoin as a guest */takingOver=false;role='guest';started=false;retry=0;lostAt=0;document.body.classList.add('guest');$('#stage').classList.add('hide');$('#tvBtn').classList.add('hide');$('#settings').classList.add('hide');$('#tally').classList.add('hide');$('#hostAlerts').innerHTML='';return openPeer(undefined,state.members[myId]?.name||store.get('encore.name','Guest'))}
       setStatus('That code is busy. Retrying…','bad');if(retry++<4)setTimeout(()=>openPeer(id,name),3000);else{setStatus('Someone else is hosting room '+code+' now.','bad');showEnded('Someone else took over room '+code+' while you were away.');$('#rejoin').classList.remove('hide')}}
-    else if(e.type==='peer-unavailable'){if(role==='guest'&&state)guestRetry(name);else setStatus('Room not found. Check the code, or ask the host to keep their screen open.','bad')}
-    else if(e.type==='network'||e.type==='server-error')setStatus('Connection problem. Retrying…','bad');
+    else if(e.type==='peer-unavailable'){if(role==='guest'&&state)guestRetry(name);else if(role==='guest')findAgain(name);else setStatus('Room not found. Check the code, or ask the host to keep their screen open.','bad')}
+    else if(e.type==='browser-incompatible')setStatus('This browser can’t run KJ Party. Use Chrome, Edge or Safari (a laptop plugged into the TV works great).','bad');
+    else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){setStatus('Connection problem. Retrying…','bad');if(!closed&&!peer.open){netTries=(netTries||0)+1;setTimeout(()=>{if(closed||peer.open)return;try{peer.destroy()}catch{};openPeer(id,name)},Math.min(15000,2000*netTries))}}
+    else setStatus('Connection problem ('+e.type+'). Reload the page to try again.','bad');
   });
 }
 
