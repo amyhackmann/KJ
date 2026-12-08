@@ -1,0 +1,7 @@
+name = "kj-relay"
+main = "worker.js"
+compatibility_date = "2026-11-16"
+
+[[routes]]
+pattern = "kjrelay.amyhackmannconsulting.com"
+custom_domain = true

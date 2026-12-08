@@ -433,7 +433,7 @@ button.danger{background:#e23b3b;border-color:#a32020;color:#fff}
   <div class="top">
     <div class="codebox">
       <div class="qr hide" id="qrSmall" title="Scan to join"></div>
-      <div><div class="pname hide" id="pName"></div><div class="mute rclab">Room</div><div class="code" id="codeOut"></div><span class="status" id="statusBox"><span class="dot" id="dot"></span><span id="statusShort"></span><span id="statusTxt">Connecting…</span></span><button type="button" class="hide" id="retryJoin" style="min-height:32px;padding:3px 12px;font-size:13px">↻ Retry</button></div>
+      <div><div class="pname hide" id="pName"></div><div class="mute rclab">Room</div><div class="code" id="codeOut"></div><span class="status" id="statusBox"><span class="dot" id="dot"></span><span id="statusShort"></span><span id="statusTxt">Connecting…</span></span><button type="button" class="hide" id="diagBtn" style="min-height:32px;padding:3px 12px;font-size:13px" class="ghost">🔎 Details</button><button type="button" class="hide" id="retryJoin" style="min-height:32px;padding:3px 12px;font-size:13px">↻ Retry</button></div>
     </div>
     <div class="row">
       <button class="ghost hide" id="remoteBtn" title="Host remote: control the party from your phone"aria-label="Remote">📱<span class="bl">Remote</span></button>
@@ -909,9 +909,17 @@ function onGuest(conn){
 /* ---------- guest ---------- */
 function guestStart(name,c){role='guest';code=c;store.set('encore.name',name);enterRoom();openPeer(undefined,name)}
 let retryT=null,findTries=0,findT=null,findSeen=false;
+const diag={err:'',ice:[],cand:{},turnErr:[],tries:0};const hostDiag=[];
+function hostWatch(c){c._ice=[];let n=0;const t=setInterval(()=>{const pc=c.peerConnection;if(pc||++n>40)clearInterval(t);if(pc)pc.addEventListener('iceconnectionstatechange',()=>c._ice.push(pc.iceConnectionState))},50)}
+function hostDiagText(){const ok=hostDiag.filter(c=>c.open).length;return `Room ${code} · server link: ${peer&&peer.open?'ok':'no'} · phones that reached this screen: ${hostDiag.length} · connected now: ${ok}${hostDiag.length?' · last: '+(hostDiag[hostDiag.length-1]._ice.join('→')||'waiting'):''}${diag.err?' · error: '+diag.err:''}`}
+function diagText(){const c=diag.cand;return `Room ${code} · try ${diag.tries} · my link to server: ${peer&&peer.open?'ok':'no'}${diag.err?' · error: '+diag.err:''} · connection: ${diag.ice.join('→')||'none'} · paths found: home ${c.host||0}, internet ${c.srflx||0}, relay ${c.relay||0} · relay helper: ${diag.relay||'n/a'}${diag.turnErr.length?' · relay errors: '+diag.turnErr.slice(-3).join(', '):''} · ${navigator.userAgent.match(/(Chrome|Safari|Firefox|Edg|SamsungBrowser)\/[\d.]+/g)?.slice(-1)[0]||''}`}
+function watchPc(conn){let tries=0;const t=setInterval(()=>{const pc=conn.peerConnection;if(pc||++tries>40)clearInterval(t);if(!pc)return;
+  pc.addEventListener('iceconnectionstatechange',()=>diag.ice.push(pc.iceConnectionState));
+  pc.addEventListener('icecandidate',e=>{if(e.candidate&&e.candidate.candidate){const m=e.candidate.candidate.match(/ typ (\w+)/);if(m)diag.cand[m[1]]=(diag.cand[m[1]]||0)+1}});
+  pc.addEventListener('icecandidateerror',e=>{diag.turnErr.push((e.errorCode||'?')+' '+String(e.url||'').replace(/^turns?:/,'').split('?')[0])})},50)}
 function findAgain(name){if(closed||state)return;clearTimeout(findT);try{hostConn&&hostConn.close()}catch{}
   if(++findTries<=5){setStatus('Still looking for room '+code+'…');return setTimeout(()=>{if(!state&&!closed)connectHost(name)},2500)}
-  setStatus(findSeen?'Found room '+code+' but this network blocks the connection. Join the same Wi-Fi as the Karaoke Screen/TV and tap Retry.':'Room not found. Check the number matches the Karaoke Screen/TV, and that its screen is still on.','bad');$('#retryJoin').classList.remove('hide')}
+  setStatus(findSeen?'Found room '+code+' but this network blocks the connection. Join the same Wi-Fi as the Karaoke Screen/TV and tap Retry.':'Room not found. Check the number matches the Karaoke Screen/TV, and that its screen is still on.','bad');$('#retryJoin').classList.remove('hide');$('#diagBtn').classList.remove('hide')}
 function guestRetry(name){
   if(closed||role!=='guest'||retryT)return;lostAt=lostAt||Date.now();setStatus('Lost the host. Reconnecting…','bad');
   if(state){offline=true;render()}
@@ -922,7 +930,7 @@ function guestRetry(name){
 function connectHost(name){
   if(closed)return;
   setStatus(findTries?'Still looking for room '+code+'…':'Finding room…');
-  hostConn=peer.connect(PREFIX+code,{reliable:true});
+  diag.tries++;diag.ice=[];diag.cand={};hostConn=peer.connect(PREFIX+code,{reliable:true});watchPc(hostConn);
   clearTimeout(findT);const fail=findT=setTimeout(()=>{if(!state){findSeen=true;findAgain(name)}},9000);
   hostConn.on('open',()=>{clearTimeout(fail);retry=0;hostConn.send({t:'hello',id:myId,name,key:adminKey||undefined,host:wantHost||undefined});setStatus('Connected','on')});
   hostConn.on('data',msg=>{if(msg.t==='state'){state=msg.s;offline=false;cacheRoom();if(state.ended&&!seenEnd){seenEnd=true;view.tab='all'}render()}else if(msg.t==='rx')floatRx(msg.e,msg.n);else if(msg.t==='denied')toast("You don't have permission for that");else if(msg.t==='declined')toast('The host said not right now');else if(msg.t==='note'){toast(msg.text);setTimeout(()=>toast(msg.text),2700)}else if(msg.t==='closed'){closed=true;showEnded(msg.why||'The host’s room reached its 48-hour limit and closed.')}else if(msg.t==='takeover'&&msg.s){becomeHost(msg.s,msg.from,true)}});
@@ -957,13 +965,25 @@ function reopenParty(){state.ended=false;state.lastAct=Date.now();broadcast();to
 function closeForAll(){for(const c of conns.values())try{c.send({t:'closed',why:'The host closed the room.'})}catch{};closed=true;setTimeout(()=>{try{peer.destroy()}catch{}},700);store.del('encore.room.'+code);try{ytPlayer&&ytPlayer.stopVideo()}catch{};showEnded('You closed the room.')}
 
 /* ---------- networking ---------- */
+const BASE_ICE=[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}];
+let icePromise=null;
+function getIce(){if(icePromise)return icePromise;
+  // relay credentials from our Cloudflare helper (only on the real site); falls back to free servers
+  if(!/amyhackmannconsulting\.com$|github\.io$/.test(location.hostname))return icePromise=Promise.resolve(null);
+  const c=store.get('encore.ice',null);if(c&&c.exp>Date.now())return icePromise=Promise.resolve(c.s);
+  icePromise=new Promise(res=>{const t=setTimeout(()=>res(null),3500);
+    fetch('https://kjrelay.amyhackmannconsulting.com/',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{clearTimeout(t);const s=j&&Array.isArray(j.iceServers)?j.iceServers:null;if(s)store.set('encore.ice',{s,exp:Date.now()+4*3600e3});diag.relay=s?'ready':'none';res(s)}).catch(()=>{clearTimeout(t);diag.relay='none';res(null)})});
+  return icePromise}
 function openPeer(id,name){
   if(typeof Peer==='undefined'){setStatus(role==='host'?'Offline: this screen works, guests can’t join':'Can’t reach the internet','bad');return}
-  peer=id?new Peer(id):new Peer();
+  getIce().then(ice=>openPeerWith(id,name,ice))}
+function openPeerWith(id,name,ice){if(closed&&role!=='host')return;
+  const opts={config:{iceServers:[...(ice||[]),...BASE_ICE]}};
+  peer=id?new Peer(id,opts):new Peer(opts);
   peer.on('open',()=>{netTries=0;if(role==='host'){takingOver=false;setStatus('Open for guests','on');broadcast()}else connectHost(name)});
-  peer.on('connection',c=>{if(role==='host')onGuest(c)});
+  peer.on('connection',c=>{if(role==='host'){hostDiag.push(c);hostWatch(c);onGuest(c)}});
   peer.on('disconnected',()=>{if(closed)return;setStatus('Reconnecting…','bad');setTimeout(()=>{try{peer.reconnect()}catch{}},1500)});
-  peer.on('error',e=>{
+  peer.on('error',e=>{diag.err=e.type||String(e);
     if(e.type==='unavailable-id'){peer.destroy();
       if(takingOver&&retry<3){retry++;setStatus('Taking over…','bad');return setTimeout(()=>openPeer(id,name),3000)}
       if(takingOver){/* someone else took over first: rejoin as a guest */takingOver=false;role='guest';started=false;retry=0;lostAt=0;document.body.classList.add('guest');$('#stage').classList.add('hide');$('#tvBtn').classList.add('hide');$('#settings').classList.add('hide');$('#tally').classList.add('hide');$('#hostAlerts').innerHTML='';return openPeer(undefined,state.members[myId]?.name||store.get('encore.name','Guest'))}
@@ -1320,7 +1340,7 @@ function aliveTick(){const c=state&&state.check;if(!c)return;if(c.soft){$('#aliv
 setInterval(aliveTick,1000);
 $('#aliveYes').onclick=()=>{const c=state.check;if(!c)return;if(c.stage==='guest'&&c.who===myId)send({t:'takehost'});else hostAct({t:'alive'})};
 $('#aliveTvYes').onclick=()=>hostAct({t:'alive'});
-window.addEventListener('hashchange',()=>{if(!$('#home').classList.contains('hide')){const m=location.hash.match(/^#room-([A-Z0-9]+)$/);if(m){jtab('guest');$('#joinCode').value=m[1];$('#joinName').focus()}}});
+window.addEventListener('hashchange',()=>{if(!$('#home').classList.contains('hide')&&/^#room-/.test(location.hash))location.reload()});
 $('#brbBtn').onclick=()=>{const me=state.members[myId];const away=!(me&&me.brb);send({t:'status',away});toast(away?'You’re marked Away. Your songs stay in the queue.':'Welcome back!')};
 $('#ptabs').onclick=e=>{const b=e.target.closest('button[data-p]');if(!b)return;ptab=b.dataset.p;render();window.scrollTo({top:$('#ptabs').offsetTop-8,behavior:'smooth'})};
 $('#qMsg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=$('#annIn');t.value=b.textContent;t.focus();t.dispatchEvent(new Event('input'))};
@@ -1336,6 +1356,8 @@ $('#leave').onclick=()=>{
   try{$('#leaveDlg').showModal()}catch{$('#leaveDlg').setAttribute('open','')}
 };
 function guestLeave(){try{$('#gLeaveDlg').close()}catch{};closed=true;try{hostConn&&hostConn.open&&hostConn.send({t:'bye'})}catch{};try{hostConn&&setTimeout(()=>hostConn.close(),100)}catch{};try{peer&&peer.destroy()}catch{};location.hash='';setTimeout(()=>location.reload(),300)}
+$('#statusBox').addEventListener('click',()=>{if(role==='host')toast(hostDiagText())});
+$('#diagBtn').onclick=()=>{const t=diagText();toast(t);try{navigator.clipboard&&navigator.clipboard.writeText(t)}catch{};let d=document.querySelector('#diagOut');if(!d){d=document.createElement('p');d.id='diagOut';d.className='mute sm';d.style.cssText='width:100%;user-select:all;font-size:12px';$('#statusBox').after(d)}d.textContent=t};
 $('#retryJoin').onclick=()=>{findTries=0;findSeen=false;$('#retryJoin').classList.add('hide');if(peer&&!peer.destroyed&&peer.open)connectHost(store.get('encore.name','Guest'));else location.reload()};$('#glvGo').onclick=guestLeave;$('#glvStay').onclick=()=>$('#gLeaveDlg').close();
 $('#lvHand').onclick=()=>{const g=$('#lvWho').value;$('#leaveDlg').close();if(g)handOff(g)};
 $('#lvClose').onclick=()=>{$('#leaveDlg').close();closeForAll()};
