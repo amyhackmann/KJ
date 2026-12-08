@@ -192,7 +192,7 @@ body.tv.bar-off .tvbar{display:none}
 #tvNext li::before{content:counter(n) ". ";color:#ffd23f;font-family:"Archivo Black",sans-serif}
 #tvNext li.empty::before{content:none}
 #tvNext li{font-weight:500}
-body.tv .stage>.tvqr{display:block;position:absolute;inset:auto;height:auto;z-index:2;width:var(--qrw,clamp(130px,14vw,260px));background:#fff;transition:opacity .6s;border-radius:10px;padding:8px;text-align:center;color:#141110;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+body.tv .stage>.tvqr{display:block;position:absolute;inset:auto;height:auto;z-index:4;width:var(--qrw,clamp(130px,14vw,260px));background:#fff;transition:opacity .6s;border-radius:10px;padding:8px;text-align:center;color:#141110;box-shadow:0 4px 18px rgba(0,0,0,.4)}
 .tvqr .qr{padding:0}
 body.qs-s{--qrw:clamp(110px,10vw,200px)}body.qs-m{--qrw:clamp(130px,14vw,260px)}body.qs-l{--qrw:clamp(160px,19vw,340px)}
 body.tv:not(.qr-off) #tvCode{display:none}
@@ -912,7 +912,7 @@ let retryT=null,findTries=0,findT=null,findSeen=false;
 const diag={err:'',ice:[],cand:{},turnErr:[],tries:0};const hostDiag=[];
 function hostWatch(c){c._ice=[];let n=0;const t=setInterval(()=>{const pc=c.peerConnection;if(pc||++n>40)clearInterval(t);if(pc)pc.addEventListener('iceconnectionstatechange',()=>c._ice.push(pc.iceConnectionState))},50)}
 function hostDiagText(){const ok=hostDiag.filter(c=>c.open).length;return `Room ${code} · server link: ${peer&&peer.open?'ok':'no'} · phones that reached this screen: ${hostDiag.length} · connected now: ${ok}${hostDiag.length?' · last: '+(hostDiag[hostDiag.length-1]._ice.join('→')||'waiting'):''}${diag.err?' · error: '+diag.err:''} · relay helper: ${diag.relay||'n/a'} · build ${BUILD}`}
-const BUILD='b5';
+const BUILD='b6';
 function diagText(){const c=diag.cand;return `Build ${BUILD} · Room ${code} · try ${diag.tries} · my link to server: ${peer&&peer.open?'ok':'no'}${diag.err?' · error: '+diag.err:''} · connection: ${diag.ice.join('→')||'none'} · paths found: home ${c.host||0}, internet ${c.srflx||0}, relay ${c.relay||0} · relay helper: ${diag.relay||'n/a'}${diag.turnErr.length?' · relay errors: '+diag.turnErr.slice(-3).join(', '):''} · ${navigator.userAgent.match(/(Chrome|Safari|Firefox|Edg|SamsungBrowser)\/[\d.]+/g)?.slice(-1)[0]||''}`}
 function watchPc(conn){let tries=0;const hook=()=>{const pc=conn.peerConnection;if(!pc)return false;
   pc.addEventListener('iceconnectionstatechange',()=>diag.ice.push(pc.iceConnectionState));
@@ -1220,7 +1220,7 @@ function render(){
    $('#ideasList').innerHTML=I.map(x=>`<li><span><b class="who">${esc(x.t)}</b><br><span class="mute">${esc(x.a)}</span></span><a class="btn ghost" target="_blank" rel="noopener" href="${esc(yt(x))}">Find video</a></li>`).join('');
    $('#ideasPanel h2').textContent=I.length?'Song ideas'+(state.ideasPack?' · '+state.ideasPack:''):'Song ideas';}
   if(isHost){
-    $('#tvQr').classList.toggle('hide',!(now&&started));
+    $('#tvQr').classList.toggle('hide',!(now&&(started||state.card)));
     $('#tvNow').innerHTML=now?`<b class="who">${esc(nameOf(now.by))}</b> ${esc(clean(now.title))}`:'Nothing yet';
     $('#tvNext').innerHTML=state.queue.slice(0,8).map(q=>`<li>${whoHtml(q.by)} ${esc(clean(q.title))}</li>`).join('')||'<li class="empty">Add a song from your phone</li>';
   }
