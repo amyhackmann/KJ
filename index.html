@@ -419,7 +419,7 @@ button.danger{background:#e23b3b;border-color:#a32020;color:#fff}
 <section id="ended" class="hide panel ended">
   <h2>This room has closed</h2>
   <p id="endedWhy">Rooms close 48 hours after they start.</p>
-  <div class="row" style="justify-content:center"><button class="hide" id="rejoin">Rejoin as a guest</button><button class="ghost" id="endedHome">Back to start</button></div>
+  <div class="row" style="justify-content:center"><button class="hide" id="endedList">📋 See &amp; download the set list</button><button class="hide" id="rejoin">Rejoin as a guest</button><button class="ghost" id="endedHome">🏠 KJ Party home</button></div>
 </section>
 
 <div id="floats" aria-hidden="true"></div>
@@ -718,7 +718,7 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const myId=store.get('encore.id')||uid();store.set('encore.id',myId);
 
 /* sweep rooms older than 48h from this browser */
-try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&(k.startsWith('encore.room.')||k.startsWith('encore.cache.'))){const r0=store.get(k,null),r=r0&&r0.s?r0.s:r0;if(!r||!r.created||Date.now()-r.created>TTL)store.del(k)}}}catch{}
+try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&(k.startsWith('encore.room.')||k.startsWith('encore.cache.'))){const r0=store.get(k,null),r=r0&&r0.s?r0.s:r0;if(!r||!r.created||(r.closedAt?Date.now()-r.closedAt>7*864e5:Date.now()-r.created>TTL))store.del(k)}}}catch{}/* closed rooms keep a saved copy for 7 days */
 
 const tv=Object.assign({qr:'tr',bar:'top',card:'on',qs:'m',qa:'20',qz:'10',qo:'30'},store.get('encore.tv',{}));
 function applyTV(){const c=document.body.classList;['tl','tr','bl','br','off'].forEach(k=>c.remove('qr-'+k));['top','bottom','off'].forEach(k=>c.remove('bar-'+k));c.add('qr-'+tv.qr,'bar-'+tv.bar);['s','m','l'].forEach(k=>c.remove('qs-'+k));c.add('qs-'+tv.qs)}
@@ -795,8 +795,9 @@ function checkAlive(){
 let timersOn=false;let wakeLock=null;async function keepAwake(){try{if(role==='host'&&!closed&&navigator.wakeLock&&document.visibilityState==='visible'&&!wakeLock){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null})}}catch{}}
 document.addEventListener('visibilitychange',keepAwake);
 function startHostTimers(){keepAwake();if(timersOn)return;timersOn=true;setInterval(()=>{if(role==='host'&&state&&Date.now()-state.created>TTL)closeRoom();else{checkAlive();checkLeft()}},30e3)}
+function markClosed(why){if(!state||!code)return;const c={...state,ended:true,closedAt:Date.now()};delete c.adminKey;store.set('encore.cache.'+code,{s:c,name:store.get('encore.name',''),why:why||''})}
 function closeRoom(why){
-  if(closed)return;closed=true;
+  if(closed)return;markClosed(why||'This room reached its 48-hour limit and closed.');closed=true;
   for(const c of conns.values())try{c.send({t:'closed'})}catch{}
   setTimeout(()=>{try{peer&&peer.destroy()}catch{}},800);
   store.del('encore.room.'+code);
@@ -911,12 +912,13 @@ function onGuest(conn){
 }
 
 /* ---------- guest ---------- */
-function guestStart(name,c){role='guest';code=c;store.set('encore.name',name);enterRoom();openPeer(undefined,name)}
+let savedView=false;
+function guestStart(name,c){role='guest';code=c;store.set('encore.name',name);enterRoom();if(!savedView)openPeer(undefined,name)}
 let retryT=null,findTries=0,findT=null,findSeen=false;
 const diag={err:'',ice:[],cand:{},turnErr:[],tries:0};const hostDiag=[];
 function hostWatch(c){c._ice=[];let n=0;const t=setInterval(()=>{const pc=c.peerConnection;if(pc||++n>40)clearInterval(t);if(pc)pc.addEventListener('iceconnectionstatechange',()=>c._ice.push(pc.iceConnectionState))},50)}
 function hostDiagText(){const ok=hostDiag.filter(c=>c.open).length;return `Room ${code} · server link: ${peer&&peer.open?'ok':'no'} · phones that reached this screen: ${hostDiag.length} · connected now: ${ok}${hostDiag.length?' · last: '+(hostDiag[hostDiag.length-1]._ice.join('→')||'waiting'):''}${diag.err?' · error: '+diag.err:''} · relay helper: ${diag.relay||'n/a'} · build ${BUILD}`}
-const BUILD='b10';
+const BUILD='b11';
 function diagText(){const c=diag.cand;return `Build ${BUILD} · Room ${code} · try ${diag.tries} · my link to server: ${peer&&peer.open?'ok':'no'}${diag.err?' · error: '+diag.err:''} · connection: ${diag.ice.join('→')||'none'} · paths found: home ${c.host||0}, internet ${c.srflx||0}, relay ${c.relay||0} · relay helper: ${diag.relay||'n/a'}${diag.turnErr.length?' · relay errors: '+diag.turnErr.slice(-3).join(', '):''} · ${navigator.userAgent.match(/(Chrome|Safari|Firefox|Edg|SamsungBrowser)\/[\d.]+/g)?.slice(-1)[0]||''}`}
 function watchPc(conn){let tries=0;const hook=()=>{const pc=conn.peerConnection;if(!pc)return false;
   pc.addEventListener('iceconnectionstatechange',()=>diag.ice.push(pc.iceConnectionState));
@@ -938,7 +940,7 @@ function connectHost(name){
   diag.tries++;diag.ice=[];diag.cand={};hostConn=peer.connect(PREFIX+code,{reliable:true});watchPc(hostConn);
   clearTimeout(findT);const fail=findT=setTimeout(()=>{if(!state){findSeen=true;findAgain(name)}},9000);
   hostConn.on('open',()=>{clearTimeout(fail);retry=0;hostConn.send({t:'hello',id:myId,name,key:adminKey||undefined,host:wantHost||undefined});setStatus('Connected','on')});
-  hostConn.on('data',msg=>{if(msg.t==='state'){state=msg.s;offline=false;cacheRoom();if(state.ended&&!seenEnd){seenEnd=true;view.tab='all'}render()}else if(msg.t==='rx')floatRx(msg.e,msg.n);else if(msg.t==='denied')toast("You don't have permission for that");else if(msg.t==='declined')toast('The host said not right now');else if(msg.t==='note'){toast(msg.text);setTimeout(()=>toast(msg.text),2700)}else if(msg.t==='closed'){closed=true;showEnded(msg.why||'The host’s room reached its 48-hour limit and closed.')}else if(msg.t==='takeover'&&msg.s){becomeHost(msg.s,msg.from,true)}});
+  hostConn.on('data',msg=>{if(msg.t==='state'){state=msg.s;offline=false;cacheRoom();if(state.ended&&!seenEnd){seenEnd=true;view.tab='all'}render()}else if(msg.t==='rx')floatRx(msg.e,msg.n);else if(msg.t==='denied')toast("You don't have permission for that");else if(msg.t==='declined')toast('The host said not right now');else if(msg.t==='note'){toast(msg.text);setTimeout(()=>toast(msg.text),2700)}else if(msg.t==='closed'){markClosed(msg.why||'This room has closed.');closed=true;showEnded(msg.why||'The host’s room reached its 48-hour limit and closed.')}else if(msg.t==='takeover'&&msg.s){becomeHost(msg.s,msg.from,true)}});
   hostConn.on('close',()=>guestRetry(name));
   hostConn.on('open',()=>{lostAt=0;offline=false;wasLive=true});
 }
@@ -967,7 +969,7 @@ function handOff(gid){
 }
 function endParty(){state.ended=true;state.away=false;started=false;hideCard();$('#awayCard').classList.add('hide');try{ytReady&&ytPlayer.stopVideo()}catch{};pushPlayed(state.now);state.now=null;hideYto();overTvOff=false;view.tab='all';setTV(false);broadcast();toast('Party ended. Lists stay open until the room closes.')}
 function reopenParty(){state.ended=false;state.lastAct=Date.now();broadcast();toast('Party reopened. Tap “Start the show” to play.')}
-function closeForAll(){for(const c of conns.values())try{c.send({t:'closed',why:'The host closed the room.'})}catch{};closed=true;setTimeout(()=>{try{peer.destroy()}catch{}},700);store.del('encore.room.'+code);try{ytPlayer&&ytPlayer.stopVideo()}catch{};showEnded('You closed the room.')}
+function closeForAll(){markClosed('The host closed the room.');for(const c of conns.values())try{c.send({t:'closed',why:'The host closed the room.'})}catch{};closed=true;setTimeout(()=>{try{peer.destroy()}catch{}},700);store.del('encore.room.'+code);try{ytPlayer&&ytPlayer.stopVideo()}catch{};showEnded('You closed the room.')}
 
 /* ---------- networking ---------- */
 const BASE_ICE=[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}];
@@ -1175,7 +1177,7 @@ function render(){
   const over=!!state.ended;
   $('#overBanner').classList.toggle('hide',!over);$('#reopenBtn').classList.toggle('hide',!adm);
   const sungN=(state.played||[]).length,until=fmtTime(state.created+TTL);
-  if(over)$('#overTxt').textContent='Thanks for singing!'+(sungN?' '+sungN+(sungN===1?' song':' songs')+' tonight.':'')+' Tap ⬇️ Get the set list to download or share it any time before '+until+', when the room closes. You can still rate songs.';
+  if(over&&state.closedAt)$('#overTxt').textContent='This room has closed. This is your saved copy: tap ⬇️ Get the set list to download or share it.';else if(over)$('#overTxt').textContent='Thanks for singing!'+(sungN?' '+sungN+(sungN===1?' song':' songs')+' tonight.':'')+' Tap ⬇️ Get the set list to download or share it any time before '+until+', when the room closes. You can still rate songs.';
   {const showTv=over&&isHost&&!overTvOff;$('#overTv').classList.toggle('hide',!showTv);if(showTv){$('#otName').textContent=state.partyName||'Room '+code;
     const fav=(state.played||[]).slice().sort((a,b)=>stats(b).combo-stats(a).combo)[0];$('#otStats').textContent=(sungN?sungN+(sungN===1?' song':' songs')+' sung tonight':'Thanks for coming!')+(fav&&stats(fav).combo>0?' · Crowd favorite: '+nameOf(fav.by)+' – '+clean(fav.title):'');
     $('#otHow').innerHTML='📱 Guests: scan to grab the set list. Open until <b>'+esc(until)+'</b>.';if(!$('#otQr').innerHTML)makeQR($('#otQr'))}}
@@ -1269,14 +1271,15 @@ function enterRoom(){
   if(role==='host'){loadYT();$('#tvBtn').classList.remove('hide');makeQR($('#qrSmall'));makeQR($('#qrBig'));makeQR($('#qrIdle'));render()}
   else{$('#stage').classList.add('hide');$('#tvBtn').classList.add('hide')}
 }
-function showEnded(why){$('#room').classList.add('hide');$('#home').classList.add('hide');document.body.classList.remove('tv');$('#endedWhy').textContent=why;$('#ended').classList.remove('hide')}
+function openSaved(c){const cached=store.get('encore.cache.'+c,null);if(!cached)return;closed=false;savedView=true;state=cached.s;offline=true;seenEnd=true;view.tab='all';$('#ended').classList.add('hide');guestStart(cached.name||store.get('encore.name','')||'Guest',c);setStatus('Room closed · your saved copy','bad');render()}
+function showEnded(why){$('#endedList').classList.toggle('hide',!(code&&store.get('encore.cache.'+code,null)));$('#room').classList.add('hide');$('#home').classList.add('hide');document.body.classList.remove('tv');$('#endedWhy').textContent=why;$('#ended').classList.remove('hide')}
 function setTV(on,fromRemote){if(!on&&state&&state.tvLock&&!fromRemote){toast('Only the host can leave Karaoke Screen/TV mode: ⚙️ Controls → Off on their phone');return}if(!on&&state&&fromRemote&&state.tvLock){state.tvLock=false;save()}if(state&&role==='host'&&!!state.tvOn!==!!on){state.tvOn=!!on;save();try{broadcast()}catch(e){}}document.body.classList.toggle('tv',on);$('#tvExit').classList.toggle('hide',!on||!!(state&&state.tvLock));if(on){document.documentElement.requestFullscreen?.().catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
 
 /* ---------- events ---------- */
 $('#hostName').value=$('#joinName').value=store.get('encore.name','');
 function pastRows(){const rows=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k)continue;
     if(k.startsWith('encore.room.')){const r=store.get(k,null);if(r&&r.hostId===myId&&r.created&&Date.now()-r.created<TTL)rows.push({code:k.slice(12),s:r,host:true})}
-    else if(k.startsWith('encore.cache.')){const c=store.get(k,null);if(c&&c.s&&Date.now()-c.s.created<TTL)rows.push({code:k.slice(13),s:c.s,host:false,name:c.name})}}}catch{}
+    else if(k.startsWith('encore.cache.')){const c=store.get(k,null);if(c&&c.s&&(c.s.closedAt||Date.now()-c.s.created<TTL))rows.push({code:k.slice(13),s:c.s,host:false,name:c.name})}}}catch{}
   return rows.sort((a,b)=>b.s.created-a.s.created)}
 function showRecent(){const rows=pastRows();$('#pastN').textContent=rows.length?rows.length+(rows.length===1?' room':' rooms')+' · last 48 hours':'None yet';
   $('#recentList').innerHTML=rows.length?rows.map(r=>{const n=(r.s.played||[]).length+(r.s.now?1:0)+r.s.queue.length;return `<li><span class="pinfo"><b>${esc(r.code)}</b> ${esc(r.s.partyName||'')} <span class="mute">· ${r.host?'⭐ you hosted':'🎤 '+esc(r.s.hostName)} · ${n} song${n===1?'':'s'}${r.s.ended?' · ended':''}</span></span><button data-code="${esc(r.code)}" data-host="${r.host?1:0}" data-act="open">Open</button><button class="ghost icon" data-code="${esc(r.code)}" data-host="${r.host?1:0}" data-act="forget" aria-label="Remove from this device" title="Remove from this device">🗑</button></li>`}).join(''):'<li class="mute">No rooms yet. They show here for 48 hours.</li>';}
@@ -1285,6 +1288,7 @@ $('#pastBtn').onclick=()=>{showRecent();try{$('#pastDlg').showModal()}catch{$('#
 $('#recentList').onclick=e=>{const b=e.target.closest('button[data-code]');if(!b)return;const c=b.dataset.code,n=store.get('encore.name','')||'Guest';
   if(b.dataset.act==='forget'){if(b.dataset.host==='1')store.del('encore.room.'+c);store.del('encore.cache.'+c);showRecent();toast('Removed from this device');return}
   try{$('#pastDlg').close()}catch{}
+  if(store.get('encore.cache.'+c,null)?.s?.closedAt){code=c;return openSaved(c)}
   if(b.dataset.host==='1')return hostStart(n,c);
   const cached=store.get('encore.cache.'+c,null);state=cached&&cached.s;offline=true;if(state&&state.ended){seenEnd=true;view.tab='all'}guestStart(cached&&cached.name||n,c);render()};
 let pendingSetup=null;
@@ -1300,8 +1304,10 @@ $('#hostCode').addEventListener('input',()=>{const v=$('#hostCode').value,d=v.re
 document.querySelector('.hmode').onclick=e=>{const b=e.target.closest('button[data-m]');if(b)hostMode(b.dataset.m)};
 hostMode(hmode);
 const h=location.hash.match(/^#room-([A-Z0-9]+)(?:-([a-z0-9]+))?$/);
-const resumeHost=h&&!h[2]&&(()=>{const r=store.get('encore.room.'+h[1],null);return r&&r.hostId===myId&&r.created&&Date.now()-r.created<TTL?r:null})();
-if(resumeHost){setTimeout(()=>{hostStart(resumeHost.hostName||'Host',h[1],resumeHost.partyName||'');if(state.tvLock)setTV(true);if(state.setup&&!state.remoteUsed)setupTimer();toast('Welcome back. Your room is open again.')},0)}
+const closedC=h&&(()=>{const c=store.get('encore.cache.'+h[1],null);return c&&c.s&&(c.s.closedAt||(c.s.created&&Date.now()-c.s.created>TTL))?c:null})();
+const resumeHost=!closedC&&h&&!h[2]&&(()=>{const r=store.get('encore.room.'+h[1],null);return r&&r.hostId===myId&&r.created&&Date.now()-r.created<TTL?r:null})();
+if(closedC){code=h[1];setTimeout(()=>showEnded((closedC.why||'This room has closed.')+' You can still see and download the set list on this device.'),0)}
+else if(resumeHost){setTimeout(()=>{hostStart(resumeHost.hostName||'Host',h[1],resumeHost.partyName||'');if(state.tvLock)setTV(true);if(state.setup&&!state.remoteUsed)setupTimer();toast('Welcome back. Your room is open again.')},0)}
 else if(h&&!h[2]&&store.get('encore.cache.'+h[1],null)&&store.get('encore.name','')){setTimeout(()=>guestStart(store.get('encore.name',''),h[1]),0)}
 else if(h){jtab('guest');$('#joinCode').value=h[1];if(h[2]){adminKey=h[2];setTimeout(()=>{jtab('host');hostMode('tv');$('#hostCode').value=h[1];hostHint();const hn=$('#hostNote');hn.textContent='⭐ Host code scanned for room '+h[1]+'. Type your name and tap Host the party.';hn.classList.remove('hide');$('#hostName').value=$('#hostName').value||store.get('encore.name','');$('#hostName').focus()},0);$('#joinNote').textContent='⭐ Host remote for room '+h[1]+': enter your name and this phone gets every host control.';$('#joinNote').classList.remove('hide');$('#joinForm button[type=submit]').textContent='Connect as host'}setTimeout(()=>$('#joinName').focus(),50)}
 $('#hostForm').onsubmit=e=>{e.preventDefault();const n=$('#hostName').value.trim(),pn=$('#partyName').value.trim().slice(0,40),tvc=parseCode($('#hostCode').value).code;if(!n){$('#hostName').focus();return toast('Type your name first')}store.set('encore.name',n);$('#joinName').value=n;
@@ -1383,6 +1389,7 @@ $('#annHist').onclick=e=>{const b=e.target.closest('[data-unsend]');if(!b)return
 $('#qMsg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=$('#annIn');t.value=b.textContent;t.focus();t.dispatchEvent(new Event('input'))};
 $('#url').addEventListener('paste',()=>setTimeout(()=>{const v=$('#url').value.trim();if(/youtu\.?be/i.test(v)&&!document.querySelector('.trimadd').open&&$('#dup').classList.contains('hide'))$('#addForm').requestSubmit()},0));
 $('#tvTog').onclick=()=>hostAct({t:'tvmode',on:!(state&&state.tvOn)});
+$('#endedList').onclick=()=>openSaved(code);
 $('#endedHome').onclick=()=>{location.hash='';location.reload()};
 $('#leave').onclick=()=>{
   if(role!=='host'||!state){if(state&&!closed&&!$('#gLeaveDlg').open){try{$('#gLeaveDlg').showModal()}catch{$('#gLeaveDlg').setAttribute('open','')}return}return guestLeave()}
