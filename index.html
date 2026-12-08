@@ -256,7 +256,7 @@ dialog.sheet::backdrop{background:rgba(20,17,16,.55)}
 body.tv .rxpad{display:none!important}
 /* b16 layout (picked from 512 tested variants): play controls sit right under the video, cheers live at the bottom of the card, well away from them */
 #playerPanel .stage{order:0}#playerPanel #ctl{order:1;flex:1 1 100%!important}#playerPanel #nowInfo{order:2;flex:1 1 100%!important}#playerPanel #rxPad{order:3;flex:1 1 100%}
-.rxpad{flex-wrap:wrap;margin-top:4px;padding-top:8px;border-top:2px dashed rgba(20,17,16,.18)}.rxlab{flex:1 1 auto;font-size:13px;font-weight:600}.rxpad .vbtn{order:1}.rxpad .rxe{order:2;flex:1 1 100%}
+.rxpad{flex-wrap:wrap;margin-top:4px;padding-top:8px;border-top:2px dashed rgba(20,17,16,.18)}.rxlab{flex:1 1 0;min-width:0;font-size:13px;font-weight:600;line-height:1.3}.rxany{order:1;flex:none;min-height:40px;padding:4px 12px;font-size:13px;background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:20px;box-shadow:none}.rxown{order:3;flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rxown.hide{display:none}.rxown input{flex:1 1 140px;min-width:0;min-height:44px;font-size:20px}.rxown>button{min-height:44px}.rxmine{display:flex;gap:4px;flex:1 1 100%}.rxmine:empty{display:none}.rxmine button{min-width:48px;min-height:48px;font-size:26px;background:transparent;border:2px solid transparent;border-radius:12px;box-shadow:none;padding:0}#nowInfo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}#nowInfo>#nowCard,#nowInfo>#nowPlain{flex:1 1 0;min-width:0}#nowInfo>#nowRx{flex:1 1 100%}#nowInfo>#nowRx:empty{display:none}.nowvote{flex:none;margin-left:auto}.nowvote span{margin-left:4px;font-size:13px}.rxpad .rxe{order:2;flex:1 1 100%}
 .rxe{display:grid!important;grid-template-columns:repeat(5,1fr);gap:4px;overflow:visible}.rxe button{min-width:0;min-height:48px;font-size:26px}
 @media(min-width:701px){.rxe{grid-template-columns:repeat(10,1fr)}}
 
@@ -488,7 +488,7 @@ button.danger{background:#e23b3b;border-color:#a32020;color:#fff}
         <div id="nowInfo">
           <div class="nowcard hide" id="nowCard"><img id="nowImg" alt=""><div><div class="mute">Now playing</div><div class="now" id="nowTitle2"></div><div class="mute" id="nowBy2"></div></div></div>
           <div id="nowPlain"><div class="now" id="nowTitle">Nothing playing</div><div class="mute" id="nowBy"></div></div>
-          <div id="nowRx"></div>
+          <button type="button" class="vbtn nowvote hide" id="nowVote" aria-label="Like or rate this song" title="Like or rate this song"></button><div id="nowRx"></div>
         </div>
         <div class="row ctl" id="ctl">
           <button id="playBtn">Start the show</button>
@@ -898,7 +898,11 @@ function mentionIds(text){const t=' '+String(text).toLowerCase();const all=[[sta
   for(const [id,n] of all){const k='@'+n.toLowerCase();if(rest.includes(k)){out.push(id);rest=rest.split(k).join(' ')}}return [...new Set(out)]}
 /* live reactions: ephemeral, never stored */
 const REACTS=['❤️','👏','🎉','🔥','😂','🙌','😍','🤘','🎤','⭐'];const rxLast={};
-function reactIn(who,e){if(!REACTS.includes(e)||state.ended)return false;const now=Date.now();if(now-(rxLast[who]||0)<250)return true;rxLast[who]=now;state.lastAct=now;
+// Any single emoji from the phone's keyboard (incl. skin tones, ZWJ sequences like 👩‍🎤, flags); never plain text
+const EMO_RE=/^(?:\p{Regional_Indicator}{2}|\p{Extended_Pictographic}(?:\p{Emoji_Modifier}|\uFE0F|\u20E3)?(?:\u200D\p{Extended_Pictographic}(?:\p{Emoji_Modifier}|\uFE0F)?)*)$/u;
+const isEmo=e=>typeof e==='string'&&e.length<=16&&EMO_RE.test(e);
+function firstEmo(t){t=String(t||'').trim();let parts=[t];try{parts=[...new Intl.Segmenter().segment(t)].map(x=>x.segment).filter(x=>x.trim())}catch{}return parts.find(isEmo)||null}
+function reactIn(who,e){if(!(REACTS.includes(e)||isEmo(e))||state.ended)return false;const now=Date.now();if(now-(rxLast[who]||0)<250)return true;rxLast[who]=now;state.lastAct=now;
   const n=who===state.hostId?state.hostName:(state.members[who]?.name||'');floatRx(e,n);const msg={t:'rx',e,n};for(const c of conns.values())if(c.open)try{c.send(msg)}catch{};return true}
 function floatRx(e,n){const box=$('#floats');if(!box||box.childElementCount>=30||document.hidden)return;const el=document.createElement('span');el.className='fl';
   const tvm=document.body.classList.contains('tv');const qr=(role==='host'?tv.qr:'')||'tr',left=tvm&&qr.includes('r');el.style.left=(tvm?(left?4+Math.random()*30:60+Math.random()*34):8+Math.random()*80)+'%';el.style.setProperty('--dx',(Math.random()*40-20).toFixed(0)+'px');el.style.animationDuration=(3+Math.random()*1.2).toFixed(2)+'s';
@@ -934,7 +938,7 @@ let retryT=null,findTries=0,findT=null,findSeen=false;
 const diag={err:'',ice:[],cand:{},turnErr:[],tries:0};const hostDiag=[];
 function hostWatch(c){c._ice=[];let n=0;const t=setInterval(()=>{const pc=c.peerConnection;if(pc||++n>40)clearInterval(t);if(pc)pc.addEventListener('iceconnectionstatechange',()=>c._ice.push(pc.iceConnectionState))},50)}
 function hostDiagText(){const ok=hostDiag.filter(c=>c.open).length;return `Room ${code} · server link: ${peer&&peer.open?'ok':'no'} · phones that reached this screen: ${hostDiag.length} · connected now: ${ok}${hostDiag.length?' · last: '+(hostDiag[hostDiag.length-1]._ice.join('→')||'waiting'):''}${diag.err?' · error: '+diag.err:''} · relay helper: ${diag.relay||'n/a'} · build ${BUILD}`}
-const BUILD='b16';
+const BUILD='b17';
 /* if a newer version is published, the start page reloads itself (never during a party) */
 function checkUpdate(){if(!/amyhackmannconsulting\.com$|github\.io$/.test(location.hostname))return;fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(b\d+)'/);if(m&&m[1]!==BUILD&&!$('#home').classList.contains('hide')&&!document.querySelector('dialog[open]')&&sessionStorage.getItem('kj.upd')!==m[1]){sessionStorage.setItem('kj.upd',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
 setTimeout(checkUpdate,1500);setInterval(checkUpdate,10*60e3);
@@ -1230,8 +1234,8 @@ function render(){
     const sx=stats(q),me=(q.votes||{})[myId]||{},aw=awayTag(q.by),qid=esc(q.id);
     return `<li class="song" draggable="${mv}" data-id="${qid}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${esc(q.vid)}/mqdefault.jpg"><div class="sb"><div class="l1"><span class="who${aw?' away':''}">${sdot(q.by)}${esc(nameOf(q.by))}${aw?` <span class="awt">· ${aw}</span>`:''}</span>${tag}<span class="t">${esc(clean(q.title))}</span><button class="vbtn${(me.f||me.v||me.r)?' on':''}" data-a="sheet" aria-label="Vote and options" title="Vote, rate and more">${(me.f||me.v||me.r)?'♥':'♡'}<span>${(sx.f+sx.l+sx.rn)||''}</span></button><div class="acts">${ag?`<button class="icon" data-a="again" aria-label="Sing it again" title="Sing it again">↻</button>`:''}${mv?`<button class="icon wide" data-a="top" aria-label="Play next" title="Play next" ${qi?'':'disabled'}>⤒</button><button class="icon wide" data-a="up" aria-label="Move up" ${qi?'':'disabled'}>↑</button><button class="icon wide" data-a="down" aria-label="Move down" ${last?'disabled':''}>↓</button>`:''}${trim?`<button class="icon wide" data-a="trim" aria-label="Trim intro or ending" title="Trim intro or ending">✂</button>`:''}${rm?`<button class="icon" data-a="rm" aria-label="Remove">✕</button>`:''}</div></div>${times}${pbHtml(q,qi)}</div>${trimOpen===q.id&&trim?`<div class="trim"><label class="tlab">⏩ Start singing at<input data-f="start" value="${esc(fmtSec(q.start))}" placeholder="e.g. 0:15" inputmode="numeric"></label><label class="tlab">🔚 Stop at<input data-f="end" value="${esc(fmtSec(q.end))}" placeholder="blank = full song" inputmode="numeric"></label><button data-a="trimSave">Save</button><button class="ghost" data-a="trimCancel">Cancel</button></div>`:''}</li>`}).join(''):`<li class="mute" style="padding:10px 0">${view.mine?'No hearted songs here yet.':view.tab==='sung'?'Nobody has sung yet.':(mayAddHint())}</li>`;
   $('#nowRx').innerHTML='';
-  $('#rxPad').classList.toggle('hide',!now||!!state.ended);if(!$('#rxPad .rxe'))$('#rxPad').innerHTML='<div class="rxlab">👏 Cheer the singer <span class="mute">· pops up on the TV</span></div><span class="rxe">'+REACTS.map(e=>`<button type="button" data-e="${e}" aria-label="Send ${e}">${e}</button>`).join('')+'</span><button type="button" class="vbtn" id="nowVote" data-a="sheet" aria-label="Vote and rate this song"></button>';
-  if(now){const me=(now.votes||{})[myId]||{},x=stats(now),v=me.f||me.v||me.r;$('#nowVote').className='vbtn'+(v?' on':'');$('#nowVote').innerHTML=(v?'♥':'♡')+'<span>'+((x.f+x.l+x.rn)||'')+'</span>';$('#nowVote').dataset.id=now.id}
+  $('#rxPad').classList.toggle('hide',!now||!!state.ended);if(!$('#rxPad .rxe'))$('#rxPad').innerHTML='<div class="rxlab">👏 Cheer the singer <span class="mute">· pops up on the TV</span></div><button type="button" class="rxany" id="rxAny" aria-expanded="false">➕ Any emoji</button><form class="rxown hide" id="rxOwn"><input id="rxIn" maxlength="16" autocomplete="off" enterkeyhint="send" placeholder="Tap your 😀 key, pick one" aria-label="Type any emoji"><button type="submit">Send</button><span class="rxmine" id="rxMine"></span></form><span class="rxe">'+REACTS.map(e=>`<button type="button" data-e="${e}" aria-label="Send ${e}">${e}</button>`).join('')+'</span>';
+  if(now){const me=(now.votes||{})[myId]||{},x=stats(now),v=me.f||me.v||me.r;$('#nowVote').className='vbtn'+(v?' on':'');$('#nowVote').innerHTML=(v?'♥':'♡')+'<span>'+((x.f+x.l+x.rn)||'Rate')+'</span>';$('#nowVote').dataset.id=now.id}$('#nowVote').classList.toggle('hide',!now);
   if(sheetId&&$('#songSheet').open){const h=sheetHtml();if(h)$('#sheetBody').innerHTML=h;else closeSheet()}
   {const c=state.check,mine=c&&((c.stage==='host'&&adm)||(c.stage==='guest'&&c.who===myId&&!isHost));
    $('#tvNeed').classList.toggle('hide',!(isHost&&c));
@@ -1490,7 +1494,15 @@ $('#dupNo').onclick=()=>{pending=null;$('#dup').classList.add('hide')};
 function rxClick(e){const b=e.target.closest('.rx button');if(!b)return false;if(offline&&role==='guest'){toast('The host is offline, so votes can’t be saved right now');return true}const id=b.closest('.rx').dataset.id,a=b.dataset.a;
   if(a==='f')send({t:'vote',id,k:'f'});else if(a==='like')send({t:'vote',id,k:'v',val:1});else if(a==='dis')send({t:'vote',id,k:'v',val:-1});else if(a==='r')send({t:'vote',id,k:'r',val:+b.dataset.v});return true}
 $('#nowRx').onclick=rxClick;
-let rxMine=0;$('#rxPad').onclick=e=>{if(e.target.closest('#nowVote')){openSheet($('#nowVote').dataset.id);return}const b=e.target.closest('button[data-e]');if(!b)return;const t=Date.now();if(t-rxMine<200)return;rxMine=t;try{navigator.vibrate&&navigator.vibrate(10)}catch{}if(role==='host')reactIn(myId,b.dataset.e);else if(hostConn&&hostConn.open)hostConn.send({t:'react',e:b.dataset.e})};
+const sendRx=e=>{if(role==='host')reactIn(myId,e);else if(hostConn&&hostConn.open)hostConn.send({t:'react',e})};
+const myRx=()=>store.get('encore.myrx',[]).filter(isEmo).slice(0,6);
+const drawMyRx=()=>{const m=$('#rxMine');if(m)m.innerHTML=myRx().map(e=>`<button type="button" data-e="${esc(e)}" aria-label="Send ${esc(e)}">${esc(e)}</button>`).join('')};
+$('#rxPad').addEventListener('submit',ev=>{if(ev.target.id!=='rxOwn')return;ev.preventDefault();const i=$('#rxIn'),e=firstEmo(i.value);i.value='';
+  if(!e){toast('Only emojis work here. Tap the 😀 key on your keyboard and pick one.');return i.focus()}
+  if(offline&&role==='guest')return toast('The host is offline right now');sendRx(e);store.set('encore.myrx',[e,...myRx().filter(x=>x!==e)].slice(0,6));drawMyRx();i.focus()});
+$('#nowVote').onclick=()=>openSheet($('#nowVote').dataset.id);
+let rxMine=0;$('#rxPad').onclick=e=>{
+  if(e.target.closest('#rxAny')){const f=$('#rxOwn'),open=f.classList.toggle('hide')===false;$('#rxAny').setAttribute('aria-expanded',open);$('#rxAny').textContent=open?'✕ Close':'➕ Any emoji';if(open){drawMyRx();$('#rxIn').focus()}return}const b=e.target.closest('button[data-e]');if(!b)return;const t=Date.now();if(t-rxMine<200)return;rxMine=t;try{navigator.vibrate&&navigator.vibrate(10)}catch{}sendRx(b.dataset.e)};
 function songAct(a,id,li){const i=state.queue.findIndex(q=>q.id===id);
   if(a==='sheet')return openSheet(id);
   if(a==='again'){const q=findItem(id);if(q){send({t:'add',vid:q.vid,title:q.title,start:q.start,end:q.end,yto:q.yto||undefined});toast('Added again to Up next')}return}
@@ -1554,7 +1566,7 @@ $('#copyList').onclick=()=>copyOut(listText());
 $('#dlCsv').onclick=()=>{if(!allSongs().length)return toast('The list is empty');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+'"'+listName().replace(/"/g,'""')+'","Exported '+stamp()+' by '+nameOf(myId).replace(/"/g,'""')+'"\r\n'+csvText()],{type:'text/csv'}));a.download=fileSafe(listName())+'-'+new Date().toLocaleDateString('en-CA')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
 $('#importBtn').onclick=()=>doImport($('#importTxt').value);
 $('#importFile').onchange=async e=>{const f=e.target.files[0];if(f)doImport(await f.text());e.target.value=''};
-window.__encore={handOff,becomeHost,parseImport,csvText,listText,view,render,grant,warned,checkAlive,checkLeft,get state(){return state}};
+window.__encore={isEmo,handOff,becomeHost,parseImport,csvText,listText,view,render,grant,warned,checkAlive,checkLeft,get state(){return state}};
 }
 </script>
 </body>
