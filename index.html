@@ -206,10 +206,16 @@ body.qr-off .stage>.tvqr,body.tv .stage>.tvqr.hide{display:none}
 body.bar-bottom #tvExit{top:12px;bottom:auto}#tvExit{position:fixed;bottom:12px;left:12px;opacity:.15;z-index:5}#tvExit:hover,#tvExit:focus{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
+
+@media(min-width:861px){body:not(.tv) #leftCol{order:2}body:not(.tv) .grid{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}}
+
+.popbtn{margin-left:auto;min-height:34px;padding:4px 12px;font-size:14px;font-family:inherit}.popnote{flex:1 1 100%;background:#141110;color:#f6efe4;border-radius:10px;padding:14px 16px;line-height:1.5}.popnote button{margin-top:8px;display:block}
+body.kjpop{margin:0;height:100vh;display:flex;flex-direction:column;background:#000;overflow:hidden}body.kjpop.bar-bottom{flex-direction:column-reverse}body.kjpop .stage{flex:1;min-height:0;aspect-ratio:auto;width:100%;border-radius:0}body.kjpop #popFs{position:fixed;left:12px;bottom:12px;z-index:40;opacity:.25;background:#141110;color:#fff;border:2px solid #fff;border-radius:10px;padding:8px 14px;font:600 15px Inter,sans-serif;cursor:pointer}body.kjpop #popFs:hover,body.kjpop #popFs:focus{opacity:1}body.kjpop.bar-bottom #popFs{bottom:auto;top:12px}
 /* compact layout */
 .foldh{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;user-select:none}
-.foldh::after{content:"–";font-size:24px;line-height:1}.folded>.foldh::after{content:"+"}
-.panel.folded>:not(.foldh){display:none!important}
+.foldh::after{content:"–";font-size:24px;line-height:1}.folded .foldh::after{content:"+"}
+.panel.folded>:not(.foldh):not(.fhead){display:none!important}.panel.folded>.fhead>:not(.foldh){display:none!important}.fhead .foldh{flex:1}
+.dsk{display:none}@media(min-width:861px){body:not(.tv) .dsk{display:flex}}
 .sect{border-top:2px dashed var(--line);padding-top:4px;margin-top:8px}.sect:first-of-type{border-top:0;margin-top:0}
 .sect>summary{font-size:20px}
 .lhead{gap:8px}.lhead h2{margin-right:auto}.lhead .tabs{width:100%}
@@ -472,18 +478,7 @@ button.danger{background:#e23b3b;border-color:#a32020;color:#fff}
   <div id="hostAlerts" aria-live="polite"></div>
   <div class="grid">
     <div class="stack" id="leftCol">
-      <form class="panel hide" id="annPanel">
-        <h2>💬 Send a message</h2>
-        <div class="tolab">To</div>
-        <div class="tochips" id="toGroups" role="group" aria-label="Send to"></div>
-        <div class="tochips" id="toPeople" role="group" aria-label="Or pick people"></div>
-        <div class="mwrap"><textarea id="annIn" maxlength="140" rows="2" placeholder="Type a message. Use @ to mention someone." style="min-height:56px" autocomplete="off"></textarea><ul class="msug hide" id="mSug" role="listbox"></ul></div>
-        <div class="qmsg" id="qMsg" aria-label="Quick messages"><button type="button">🎤 Next singer, get ready!</button><button type="button">⏸️ 5-minute break</button><button type="button">🍕 Food’s here!</button><button type="button">🔊 Last few songs!</button><button type="button">👏 Thanks for coming!</button></div>
-        <div class="row msend"><label class="chk tvchip" id="annTvLab" title="Also show on the Karaoke Screen/TV"><input type="checkbox" id="annTv" checked>📺 Show on TV</label><select id="annSecs" style="flex:none;width:auto;min-width:0;padding:4px 8px;min-height:36px" aria-label="Seconds on the TV" title="How long it shows on the TV"><option value="5">5 sec</option><option value="10">10 sec</option><option value="15" selected>15 sec</option><option value="30">30 sec</option><option value="60">1 min</option></select><span class="mute" id="toSum"></span><button type="submit">Send</button></div>
-        <div id="annHistWrap" class="hide"><div class="tolab" style="margin-top:12px">🕘 Sent messages <span class="mute">(newest first · 🗑 takes one down everywhere)</span></div><ol class="list msgs" id="annHist"></ol></div>
-      </form>
-      <div class="panel hide" id="coPanel" data-fold="1"><h2>You’re a co-host</h2><p id="coTxt">You can add, delete, reorder, play and skip songs for everyone. Room rules and who gets controls stay with the host.</p></div>
-      <div class="panel" id="playerPanel">
+      <div class="panel" id="playerPanel" data-fold="0"><h2 class="dsk" id="scrH"><span id="scrT">📺 Screen</span><button type="button" class="ghost popbtn hide" id="popBtn" title="Open the screen in its own window, to put on another monitor or cast">⧉ Pop out screen</button></h2><div class="popnote hide" id="popNote"><b>📺 The screen is in its own window.</b> Drag that window to the TV or second monitor (or cast it), then press <b>⛶ Full screen</b> there. Closing it brings the screen back here. <button type="button" id="popBack">Bring it back</button></div>
         <div class="stage" id="stage"><div id="player"></div><div class="ncard hide" id="ytoCard"><div class="ncl">▶ This one plays on YouTube only</div><div class="ncname" id="ytoName"></div><div class="nct" id="ytoTitle"></div><div class="mute" style="color:#a89d8f;max-width:min(640px,90%)">Its owner only allows it on YouTube. Tap Open on YouTube: it plays in a new browser tab. Close that tab when the song ends and the next singer starts automatically.</div><div class="row" style="gap:12px;justify-content:center;flex-wrap:wrap"><button type="button" id="ytoOpen">▶ Open on YouTube</button><button type="button" class="ghost" id="ytoNext" style="color:#f6efe4;border-color:#f6efe4">⏭ Next singer</button></div><p class="hide" id="ytoTip" style="max-width:min(640px,90%);margin:4px 0 0;color:#ffd23f;font-size:14px">Tip: allow pop-ups for this site (icon at the right of the address bar) and YouTube-only songs open by themselves.</p></div><div class="ncard mini hide" id="ncard"><div class="ncl">🎤 Now singing</div><div class="ncname" id="ncName"></div><div class="nct" id="ncTitle"></div><div class="ncc" id="ncCount"></div></div><div class="ncard hide" id="awayCard"><div class="ncl">Paused</div><div class="ncname" style="font-size:clamp(36px,6vw,90px)">Still singing?</div><div class="nct" id="awayTxt" style="font-size:clamp(15px,1.8vw,28px)"></div><button id="awayBtn" style="margin-top:14px;font-size:20px;padding:14px 26px;background:#ffd23f;color:#141110;border-color:#ffd23f">Keep the party going</button></div><div class="tvqr" id="tvQr"><div class="qr hide" id="qrBig"></div><div class="tvqrcode"><b>KJ Party</b> · Guests scan to join<br>Room <span id="tvQrCode"></span></div></div><div class="idle" id="idle"><button type="button" class="idhome hide" id="idleHome" title="Cancel this room and go back to the start page">🏠 Home <span>· cancels this room</span></button><div class="iwrap"><div class="ititle">KJ Party</div><div class="irow"><div class="iq guestq"><div class="isub">🎤 Guests: scan to join</div><div class="qr hide" id="qrIdle"></div><div class="iql">Room <b class="rc"></b></div></div><div class="iq hostq hide" id="idleHost"><div class="isub hsub">⭐ Host: scan with your phone</div><div class="qr" id="qrIdleHost"></div><div class="iql">or open the site, tap <b>⭐ Host</b><br>and type <b class="rc"></b></div><div class="iql hide" id="setupCount"></div></div></div><p class="istat hide" id="idleStat" role="status"></p><h3 id="idleTitle">Queue is empty</h3><p class="ilink">Or open <b class="siteurl"></b> and enter room <strong id="idleCode"></strong></p></div></div></div>
         <div id="nowInfo">
           <div class="nowcard hide" id="nowCard"><img id="nowImg" alt=""><div><div class="mute">Now playing</div><div class="now" id="nowTitle2"></div><div class="mute" id="nowBy2"></div></div></div>
@@ -497,40 +492,18 @@ button.danger{background:#e23b3b;border-color:#a32020;color:#fff}
         <div class="rxpad hide" id="rxPad" role="group" aria-label="Cheer the singer"></div>
       </div>
 
-      <div class="panel hide" id="peoplePanel"><h2 id="peopleTitle">People</h2><ul class="list members" id="members"></ul></div>
+      <form class="panel hide" id="annPanel" data-fold="0">
+        <h2>💬 Send a message</h2>
+        <div class="tolab">To</div>
+        <div class="tochips" id="toGroups" role="group" aria-label="Send to"></div>
+        <div class="tochips" id="toPeople" role="group" aria-label="Or pick people"></div>
+        <div class="mwrap"><textarea id="annIn" maxlength="140" rows="2" placeholder="Type a message. Use @ to mention someone." style="min-height:56px" autocomplete="off"></textarea><ul class="msug hide" id="mSug" role="listbox"></ul></div>
+        <div class="qmsg" id="qMsg" aria-label="Quick messages"><button type="button">🎤 Next singer, get ready!</button><button type="button">⏸️ 5-minute break</button><button type="button">🍕 Food’s here!</button><button type="button">🔊 Last few songs!</button><button type="button">👏 Thanks for coming!</button></div>
+        <div class="row msend"><label class="chk tvchip" id="annTvLab" title="Also show on the Karaoke Screen/TV"><input type="checkbox" id="annTv" checked>📺 Show on TV</label><select id="annSecs" style="flex:none;width:auto;min-width:0;padding:4px 8px;min-height:36px" aria-label="Seconds on the TV" title="How long it shows on the TV"><option value="5">5 sec</option><option value="10">10 sec</option><option value="15" selected>15 sec</option><option value="30">30 sec</option><option value="60">1 min</option></select><span class="mute" id="toSum"></span><button type="submit">Send</button></div>
+        <div id="annHistWrap" class="hide"><div class="tolab" style="margin-top:12px">🕘 Sent messages <span class="mute">(newest first · 🗑 takes one down everywhere)</span></div><ol class="list msgs" id="annHist"></ol></div>
+      </form>
+      <div class="panel hide" id="peoplePanel" data-fold="0"><h2 id="peopleTitle">People</h2><ul class="list members" id="members"></ul></div>
 
-      <div class="panel hide" id="tally" data-fold="1">
-        <h2>Crowd favorites</h2>
-        <p class="mute" id="tallyTot"></p>
-        <ol class="list" id="tallyList"></ol>
-      </div>
-
-      <div class="panel hide" id="settings">
-        <div class="hide" id="tvRemoteRow"><div class="row" style="margin:0 0 6px"><b>Karaoke Screen/TV mode</b><button type="button" class="tog" id="tvTog" aria-pressed="false"><span class="tdot"></span><span id="tvTogTxt">Off</span></button></div></div>
-        <details class="sect" id="ideasCtl"><summary>💡 Song ideas for guests</summary>
-          <p class="mute sm">Random karaoke favorites on every phone. Pick a pack, then how many.</p>
-          <div class="set"><select id="packSel" aria-label="Pack" style="flex:1;min-width:0"></select><span class="seg" id="ideaN"><button type="button" data-n="1">1</button><button type="button" data-n="5">5</button><button type="button" data-n="10">10</button><button type="button" data-n="20">20</button></span><button type="button" class="ghost hide" id="ideasClear" aria-label="Clear song ideas">✕</button></div>
-        </details>
-        <details class="sect" id="rulesBox" open><summary>🛡️ Room rules: who can do what</summary>
-        <div class="set"><span class="sl">➕ Add songs</span><div class="seg" data-key="add"><button data-v="all">All</button><button data-v="chosen">Picked</button></div></div>
-        <div class="set"><span class="sl">✂️ Delete &amp; move</span><div class="seg" data-key="edit"><button data-v="all">All</button><button data-v="chosen">Picked</button><button data-v="host">Me</button></div></div>
-        <div class="set"><span class="sl">⏯️ Play &amp; skip</span><div class="seg" data-key="ctl"><button data-v="all">All</button><button data-v="chosen">Picked</button><button data-v="host">Me</button></div></div>
-        <div class="set"><span class="sl">⏩ Skip intros</span><div class="seg" data-key="skip"><button data-v="0">Off</button><button data-v="10">10s</button><button data-v="20">20s</button><button data-v="30">30s</button></div></div>
-        <div class="set"><span class="sl">💤 Auto-pause</span><div class="seg" data-key="idle"><button data-v="30">30m</button><button data-v="60">1h</button><button data-v="120">2h</button><button data-v="0">Never</button></div></div>
-        <p class="mute sm hide" id="idleTxt"></p>
-        <p class="mute sm"><b>Picked</b> = people you choose in 👤 People. Auto-pause waits for no taps from anyone. <span id="expiresTxt"></span></p>
-        </details>
-        <details class="sect" id="tvLayout"><summary>📺 Karaoke Screen/TV layout</summary>
-        <div class="set"><span class="sl">🔳 QR corner</span><div class="seg corners" data-tv="qr"><button data-v="tl" aria-label="Top left">↖</button><button data-v="tr" aria-label="Top right">↗</button><button data-v="off" aria-label="Hide">Hide</button><button data-v="bl" aria-label="Bottom left">↙</button><button data-v="br" aria-label="Bottom right">↘</button></div></div>
-        <div class="set"><span class="sl">📏 QR size</span><div class="seg" data-tv="qs"><button data-v="s">S</button><button data-v="m">M</button><button data-v="l">L</button></div></div>
-        <div class="set"><span class="sl">☀️ Bright first</span><div class="seg" data-tv="qa"><button data-v="0">Off</button><button data-v="10">10s</button><button data-v="20">20s</button><button data-v="30">30s</button><button data-v="60">1m</button></div></div>
-        <div class="set"><span class="sl">☀️ Bright last</span><div class="seg" data-tv="qz"><button data-v="0">Off</button><button data-v="10">10s</button><button data-v="20">20s</button><button data-v="30">30s</button></div></div>
-        <div class="set"><span class="sl">🌗 Then fade to</span><div class="seg" data-tv="qo"><button data-v="100">Full</button><button data-v="70">70</button><button data-v="50">50</button><button data-v="30">30</button><button data-v="15">15</button><button data-v="0">Off</button></div></div>
-        <p class="mute sm">Between songs the QR is always bright. Faded QRs (under 90%) are hard to scan. M scans from 2–3 m on a 55" TV. Key Q changes size.</p>
-        <div class="set"><span class="sl">📜 Song bar</span><div class="seg" data-tv="bar"><button data-v="top" aria-label="Top">⬆ Top</button><button data-v="bottom" aria-label="Bottom">⬇ Bottom</button><button data-v="off">Hide</button></div></div>
-        <div class="set"><span class="sl" title="Shows the singer's name in a corner while their song starts">🃏 Singer card</span><div class="seg" data-tv="card"><button data-v="off">Off</button><button data-v="3">3s</button><button data-v="5">5s</button><button data-v="10">10s</button></div></div>
-        </details>
-      </div>
     </div>
 
     <div class="stack" id="rightCol">
@@ -549,8 +522,8 @@ button.danger{background:#e23b3b;border-color:#a32020;color:#fff}
         <div class="dup hide" id="dup"><p id="dupTxt"></p><div class="row"><button type="button" id="dupYes">Add anyway</button><button type="button" class="ghost" id="dupNo">Cancel</button></div></div>
         <p class="mute hide" id="noAdd">The host hasn't given you permission to add songs yet.</p>
       </form>
-      <div class="panel" id="listPanel">
-        <div class="row lhead"><h2 id="listTitle">Up next</h2><span class="mute" id="count"></span><span class="seg tabs" id="tabs" role="tablist"><button data-v="next">Next</button><button data-v="sung">Sung</button><button data-v="all">All</button></span></div>
+      <div class="panel" id="listPanel" data-fold="0">
+        <div class="row lhead fhead"><h2 id="listTitle">Up next</h2><span class="mute" id="count"></span><span class="seg tabs" id="tabs" role="tablist"><button data-v="next">Next</button><button data-v="sung">Sung</button><button data-v="all">All</button></span></div>
         <div class="row sortrow">
           <label class="tlab" style="flex:1 1 150px"><select id="sortSel" aria-label="Sort by"><option value="order">Sort: play order</option><option value="combo">Crowd score</option><option value="f">Most hearts</option><option value="l">Most likes</option><option value="r">Top rated</option></select></label>
           <label class="chk"><input type="checkbox" id="mineOnly">My ♥ only</label>
@@ -588,6 +561,38 @@ button.danger{background:#e23b3b;border-color:#a32020;color:#fff}
           </div>
         </div>
       </details>
+      <div class="panel hide" id="coPanel" data-fold="1"><h2>You’re a co-host</h2><p id="coTxt">You can add, delete, reorder, play and skip songs for everyone. Room rules and who gets controls stay with the host.</p></div>
+      <div class="panel hide" id="tally" data-fold="1">
+        <h2>Crowd favorites</h2>
+        <p class="mute" id="tallyTot"></p>
+        <ol class="list" id="tallyList"></ol>
+      </div>
+      <div class="panel hide" id="settings" data-fold="0"><h2 class="dsk">⚙️ Host controls</h2>
+        <div class="hide" id="tvRemoteRow"><div class="row" style="margin:0 0 6px"><b>Karaoke Screen/TV mode</b><button type="button" class="tog" id="tvTog" aria-pressed="false"><span class="tdot"></span><span id="tvTogTxt">Off</span></button></div></div>
+        <details class="sect" id="ideasCtl"><summary>💡 Song ideas for guests</summary>
+          <p class="mute sm">Random karaoke favorites on every phone. Pick a pack, then how many.</p>
+          <div class="set"><select id="packSel" aria-label="Pack" style="flex:1;min-width:0"></select><span class="seg" id="ideaN"><button type="button" data-n="1">1</button><button type="button" data-n="5">5</button><button type="button" data-n="10">10</button><button type="button" data-n="20">20</button></span><button type="button" class="ghost hide" id="ideasClear" aria-label="Clear song ideas">✕</button></div>
+        </details>
+        <details class="sect" id="rulesBox" open><summary>🛡️ Room rules: who can do what</summary>
+        <div class="set"><span class="sl">➕ Add songs</span><div class="seg" data-key="add"><button data-v="all">All</button><button data-v="chosen">Picked</button></div></div>
+        <div class="set"><span class="sl">✂️ Delete &amp; move</span><div class="seg" data-key="edit"><button data-v="all">All</button><button data-v="chosen">Picked</button><button data-v="host">Me</button></div></div>
+        <div class="set"><span class="sl">⏯️ Play &amp; skip</span><div class="seg" data-key="ctl"><button data-v="all">All</button><button data-v="chosen">Picked</button><button data-v="host">Me</button></div></div>
+        <div class="set"><span class="sl">⏩ Skip intros</span><div class="seg" data-key="skip"><button data-v="0">Off</button><button data-v="10">10s</button><button data-v="20">20s</button><button data-v="30">30s</button></div></div>
+        <div class="set"><span class="sl">💤 Auto-pause</span><div class="seg" data-key="idle"><button data-v="30">30m</button><button data-v="60">1h</button><button data-v="120">2h</button><button data-v="0">Never</button></div></div>
+        <p class="mute sm hide" id="idleTxt"></p>
+        <p class="mute sm"><b>Picked</b> = people you choose in 👤 People. Auto-pause waits for no taps from anyone. <span id="expiresTxt"></span></p>
+        </details>
+        <details class="sect" id="tvLayout"><summary>📺 Karaoke Screen/TV layout</summary>
+        <div class="set"><span class="sl">🔳 QR corner</span><div class="seg corners" data-tv="qr"><button data-v="tl" aria-label="Top left">↖</button><button data-v="tr" aria-label="Top right">↗</button><button data-v="off" aria-label="Hide">Hide</button><button data-v="bl" aria-label="Bottom left">↙</button><button data-v="br" aria-label="Bottom right">↘</button></div></div>
+        <div class="set"><span class="sl">📏 QR size</span><div class="seg" data-tv="qs"><button data-v="s">S</button><button data-v="m">M</button><button data-v="l">L</button></div></div>
+        <div class="set"><span class="sl">☀️ Bright first</span><div class="seg" data-tv="qa"><button data-v="0">Off</button><button data-v="10">10s</button><button data-v="20">20s</button><button data-v="30">30s</button><button data-v="60">1m</button></div></div>
+        <div class="set"><span class="sl">☀️ Bright last</span><div class="seg" data-tv="qz"><button data-v="0">Off</button><button data-v="10">10s</button><button data-v="20">20s</button><button data-v="30">30s</button></div></div>
+        <div class="set"><span class="sl">🌗 Then fade to</span><div class="seg" data-tv="qo"><button data-v="100">Full</button><button data-v="70">70</button><button data-v="50">50</button><button data-v="30">30</button><button data-v="15">15</button><button data-v="0">Off</button></div></div>
+        <p class="mute sm">Between songs the QR is always bright. Faded QRs (under 90%) are hard to scan. M scans from 2–3 m on a 55" TV. Key Q changes size.</p>
+        <div class="set"><span class="sl">📜 Song bar</span><div class="seg" data-tv="bar"><button data-v="top" aria-label="Top">⬆ Top</button><button data-v="bottom" aria-label="Bottom">⬇ Bottom</button><button data-v="off">Hide</button></div></div>
+        <div class="set"><span class="sl" title="Shows the singer's name in a corner while their song starts">🃏 Singer card</span><div class="seg" data-tv="card"><button data-v="off">Off</button><button data-v="3">3s</button><button data-v="5">5s</button><button data-v="10">10s</button></div></div>
+        </details>
+      </div>
     </div>
   </div>
 
@@ -726,7 +731,9 @@ button.danger{background:#e23b3b;border-color:#a32020;color:#fff}
 <script src="songs.js"></script>
 <script>
 {
-const $=s=>document.querySelector(s);
+let popWin=null,popDoc=null,popPoll=null,popHome=null,resumeAt=null;
+const $=s=>document.querySelector(s)||(popDoc?popDoc.querySelector(s):null);
+const $$=s=>[...document.querySelectorAll(s),...(popDoc?popDoc.querySelectorAll(s):[])];
 const PREFIX='kjparty-room-',TTL=48*3600e3;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
@@ -745,7 +752,7 @@ let netTries=0,role=null,code='',peer=null,conns=new Map(),hostConn=null,state=n
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add('hide'),2600)}
 function mayAddHint(){return state&&state.ended?'No songs.':'🎶 No songs yet. Paste a YouTube link in ➕ Add a song'+(role==='host'||isAdm(state.members[myId])?', or tap 🔗 Invite so guests can add theirs.':'.')}
-function setStatus(txt,cls){{const i=document.querySelector('#idleStat');if(i){i.textContent=(cls==='on'?'':'⚠️ ')+txt;i.classList.toggle('hide',cls==='on');i.classList.toggle('bad',cls==='bad')}}$('#statusTxt').textContent=txt;$('#dot').className='dot '+(cls||'');$('#statusShort').textContent=cls==='on'?'Live':'';$('#statusBox').className='status '+(cls||'wait');$('#statusBox').title=txt}
+function setStatus(txt,cls){{const i=$('#idleStat');if(i){i.textContent=(cls==='on'?'':'⚠️ ')+txt;i.classList.toggle('hide',cls==='on');i.classList.toggle('bad',cls==='bad')}}$('#statusTxt').textContent=txt;$('#dot').className='dot '+(cls||'');$('#statusShort').textContent=cls==='on'?'Live':'';$('#statusBox').className='status '+(cls||'wait');$('#statusBox').title=txt}
 function trimErr(st,en){if(en==null)return '';const a=st||0;if(en<a+30)return en<=a?'The stop time is before the start, so nothing would play. Leave Stop blank to play the whole song.':'That would only play '+(en-a)+' seconds. Make the stop time at least 30 seconds after the start, or leave it blank.';return ''}
 function toSec(v){v=String(v||'').trim();if(!v)return null;if(/^\d+$/.test(v))return +v;const m=v.match(/^(\d+):(\d{1,2})$/);if(m)return +m[1]*60+ +m[2];const h=v.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/);if(h&&(h[1]||h[2]||h[3]))return (+h[1]||0)*3600+(+h[2]||0)*60+(+h[3]||0);return NaN}
 const fmtSec=n=>n==null?'':Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
@@ -904,8 +911,8 @@ const isEmo=e=>typeof e==='string'&&e.length<=16&&EMO_RE.test(e);
 function firstEmo(t){t=String(t||'').trim();let parts=[t];try{parts=[...new Intl.Segmenter().segment(t)].map(x=>x.segment).filter(x=>x.trim())}catch{}return parts.find(isEmo)||null}
 function reactIn(who,e){if(!(REACTS.includes(e)||isEmo(e))||state.ended)return false;const now=Date.now();if(now-(rxLast[who]||0)<250)return true;rxLast[who]=now;state.lastAct=now;
   const n=who===state.hostId?state.hostName:(state.members[who]?.name||'');floatRx(e,n);const msg={t:'rx',e,n};for(const c of conns.values())if(c.open)try{c.send(msg)}catch{};return true}
-function floatRx(e,n){const box=$('#floats');if(!box||box.childElementCount>=30||document.hidden)return;const el=document.createElement('span');el.className='fl';
-  const tvm=document.body.classList.contains('tv');const qr=(role==='host'?tv.qr:'')||'tr',left=tvm&&qr.includes('r');el.style.left=(tvm?(left?4+Math.random()*30:60+Math.random()*34):8+Math.random()*80)+'%';el.style.setProperty('--dx',(Math.random()*40-20).toFixed(0)+'px');el.style.animationDuration=(3+Math.random()*1.2).toFixed(2)+'s';
+function floatRx(e,n){const D=popDoc||document,box=$('#floats');if(!box||box.childElementCount>=30||D.hidden)return;const el=D.createElement('span');el.className='fl';
+  const tvm=D.body.classList.contains('tv');const qr=(role==='host'?tv.qr:'')||'tr',left=tvm&&qr.includes('r');el.style.left=(tvm?(left?4+Math.random()*30:60+Math.random()*34):8+Math.random()*80)+'%';el.style.setProperty('--dx',(Math.random()*40-20).toFixed(0)+'px');el.style.animationDuration=(3+Math.random()*1.2).toFixed(2)+'s';
   el.innerHTML=`<b>${esc(e)}</b>${n?`<small>${esc(n)}</small>`:''}`;box.appendChild(el);setTimeout(()=>el.remove(),4500)}
 /* co-host grants and activity warnings (host only) */
 const WIN=5*60e3,MAX_DEL=3,MAX_MOVE=10;const actLog={},warned={};
@@ -938,7 +945,7 @@ let retryT=null,findTries=0,findT=null,findSeen=false;
 const diag={err:'',ice:[],cand:{},turnErr:[],tries:0};const hostDiag=[];
 function hostWatch(c){c._ice=[];let n=0;const t=setInterval(()=>{const pc=c.peerConnection;if(pc||++n>40)clearInterval(t);if(pc)pc.addEventListener('iceconnectionstatechange',()=>c._ice.push(pc.iceConnectionState))},50)}
 function hostDiagText(){const ok=hostDiag.filter(c=>c.open).length;return `Room ${code} · server link: ${peer&&peer.open?'ok':'no'} · phones that reached this screen: ${hostDiag.length} · connected now: ${ok}${hostDiag.length?' · last: '+(hostDiag[hostDiag.length-1]._ice.join('→')||'waiting'):''}${diag.err?' · error: '+diag.err:''} · relay helper: ${diag.relay||'n/a'} · build ${BUILD}`}
-const BUILD='b17';
+const BUILD='b18';
 /* if a newer version is published, the start page reloads itself (never during a party) */
 function checkUpdate(){if(!/amyhackmannconsulting\.com$|github\.io$/.test(location.hostname))return;fetch(location.pathname+'?u='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(b\d+)'/);if(m&&m[1]!==BUILD&&!$('#home').classList.contains('hide')&&!document.querySelector('dialog[open]')&&sessionStorage.getItem('kj.upd')!==m[1]){sessionStorage.setItem('kj.upd',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{})}
 setTimeout(checkUpdate,1500);setInterval(checkUpdate,10*60e3);
@@ -1045,7 +1052,7 @@ function openPeerWith(id,name,ice){if(closed&&role!=='host')return;
 
 /* ---------- player (host only) ---------- */
 function loadYT(){if(window.YT&&YT.Player)return initYT();const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);window.onYouTubeIframeAPIReady=initYT}
-function initYT(){ytPlayer=new YT.Player('player',{playerVars:{autoplay:1,rel:0,playsinline:1},events:{
+function initYT(Y){Y=Y||YT;if(!$('#player')){const d=(popDoc||document).createElement('div');d.id='player';$('#stage').prepend(d)}ytPlayer=new Y.Player($('#player'),{playerVars:{autoplay:1,rel:0,playsinline:1},events:{
   onReady:()=>{ytReady=true;if(started&&state.now)playNow()},
   onStateChange:e=>{
     if(e.data===0)return next();
@@ -1060,7 +1067,7 @@ function hideYto(){$('#ytoCard').classList.add('hide');$('#ytoOpen').textContent
 function ytUrl(n){return link(n.vid)+((n.start!=null?n.start:(+state.rules.skip||0))?'&t='+(n.start!=null?n.start:+state.rules.skip)+'s':'')}
 function qrPeek(){let o=1;try{const n=state&&state.now;if(role==='host'&&n&&started&&ytReady&&!cardTimer&&ytPlayer.getPlayerState()===1){const t=ytPlayer.getCurrentTime(),st=n.start!=null?n.start:(+state.rules.skip||0),end=n.end||ytPlayer.getDuration()||0;if(!(t-st<+tv.qa||(end&&end-t<+tv.qz)))o=(+tv.qo)/100}}catch{}const el=$('#tvQr');el.style.opacity=o;el.style.visibility=o?'':'hidden'}
 setInterval(qrPeek,500);
-function playNow(){if(!state.now)return;if(state.now.yto)return showYto();hideYto();if(!ytReady)return;qrPeek();const n=state.now,o={videoId:n.vid,startSeconds:n.start!=null?n.start:(+state.rules.skip||0)};if(n.end)o.endSeconds=n.end;ytPlayer.loadVideoById(o)}
+function playNow(){if(!state.now)return;if(state.now.yto)return showYto();hideYto();if(!ytReady)return;qrPeek();const n=state.now,o={videoId:n.vid,startSeconds:n.start!=null?n.start:(+state.rules.skip||0)};if(n.end)o.endSeconds=n.end;if(resumeAt!=null&&resumeAt>o.startSeconds&&(!n.end||resumeAt<n.end-1))o.startSeconds=Math.floor(resumeAt);resumeAt=null;ytPlayer.loadVideoById(o)}
 setInterval(()=>{try{const n=state&&state.now;if(role==='host'&&started&&n&&n.end&&ytReady&&!cardTimer&&ytPlayer.getPlayerState()===1&&ytPlayer.getCurrentTime()>=n.end-0.25&&endGuard!==n.id){endGuard=n.id;next()}}catch{}},500);
 let endGuard=null;
 let cardTimer=null,overTvOff=false;
@@ -1152,7 +1159,7 @@ function rxBar(q){
   const x=stats(q),me=(q.votes||{})[myId]||{},id=esc(q.id);
   return `<div class="rx" data-id="${id}"><button class="rxb heart ${me.f?'on':''}" data-a="f" aria-pressed="${!!me.f}" aria-label="Favorite">${ICON.heart}${x.f||''}</button><button class="rxb ${me.v===1?'on':''}" data-a="like" aria-pressed="${me.v===1}" aria-label="Like">${ICON.up}${x.l||''}</button><button class="rxb ${me.v===-1?'on':''}" data-a="dis" aria-pressed="${me.v===-1}" aria-label="Dislike">${ICON.down}${x.d||''}</button><span class="stars" role="group" aria-label="Your rating">${[1,2,3,4,5].map(n=>`<button class="star ${me.r>=n?'on':''}" data-a="r" data-v="${n}" aria-label="${n} star${n>1?'s':''}">★</button>`).join('')}</span><span class="rate">${x.rn?x.avg.toFixed(1)+' ('+x.rn+')':''}</span></div>`;
 }
-function render(){
+function render(){popUi();
   if(!state||closed)return;
   const isHost=role==='host',now=state.now,adm=isHost||isAdm(state.members[myId]),T=isHost?tv:(state.tv||{}),W=isHost?Object.fromEntries(Object.entries(warned).filter(([,w])=>w.open)):(state.warns||{});
   $('#idle').classList.toggle('hide',!!(isHost&&((now&&started)||state.away)));
@@ -1293,8 +1300,8 @@ function remoteUrl(){return location.origin+location.pathname+'#room-'+code+'-'+
 function makeQR(el,text){try{if(typeof qrcode==='undefined')return;const q=qrcode(0,'L');q.addData(text||joinUrl());q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});el.classList.remove('hide')}catch{}}
 function enterRoom(){
   $('#home').classList.add('hide');$('#room').classList.remove('hide');
-  document.querySelectorAll('.rc').forEach(e=>e.textContent=code);
-  $('#codeOut').textContent=$('#tvCode').textContent=$('#tvQrCode').textContent=$('#idleCode').textContent=code;document.querySelectorAll('.hc').forEach(e=>e.textContent='host'+code.toLowerCase());document.querySelectorAll('.siteurl').forEach(e=>e.textContent=SITE);
+  $$('.rc').forEach(e=>e.textContent=code);
+  $('#codeOut').textContent=$('#tvCode').textContent=$('#tvQrCode').textContent=$('#idleCode').textContent=code;document.querySelectorAll('.hc').forEach(e=>e.textContent='host'+code.toLowerCase());$$('.siteurl').forEach(e=>e.textContent=SITE);
   location.hash='room-'+code;
   document.body.classList.toggle('guest',role==='guest');
   if(role==='host'){loadYT();$('#tvBtn').classList.remove('hide');makeQR($('#qrSmall'));makeQR($('#qrBig'));makeQR($('#qrIdle'));render()}
@@ -1350,6 +1357,32 @@ $('#hereBtn').onclick=()=>send({t:'here'});
 $('#endBtn').onclick=()=>{$('#endWhen').textContent=fmtTime(state.created+TTL);try{$('#endDlg').showModal()}catch{$('#endDlg').setAttribute('open','')}};
 $('#endYes').onclick=()=>{$('#endDlg').close();hostAct({t:'end'})};$('#endNo').onclick=()=>$('#endDlg').close();
 $('#reopenBtn').onclick=()=>hostAct({t:'reopen'});
+
+/* pop-out screen (host laptop): the video, TV bar, messages and reactions move to their own window; this page keeps the controls */
+function popUi(){const on=!!popDoc,pb=$('#popBtn');if(!pb)return;pb.classList.toggle('hide',role!=='host'||on);$('#scrT').textContent=role==='host'?'📺 Screen':'🎤 Now playing';$('#popNote').classList.toggle('hide',!on);popSync()}
+function dropNode(el){if(el&&el.parentNode)el.parentNode.removeChild(el)}
+function ytPark(){resumeAt=null;try{const n=state&&state.now,st=ytReady&&ytPlayer.getPlayerState();if(n&&!n.yto&&(st===1||st===2||st===3))resumeAt=ytPlayer.getCurrentTime()}catch{}try{ytPlayer&&ytPlayer.destroy&&ytPlayer.destroy()}catch{}ytPlayer=null;ytReady=false;try{dropNode($('#player'));$$('#stage iframe').forEach(dropNode)}catch{}}
+const POP_IDS=['tvBar','stage','tvAnn','floats'];
+function popSync(){if(!popDoc)return;popDoc.body.className='tv kjpop '+[...document.body.classList].filter(c=>c!=='tv').join(' ');try{popDoc.title=(state&&state.partyName?state.partyName+' · ':'')+'KJ Party screen'}catch{}}
+function popOut(){if(role!=='host')return;if(popWin&&!popWin.closed){popWin.focus();return}
+  if(document.body.classList.contains('tv'))return toast('Leave TV mode first, then pop out the screen');
+  const w=window.open('','kjscreen','popup=yes,width=1280,height=760');if(!w)return toast('Your browser blocked the new window. Allow pop-ups for this site, then press Pop out screen again.');
+  const d=w.document;d.open();d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KJ Party screen</title></head><body></body></html>');d.close();
+  document.querySelectorAll('style,link[rel=stylesheet]').forEach(x=>d.head.appendChild(d.importNode(x,true)));
+  ytPark();popHome={};for(const id of POP_IDS){const el=document.getElementById(id);popHome[id]=[el.parentNode,el.nextSibling];d.body.appendChild(el)}
+  const fs=d.createElement('button');fs.id='popFs';fs.textContent='⛶ Full screen';fs.onclick=()=>{try{d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen()}catch{}};d.body.appendChild(fs);
+  popWin=w;popDoc=d;popSync();
+  w.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')fs.click()});
+  const go=()=>{if(popWin===w)initYT(w.YT)};if(w.YT&&w.YT.Player)setTimeout(go,0);else{w.onYouTubeIframeAPIReady=go;const sc=d.createElement('script');sc.src='https://www.youtube.com/iframe_api';d.head.appendChild(sc)}
+  clearInterval(popPoll);popPoll=setInterval(()=>{if(!popWin||popWin.closed)popIn()},500);
+  render();setTimeout(()=>{try{makeQR($('#qrIdle'))}catch{}},50)}
+function popIn(){clearInterval(popPoll);if(!popDoc)return;const w=popWin;ytPark();
+  for(const id of POP_IDS){const el=popDoc.getElementById(id),[par,nx]=popHome[id]||[];if(el&&par){try{par.insertBefore(el,nx&&nx.parentNode===par?nx:null)}catch{par.appendChild(el)}}}
+  popWin=popDoc=popHome=null;try{w&&!w.closed&&w.close()}catch{}
+  if(role==='host'&&!closed){if(window.YT&&YT.Player)initYT();else loadYT()}render()}
+$('#popBtn').addEventListener('click',e=>{e.stopPropagation();popOut()});
+$('#popBack').onclick=()=>popIn();
+addEventListener('pagehide',()=>{try{popWin&&popWin.close()}catch{}});
 const goHome=()=>{location.hash='';location.reload()};
 $('#idleHome').onclick=()=>{closed=true;for(const c of conns.values())try{c.send({t:'closed',why:'The room was cancelled.'})}catch{};store.del('encore.room.'+code);try{peer&&peer.destroy()}catch{};goHome()};$('#overHome').onclick=$('#otHome').onclick=goHome;
 $('#otExport').onclick=()=>{overTvOff=true;render();$('#overExport').click()};$('#otReopen').onclick=()=>{overTvOff=false;$('#otQr').innerHTML='';hostAct({t:'reopen'})};
@@ -1464,7 +1497,7 @@ function openYto(auto){if(!state.now||ytoWin)return;const id=state.now.id;
   state.now.opened=true;broadcast();$('#ytoTip').classList.add('hide');try{w.opener=null}catch{}ytoWin=w;$('#ytoOpen').textContent='▶ Playing on YouTube…';
   clearInterval(ytoPoll);ytoPoll=setInterval(()=>{if(ytoWin&&ytoWin.closed){clearInterval(ytoPoll);ytoWin=null;if(state.now&&state.now.id===id){toast('YouTube tab closed. Next singer!');next()}}},700)}
 $('#ytoOpen').onclick=()=>openYto(false);$('#ytoNext').onclick=()=>{state.lastAct=Date.now();next()};
-$('#tvBtn').onclick=()=>setTV(true);$('#tvExit').onclick=()=>setTV(false);
+$('#tvBtn').onclick=()=>{if(popDoc)return toast('The screen is in its own window. Close it (or Bring it back) to use TV mode here.');setTV(true)};$('#tvExit').onclick=()=>setTV(false);
 document.addEventListener('keydown',e=>{if(role!=='host'||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='Escape'&&document.body.classList.contains('tv'))setTV(false);else if(e.key===' '&&document.body.classList.contains('tv')){e.preventDefault();control('toggle')}else if((e.key==='n'||e.key==='N')&&document.body.classList.contains('tv'))control('skip');else if((e.key==='q'||e.key==='Q')&&document.body.classList.contains('tv')){tv.qs={s:'m',m:'l',l:'s'}[tv.qs]||'m';store.set('encore.tv',tv);applyTV();render();toast('QR size: '+{s:'Small',m:'Medium',l:'Large'}[tv.qs])}});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('tv')&&!ytoWin)setTV(false)});
 $('#playBtn').onclick=()=>send({t:'ctl',a:'toggle'});
@@ -1543,7 +1576,7 @@ document.querySelectorAll('.seg[data-key]').forEach(g=>g.onclick=e=>{const b=e.t
 document.querySelectorAll('.seg[data-tv]').forEach(g=>g.onclick=e=>{let b=e.target.closest('button');if(!b)return;if(g.classList.contains('bin')&&b.getAttribute('aria-pressed')==='true')b=[...g.querySelectorAll('button')].find(x=>x!==b);hostAct({t:'tvset',k:g.dataset.tv,v:b.dataset.v})});
 applyTV();
 if(innerWidth<=860)$('#rulesBox').open=false;
-{const F=store.get('encore.fold',{});document.querySelectorAll('[data-fold]').forEach(p=>{const h=p.querySelector(':scope>h2');if(!h)return;h.classList.add('foldh');h.setAttribute('role','button');h.tabIndex=0;const on=p.id in F?F[p.id]:p.dataset.fold==='1'&&innerWidth<=860;p.classList.toggle('folded',on);h.setAttribute('aria-expanded',!on);const t=e=>{if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const f=!p.classList.contains('folded');p.classList.toggle('folded',f);h.setAttribute('aria-expanded',!f);const G=store.get('encore.fold',{});G[p.id]=f;store.set('encore.fold',G)};h.addEventListener('click',t);h.addEventListener('keydown',t)})}
+{const F=store.get('encore.fold',{});document.querySelectorAll('[data-fold]').forEach(p=>{const h=p.querySelector(':scope>h2')||p.querySelector(':scope>.fhead>h2');if(!h)return;h.classList.add('foldh');h.setAttribute('role','button');h.tabIndex=0;const on=p.id in F?F[p.id]:p.dataset.fold==='1'&&innerWidth<=860;p.classList.toggle('folded',on);h.setAttribute('aria-expanded',!on);const t=e=>{if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const f=!p.classList.contains('folded');p.classList.toggle('folded',f);h.setAttribute('aria-expanded',!f);const G=store.get('encore.fold',{});G[p.id]=f;store.set('encore.fold',G)};h.addEventListener('click',t);h.addEventListener('keydown',t)})}
 $('#members').onchange=e=>{const c=e.target,id=c.closest('li').dataset.id;if(c.dataset.act==='make'){if(c.value!=='')hostAct({t:'grant',id,mins:+c.value});return}hostAct({t:'perm',id,p:c.dataset.p,val:c.checked})};
 $('#members').onclick=e=>{const b=e.target.closest('button[data-act=revoke],button[data-act=unadmin]');if(b)hostAct({t:b.dataset.act,id:b.closest('li').dataset.id})};
 $('#hostAlerts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const al=b.closest('.alert'),g=al.dataset.g,a=b.dataset.act;
